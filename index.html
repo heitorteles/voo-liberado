@@ -169,7 +169,7 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
   <section class="card hide f" id="dcard">
     <p class="small" id="dinfo" aria-live="polite" style="margin:0"></p>
     <div id="pvbox" class="hide" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 4px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:15px">Prévia do SARPAS</b><span class="st c" id="pvst" aria-live="polite">…</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:15px">Prévia do SARPAS</b><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span class="st c" id="pvst" aria-live="polite">…</span><span class="small" id="pvdec"></span></span></div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
         <button class="chip on" type="button" data-pp="Entorno de Estrutura">Entorno</button><button class="chip" type="button" data-pp="Padrão">Padrão</button>
         <span class="small" style="display:flex;align-items:center;gap:6px"><label for="pvalt" style="margin:0">Altura</label><input id="pvalt" type="number" min="1" max="120" value="120" inputmode="numeric" style="width:78px;min-height:38px;padding:6px 8px;margin:0"> m</span>
@@ -400,7 +400,7 @@ function desenharArea(){
     DP.forEach((q,i)=>L.marker([q[1],q[0]],{draggable:true,icon:vIcon(i+1)}).addTo(dLayer)
       .on('drag',ev=>{const g=ev.target.getLatLng();DP[i]=[g.lng,g.lat];sh.setLatLngs(lls())}).on('dragend',infoArea));
   }
-  const ab=areaBase();if(DECOL&&ab&&DECOL.sig===JSON.stringify(ab))L.marker([DECOL.d[1],DECOL.d[0]],{interactive:false,icon:L.divIcon({className:'',html:'<div class="dcl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(dLayer);
+  const ab=areaBase();if(DECOL&&ab&&DECOL.sig===JSON.stringify(ab))L.marker([DECOL.d[1],DECOL.d[0]],{draggable:true,autoPan:true,title:'Arraste para mudar a decolagem',keyboard:false,icon:L.divIcon({className:'',html:'<div class="dcl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></div>',iconSize:[28,28],iconAnchor:[14,14]})}).on('dragend',e=>moverDecol(e.target.getLatLng())).addTo(dLayer);
   infoArea()}
 function infoArea(){
   let t='';
@@ -602,6 +602,7 @@ async function previaSarpas(a,alt,chave){
 function mostrarPrevia(r){
   pvLayer.clearLayers();const cat=String(r.categoria||'');
   $('pvst').className='st'+(/aprov|aceit/i.test(cat)?'':/negad/i.test(cat)?' n':' w');
+  $('pvdec').textContent=r.elev?'Decolagem a '+r.elev+' m acima do mar':'';
   $('pvst').textContent=/aprov|aceit/i.test(cat)?'Aprovação automática':/negad/i.test(cat)?'Não passa assim':(r.rotulo||'Análise manual');
   const ids=[...new Set((r.restricoes||[]).map(x=>x.id).filter(Boolean))];
   $('pvmsg').textContent=(r.motivo||'')+(ids.length?' Zonas cruzadas: '+ids.join(', ')+'.':'')+` (${r.perfil}, ${r.alt} m, terreno ${r.elev} m. Só uma prévia: nada foi pedido.)`;
@@ -630,8 +631,8 @@ let PVR=null;
 function pvInfoBaixo(r,cat){PVR=r;const ab=areaBase(),ativo=DECOL&&ab&&DECOL.sig===JSON.stringify(ab);
   const helis=(r.helis||[]).filter(h=>h[1]>0);const mostra=ativo||helis.length||!/aprov|aceit/i.test(cat);
   $('pvlowbox').classList.toggle('hide',!mostra);if(!mostra)return;
-  $('pvlow').classList.toggle('on',!!ativo);$('pvlow').lastChild.textContent=ativo?'Decolando do ponto mais baixo · voltar ao centro':'Decolar do ponto mais baixo';
-  let t=ativo?'Decolagem no ponto mais baixo da área: '+DECOL.elev+' m acima do mar'+(DECOL.cen!=null?' (o centro está a '+DECOL.cen+' m)':'')+'. ':'';
+  $('pvlow').classList.toggle('on',!!ativo);$('pvlow').lastChild.textContent=ativo?(DECOL.manual?'Decolagem marcada':'Decolando do ponto mais baixo')+' · voltar ao centro':'Decolar do ponto mais baixo';
+  let t=ativo?(DECOL.manual?'Decolagem no ponto que você escolheu: '+DECOL.elev+' m acima do mar (o mais baixo da área está a '+DECOL.menor+' m). ':'Decolagem no ponto mais baixo da área: '+DECOL.elev+' m acima do mar'+(DECOL.cen!=null?' (o centro está a '+DECOL.cen+' m)':'')+'. ')+'Arraste a seta verde no mapa para escolher outro ponto. ':'';
   if(helis.length){const hm=helis.reduce((a,b)=>b[1]<a[1]?b:a),livre=Math.floor(hm[1]-r.elev-1);
     t+='Heliponto mais baixo: '+hm[0]+' a '+hm[1]+' m. '+(livre>=1?'Decolando a '+r.elev+' m, dá para voar até '+livre+' m de altura e ficar pelo menos 1 m abaixo dele.':'Mesmo no chão a '+r.elev+' m, o voo ficaria acima dele.');
     if(livre>=1&&livre!==r.alt)t+=' <button class="lnk" type="button" id="pvusa">Usar '+Math.min(120,livre)+' m</button>'}
@@ -654,11 +655,19 @@ async function pontoMaisBaixo(){const a=areaBase();if(!a)return;
     const j=await fetch('https://api.open-meteo.com/v1/elevation?'+q).then(r=>{if(!r.ok)throw new Error('serviço de elevação respondeu '+r.status);return r.json()});
     const el=j.elevation||[];let im=-1;el.forEach((e,i)=>{if(isFinite(e)&&(im<0||e<el[im]))im=i});if(im<0)throw new Error('sem dados de elevação');
     const cen=a.t==='c'?Math.round(el[0]):null;
-    DECOL={sig:ab,d:r6(pts[im]),elev:Math.round(el[im]),cen:cen!=null&&cen!==Math.round(el[im])?cen:(PVR&&PVR.elev!==Math.round(el[im])&&!PVR.decol?PVR.elev:null)};
+    DECOL={sig:ab,d:r6(pts[im]),elev:Math.round(el[im]),menor:Math.round(el[im]),cen:cen!=null&&cen!==Math.round(el[im])?cen:(PVR&&PVR.elev!==Math.round(el[im])&&!PVR.decol?PVR.elev:null)};
     desenharArea();pvUlt='';agendarPrevia()}
   catch(e){$('pvlowmsg').textContent='Não consegui medir agora: '+(e.message||e)}
   finally{$('pvlow').disabled=false}}
 $('pvlow').onclick=pontoMaisBaixo;
+async function moverDecol(ll){const a=areaBase();if(!a||!DECOL)return;const p=[ll.lng,ll.lat];
+  const dentro=a.t==='c'?map.distance([a.c[1],a.c[0]],ll)<=a.r:inRing(p[0],p[1],a.pts);
+  if(!dentro){desenharArea();$('pvlowmsg').textContent='Solte a seta dentro da área desenhada.';return}
+  $('pvlowmsg').textContent='Medindo a altitude do novo ponto de decolagem…';
+  try{const j=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+p[1].toFixed(6)+'&longitude='+p[0].toFixed(6)).then(r=>{if(!r.ok)throw new Error('serviço de elevação respondeu '+r.status);return r.json()});
+    const e=Math.round((j.elevation||[])[0]);if(!isFinite(e))throw new Error('sem dados de elevação');
+    DECOL=Object.assign({},DECOL,{d:r6(p),elev:e,manual:true,menor:DECOL.menor!=null?DECOL.menor:DECOL.elev});desenharArea();pvUlt='';agendarPrevia()}
+  catch(err){desenharArea();$('pvlowmsg').textContent='Não consegui medir esse ponto: '+(err.message||err)}}
 
 /* ---------- clonar / renovar pedido ---------- */
 let CLONE=null;
