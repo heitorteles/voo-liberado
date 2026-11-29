@@ -152,7 +152,7 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
   <button class="fab" id="gps" aria-label="Minha localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
 <button class="fab draw" id="draw" type="button" aria-label="Desenhar área do pedido novo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 18L8 5l11 4-4 10z"/><circle cx="5" cy="18" r="1.6" fill="currentColor"/><circle cx="8" cy="5" r="1.6" fill="currentColor"/><circle cx="19" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="19" r="1.6" fill="currentColor"/></svg><span class="tag" id="drawtag"></span></button>
-<div class="dbar hide" id="dbar" role="group" aria-label="Forma da área"><button class="chip" type="button" data-m="c">Círculo</button><button class="chip" type="button" data-m="p">Polígono</button><button class="chip" type="button" id="dundo2" aria-label="Desfazer último ponto">↶ Desfazer</button></div>
+<div class="dbar hide" id="dbar" role="group" aria-label="Forma da área"><button class="chip" type="button" data-m="c">Círculo</button><button class="chip" type="button" data-m="p">Polígono</button><button class="chip" type="button" id="dundo2" aria-label="Desfazer último ponto">↶ Desfazer</button><button class="chip hide" type="button" id="evitar" title="Recorta a área para não encostar nas zonas que a prévia encontrou">Evitar L-ponto</button></div>
 <div class="zm" role="group" aria-label="Zoom do mapa"><button class="fab" id="zin" type="button" aria-label="Aproximar">+</button><button class="fab" id="zout" type="button" aria-label="Afastar">−</button></div>
 <ul class="sug hide" id="sug"></ul>
 
@@ -353,6 +353,23 @@ $('rf').onclick=async()=>{$('rf').classList.add('gira');const ir=()=>location.re
 $('draw').onclick=()=>setModo(DM?null:LASTM);
 document.querySelectorAll('#dbar [data-m]').forEach(b=>b.onclick=()=>setModo(b.dataset.m));
 $('dundo2').onclick=()=>{DP.pop();desenharArea()};
+/* evitar L-ponto: recorta a área atual (círculo ou polígono) para ficar fora das zonas que a prévia encontrou, com 10 m de folga */
+function evitarZonas(){const a=areaBase(),zs=(PVR&&PVR.restricoes||[]).map(f=>f.geo).filter(Boolean);
+  if(!a||!zs.length){$('pvmsg').textContent='Faça a prévia primeiro: ela mostra as zonas que a área encosta.';return}
+  const rings=[];zs.forEach(g=>{const ps=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];ps.forEach(pl=>pl[0]&&rings.push(pl[0]))});
+  const naZona=(x,y)=>rings.some(r=>inRing(x,y,r));
+  const cen=a.t==='c'?a.c:[a.pts.reduce((s,q)=>s+q[0],0)/a.pts.length,a.pts.reduce((s,q)=>s+q[1],0)/a.pts.length];
+  const k=111320,cs=Math.cos(cen[1]*Math.PI/180),pt=(t,d)=>[cen[0]+Math.cos(t)*d/(k*cs),cen[1]+Math.sin(t)*d/k];
+  if(naZona(cen[0],cen[1])){$('pvmsg').textContent='O centro da área está dentro de uma zona restrita. Mova a área para fora dela e tente de novo.';return}
+  const Rmax=a.t==='c'?a.r:Math.max(...a.pts.map(q=>Math.hypot((q[0]-cen[0])*k*cs,(q[1]-cen[1])*k)));
+  const dentroArea=(x,y)=>a.t==='c'||inRing(x,y,a.pts),N=60,PASSO=2,FOLGA=10,out=[];let cortou=0;
+  for(let i=0;i<N;i++){const t=i/N*2*Math.PI;let d=0,lim=Rmax,bateu=false;
+    for(let r=PASSO;r<=Rmax;r+=PASSO){const q=pt(t,r);if(!dentroArea(q[0],q[1])){lim=r-PASSO;break}if(naZona(q[0],q[1])){lim=Math.max(5,r-FOLGA);bateu=true;break}}
+    if(bateu)cortou++;out.push(r6(pt(t,Math.max(5,lim))))}
+  if(!cortou){$('pvmsg').textContent='A área já não encosta nas zonas desta prévia.';return}
+  DECOL=null;setModo('p');DP=out;desenharArea();pvUlt='';agendarPrevia();
+  $('pvmsg').textContent='Área recortada para fugir das zonas (10 m de folga). Nova prévia a caminho…'}
+$('evitar').onclick=evitarZonas;
 /* painel: arrastar para expandir/recolher */
 function setCmp(on){const was=document.body.classList.contains('cmp');document.body.classList.toggle('cmp',on);
   if(on)irY(0);if(was!==on)setTimeout(()=>map.invalidateSize(),330)}
@@ -606,7 +623,7 @@ function mostrarPrevia(r){
   $('pvst').textContent=/aprov|aceit/i.test(cat)?'Aprovação automática':/negad/i.test(cat)?'Não passa assim':(r.rotulo||'Análise manual');
   const ids=[...new Set((r.restricoes||[]).map(x=>x.id).filter(Boolean))];
   $('pvmsg').textContent=(r.motivo||'')+(ids.length?' Zonas cruzadas: '+ids.join(', ')+'.':'')+` (${r.perfil}, ${r.alt} m, terreno ${r.elev} m. Só uma prévia: nada foi pedido.)`;
-  pvInfoBaixo(r,cat);pvJustifica(r,cat);
+  pvInfoBaixo(r,cat);pvJustifica(r,cat);$('evitar').classList.toggle('hide',!(r.restricoes||[]).some(f=>f.geo));
   (r.restricoes||[]).forEach(f=>{try{L.geoJSON(f.geo,{style:{color:'#e0242b',weight:2,fillColor:'#e0242b',fillOpacity:.07,dashArray:'4 5'}})
     .bindTooltip([f.camada.toUpperCase(),f.id,f.tipo,f.modo].filter(Boolean).join(' · '),{sticky:true}).addTo(pvLayer)}catch(e){}})}
 
