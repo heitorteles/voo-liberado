@@ -836,26 +836,30 @@ async function compartilharCodigo(nome,cod){const t=`${nome}, seu acesso ao Voo 
   if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(t);$('pesmsg').textContent='Mensagem com o código copiada.'}catch(e){$('pesmsg').textContent='Código: '+cod}}
 /* ---------- projetos (organização interna) ---------- */
-let PROJ={mapa:{},projetos:[]};try{PROJ=JSON.parse(LS.get('vl_proj')||'')||PROJ}catch(e){}
-function preencherListas(){$('dlproj').innerHTML=PROJ.projetos.map(x=>`<option value="${esc(x.projeto)}">`).join('');
-  $('dlprod').innerHTML=[...new Set(PROJ.projetos.map(x=>x.produtor).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
-async function carregarProj(){preencherListas();try{const j=await apiGet({acao:'projetos'});PROJ={mapa:j.mapa||{},projetos:j.projetos||[]};LS.set('vl_proj',JSON.stringify(PROJ));preencherListas();if(!$('projpg').classList.contains('hide'))desenharProj()}catch(e){}}
+let PROJ={mapa:{},donos:[]};try{const c=JSON.parse(LS.get('vl_proj')||'');if(c&&c.donos)PROJ=c}catch(e){}
+const todosProj=()=>PROJ.donos.flatMap(d=>d.projetos.map(x=>Object.assign({dono:d.dono},x)));
+function guardarProj(j){PROJ={mapa:j.mapa||{},donos:j.donos||[]};LS.set('vl_proj',JSON.stringify(PROJ));preencherListas()}
+function preencherListas(){const t=todosProj();$('dlproj').innerHTML=[...new Set(t.map(x=>x.projeto))].map(x=>`<option value="${esc(x)}">`).join('');
+  $('dlprod').innerHTML=[...new Set(t.map(x=>x.produtor).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
+async function carregarProj(){preencherListas();try{guardarProj(await apiGet({acao:'projetos'}));if(!$('projpg').classList.contains('hide'))desenharProj()}catch(e){}}
 function desenharProjRes(b){const el=$('rpj');if(!el)return;const x=PROJ.mapa[b.p];
-  el.innerHTML=`<p class="small" style="margin:0">${x?'Projeto: <b>'+esc(x.projeto)+'</b>'+(x.produtor?' · '+esc(x.produtor):''):'Sem projeto.'} <button class="lnk" type="button" id="rpje">${x?'Mudar projeto':'Adicionar a um projeto'}</button></p>`;
+  el.innerHTML=`<p class="small" style="margin:0">${x?'Projeto: <b>'+esc(x.projeto)+'</b>'+(x.produtor?' · '+esc(x.produtor):'')+(x.dono&&x.dono!==EU.nome?' <span class="small">(de '+esc(x.dono)+')</span>':''):'Sem projeto.'} <button class="lnk" type="button" id="rpje">${x?'Mudar projeto':'Adicionar a um projeto'}</button></p>`;
   $('rpje').onclick=()=>{el.innerHTML=`<div class="pjrow"><div><label for="rpjn">Projeto</label><input id="rpjn" list="dlproj" maxlength="60" value="${esc(x?x.projeto:'')}"></div><div><label for="rpjp">Produtor / produtora</label><input id="rpjp" list="dlprod" maxlength="60" value="${esc(x?x.produtor:'')}"></div></div>
     <div class="row" style="margin-top:8px"><button class="btn p" type="button" id="rpjs">Salvar projeto</button><button class="btn" type="button" id="rpjc">Cancelar</button></div><p class="small" id="rpjm"></p>`;
     $('rpjc').onclick=()=>desenharProjRes(b);
     $('rpjs').onclick=async()=>{$('rpjs').disabled=true;$('rpjm').textContent='Salvando…';
-      try{const j=await apiPost({acao:'marcarProjeto',p:b.p,projeto:$('rpjn').value.trim(),produtor:$('rpjp').value.trim()});PROJ={mapa:j.mapa||{},projetos:j.projetos||[]};LS.set('vl_proj',JSON.stringify(PROJ));preencherListas();desenharProjRes(b)}
+      try{guardarProj(await apiPost({acao:'marcarProjeto',p:b.p,projeto:$('rpjn').value.trim(),produtor:$('rpjp').value.trim()}));desenharProjRes(b)}
       catch(e){$('rpjm').textContent='Erro: '+e.message;$('rpjs').disabled=false}}}}
-let PJABERTO=null;
+let PJDONO=null,PJABERTO=null;
 function desenharProj(){const q=semAc($('projq').value.trim()),box=$('projlist');
-  const lista=PROJ.projetos.filter(x=>!q||semAc(x.projeto+' '+x.produtor).includes(q));
-  $('projmsg').textContent=PROJ.projetos.length?'':'Nenhum projeto ainda. Ao pedir um voo, preencha o campo Projeto; ou abra um pedido no mapa e toque em "Adicionar a um projeto".';
-  box.innerHTML=lista.map((x,i)=>{const peds=x.pedidos.map(p=>BASE.find(b=>b.p===p)||{p}).sort((a,b)=>String(b.fim||'').localeCompare(String(a.fim||'')));
-    const aberto=PJABERTO===x.projeto;
-    return `<div class="pcard"><button type="button" class="pjped" style="border:0;padding:0" data-pj="${esc(x.projeto)}"><b>${esc(x.projeto)}</b>${x.produtor?' <span class="small">· '+esc(x.produtor)+'</span>':''}<br><span class="small">${x.pedidos.length} pedido(s)${x.pendentes.length?' + '+x.pendentes.length+' na fila':''} ${aberto?'▴':'▾'}</span></button>
-      ${aberto?peds.map(b=>`<button type="button" class="pjped" data-ir="${esc(b.p)}"><b>${esc(b.nome||b.p)}</b><br><span class="small">${esc(b.p)}${b.ini?' · '+br(b.ini)+' até '+br(b.fim):''}${b.st?' · '+esc(b.st):''}</span></button>`).join('')+x.pendentes.map(f=>`<div class="pjped" style="cursor:default"><b>${esc(f.nome||'Pedido na fila')}</b><br><span class="small">${esc(f.status)}</span></div>`).join(''):''}</div>`}).join('');
+  $('projmsg').textContent=PROJ.donos.length?'Você vê os seus projetos e os de quem colocou você como piloto em algum pedido.':'Nenhum projeto ainda. Ao pedir um voo, preencha o campo Projeto; ou abra um pedido no mapa e toque em "Adicionar a um projeto".';
+  const lin=(x,dn)=>{const peds=x.pedidos.map(p=>BASE.find(b=>b.p===p)||{p}).sort((a,b)=>String(b.fim||'').localeCompare(String(a.fim||'')));const id=dn+'|'+x.projeto,aberto=PJABERTO===id;
+    return `<div style="margin:8px 0 0 10px"><button type="button" class="pjped" data-pj="${esc(id)}"><b>${esc(x.projeto)}</b>${x.produtor?' <span class="small">· '+esc(x.produtor)+'</span>':''}<br><span class="small">${x.pedidos.length} pedido(s)${x.pendentes.length?' + '+x.pendentes.length+' na fila':''} ${aberto?'▴':'▾'}</span></button>
+      ${aberto?peds.map(b=>`<button type="button" class="pjped" style="padding-left:12px" data-ir="${esc(b.p)}"><b>${esc(b.nome||b.p)}</b><br><span class="small">${esc(b.p)}${b.ini?' · '+br(b.ini)+' até '+br(b.fim):''}${b.st?' · '+esc(b.st):''}</span></button>`).join('')+x.pendentes.map(f=>`<div class="pjped" style="cursor:default;padding-left:12px"><b>${esc(f.nome||'Pedido na fila')}</b><br><span class="small">${esc(f.status)}</span></div>`).join(''):''}</div>`};
+  box.innerHTML=PROJ.donos.map(d=>{const ps=d.projetos.filter(x=>!q||semAc(x.projeto+' '+x.produtor+' '+d.dono).includes(q));if(q&&!ps.length)return '';
+    const aberto=q||PJDONO===d.dono;
+    return `<div class="pcard"><button type="button" class="pjped" style="border:0;padding:0" data-dn="${esc(d.dono)}"><b>${esc(d.dono)}</b>${d.meu?' <span class="small">(você)</span>':''}<br><span class="small">${d.projetos.length} projeto(s) ${aberto?'▴':'▾'}</span></button>${aberto?ps.map(x=>lin(x,d.dono)).join(''):''}</div>`}).join('');
+  box.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{PJDONO=PJDONO===b.dataset.dn?null:b.dataset.dn;desenharProj()});
   box.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{PJABERTO=PJABERTO===b.dataset.pj?null:b.dataset.pj;desenharProj()});
   box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{setProj(false);irParaPedido({protocolo:b.dataset.ir})})}
 const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
