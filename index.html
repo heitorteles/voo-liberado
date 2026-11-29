@@ -101,6 +101,9 @@ label,legend{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px;pa
 .zm{position:fixed;z-index:5;left:10px;bottom:calc(20vh + 30px);bottom:calc(20dvh + 30px);display:none;flex-direction:column;gap:8px}body.cmp .zm{display:flex}.zm .fab{font-size:26px;font-weight:700;line-height:1}
 .fab.aer{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 118px)}
 .fab.pes{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 174px)}
+.fab.prj{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 230px)}
+.pjrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}#rpj input{width:100%;box-sizing:border-box;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font:inherit;font-size:16px}#rpj label{font-size:13px}
+.pjped{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;padding:10px 0;cursor:pointer}
 .pcard{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--card)}.pcard.off{opacity:.55}
 .pcard .lin{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.pcard select,.pcard input[type=text]{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font:inherit;font-size:15px}
 .pcard input[type=text]{flex:1;min-width:140px}.pcode{font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:.5px}
@@ -209,6 +212,8 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
       </fieldset>
       <label for="nobs">Observações (vão no pedido do SARPAS)</label><textarea id="nobs" rows="3" maxlength="600" placeholder="Ex.: filmagem de comercial ou série. Em branco = captação de imagens aéreas para produção audiovisual."></textarea>
       <button class="lnk" type="button" id="nobscc">Usar texto de câmera car (voo baixo sobre a via)</button>
+      <div class="pjrow"><div><label for="nproj">Projeto (só no app)</label><input id="nproj" list="dlproj" maxlength="60" placeholder="Ex.: Fiat"></div><div><label for="nprod">Produtor / produtora</label><input id="nprod" list="dlprod" maxlength="60" placeholder="Ex.: O2 Filmes"></div></div>
+      <datalist id="dlproj"></datalist><datalist id="dlprod"></datalist>
       <div class="row"><button class="btn p" type="submit" id="nenviar">Enviar pedido</button></div>
       <p class="small" id="nmsg" aria-live="polite" style="white-space:pre-line"></p>
     </form>
@@ -244,6 +249,13 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
     <div class="pghead"><div style="flex:1;min-width:0"><h2 id="pestit">Pessoas</h2><p class="small" id="pessub" style="margin:2px 0 0">Quem pode colocar você nos pedidos e ver suas aeronaves.</p></div><button class="btn p" id="pesx" type="button">Fechar</button></div>
     <div class="tabs hide" role="tablist" id="pestabs"><button class="tab on" role="tab" type="button" data-pt="perm" aria-selected="true">Quem pode me incluir</button><button class="tab" role="tab" type="button" data-pt="adm" aria-selected="false">Pessoas e acessos</button><button class="tab" role="tab" type="button" data-pt="eq" aria-selected="false">Equipe HEITOR FPV</button></div>
     <div class="pgbody"><p class="small" id="pesmsg" aria-live="polite"></p><div id="permbox"></div><div id="admbox" class="hide"></div><div id="eqbox" class="hide"></div></div>
+  </div>
+</div>
+<button class="fab prj" id="projbt" type="button" aria-label="Projetos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+<div class="pg hide" id="projpg" role="dialog" aria-modal="true" aria-labelledby="projtit">
+  <div class="pgbox">
+    <div class="pghead"><div style="flex:1;min-width:0"><h2 id="projtit">Projetos</h2><p class="small" style="margin:2px 0 0">Pedidos de voo organizados por job. Só no app, não vai para o SARPAS.</p></div><button class="btn p" id="projx" type="button">Fechar</button></div>
+    <div class="pgbody"><input type="search" id="projq" placeholder="Buscar projeto ou produtora" aria-label="Buscar projeto" style="width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px"><p class="small" id="projmsg" aria-live="polite"></p><div id="projlist"></div></div>
   </div>
 </div>
 <div class="pg hide" id="aerpg" role="dialog" aria-modal="true" aria-labelledby="aertit">
@@ -490,7 +502,8 @@ function mostrar(){
   <div class="row"><button class="btn p" id="vp" type="button"${pe?' disabled title="O PDF sai quando o pedido for aprovado"':''}>${pe?'PDF quando aprovar':'Ver autorização (PDF)'}</button><button class="btn" id="cp" type="button">Copiar protocolo</button>
   <a class="btn" href="https://sarpas.decea.mil.br/consulta-protocolo?queryProtocol=${encodeURIComponent(b.p)}" target="_blank" rel="noopener">Ver no SARPAS</a>
   <button class="btn" id="cl" type="button">Clonar / renovar</button></div>
-  <p class="small" id="cpm">O PDF é o documento oficial do SARPAS, com QR Code.</p>`;
+  <p class="small" id="cpm">O PDF é o documento oficial do SARPAS, com QR Code.</p><div id="rpj" style="margin-top:8px"></div>`;
+  desenharProjRes(b);
   $('res').classList.remove('hide');$('ttl').textContent=pe?'Pedido em análise':b.ini>hoje?'Liberado a partir de '+br(b.ini):'Voo liberado';
   $('res').querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{hit=CHIPS.find(x=>x.p===e.dataset.p)||hit;mostrar();desenhar();
     const pl=L.polygon(ll(hit.geo));map.fitBounds(pl.getBounds(),{padding:[20,20],maxZoom:17})});
@@ -589,7 +602,7 @@ $('fnovo').addEventListener('submit',async e=>{
   if(!CLONE&&lp==='acima'&&!$('nfim').value){$('nmsg').textContent='Para voar acima do L-ponto, preencha a data de término.';return}
   $('nmsg').textContent='Enviando ao SARPAS… pode levar uns 20 segundos.';$('nenviar').disabled=true;
   try{const rr=await apiPost({acao:'pedir',lat:pos[1],lon:pos[0],data:$('ndata').value,fim:$('nfim').value,nome:$('nnome').value.trim(),
-      perfil:document.querySelector('input[name=nperfil]:checked').value,lponto:CLONE?'abaixo':lp,alturaAcima:!CLONE&&lp==='acima'?alt:'',obs:$('nobs').value.trim(),area:AREA||'',clone:CLONE?CLONE.p:'',altura:Math.max(1,Math.min(120,Math.round(+$('naltmax').value||120))),pilotos:pilotosEscolhidos()});
+      perfil:document.querySelector('input[name=nperfil]:checked').value,lponto:CLONE?'abaixo':lp,alturaAcima:!CLONE&&lp==='acima'?alt:'',obs:$('nobs').value.trim(),projeto:$('nproj').value.trim(),produtor:$('nprod').value.trim(),area:AREA||'',clone:CLONE?CLONE.p:'',altura:Math.max(1,Math.min(120,Math.round(+$('naltmax').value||120))),pilotos:pilotosEscolhidos()});
     $('nmsg').textContent=msgPedido(rr);$('fnovo').reset();if((rr.resultados||[]).some(x=>x.protocolo))recarregarBase();$('lpbox').classList.add('hide');if(AREA&&!rr.area)$('nmsg').textContent+=' Atenção: o servidor ainda não guardou o desenho; o pedido vai como círculo de 100 m no centro da área.';if(CLONE&&!rr.clone)$('nmsg').textContent+=' Atenção: o servidor ainda não marcou como renovação.';if(CLONE){setClone(null);AREA=null}if(AREA){AREA=null;DP=[];DC=null;setModo(null)}carregarFila()}
   catch(err){$('nmsg').textContent='Não consegui enviar: '+err.message}
   finally{$('nenviar').disabled=false}
@@ -822,6 +835,34 @@ function desenharPessoas(novo){const box=$('admbox');
 async function compartilharCodigo(nome,cod){const t=`${nome}, seu acesso ao Voo Liberado:\n${location.origin+location.pathname}\nCódigo: ${cod}`;
   if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(t);$('pesmsg').textContent='Mensagem com o código copiada.'}catch(e){$('pesmsg').textContent='Código: '+cod}}
+/* ---------- projetos (organização interna) ---------- */
+let PROJ={mapa:{},projetos:[]};try{PROJ=JSON.parse(LS.get('vl_proj')||'')||PROJ}catch(e){}
+function preencherListas(){$('dlproj').innerHTML=PROJ.projetos.map(x=>`<option value="${esc(x.projeto)}">`).join('');
+  $('dlprod').innerHTML=[...new Set(PROJ.projetos.map(x=>x.produtor).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
+async function carregarProj(){preencherListas();try{const j=await apiGet({acao:'projetos'});PROJ={mapa:j.mapa||{},projetos:j.projetos||[]};LS.set('vl_proj',JSON.stringify(PROJ));preencherListas();if(!$('projpg').classList.contains('hide'))desenharProj()}catch(e){}}
+function desenharProjRes(b){const el=$('rpj');if(!el)return;const x=PROJ.mapa[b.p];
+  el.innerHTML=`<p class="small" style="margin:0">${x?'Projeto: <b>'+esc(x.projeto)+'</b>'+(x.produtor?' · '+esc(x.produtor):''):'Sem projeto.'} <button class="lnk" type="button" id="rpje">${x?'Mudar projeto':'Adicionar a um projeto'}</button></p>`;
+  $('rpje').onclick=()=>{el.innerHTML=`<div class="pjrow"><div><label for="rpjn">Projeto</label><input id="rpjn" list="dlproj" maxlength="60" value="${esc(x?x.projeto:'')}"></div><div><label for="rpjp">Produtor / produtora</label><input id="rpjp" list="dlprod" maxlength="60" value="${esc(x?x.produtor:'')}"></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn p" type="button" id="rpjs">Salvar projeto</button><button class="btn" type="button" id="rpjc">Cancelar</button></div><p class="small" id="rpjm"></p>`;
+    $('rpjc').onclick=()=>desenharProjRes(b);
+    $('rpjs').onclick=async()=>{$('rpjs').disabled=true;$('rpjm').textContent='Salvando…';
+      try{const j=await apiPost({acao:'marcarProjeto',p:b.p,projeto:$('rpjn').value.trim(),produtor:$('rpjp').value.trim()});PROJ={mapa:j.mapa||{},projetos:j.projetos||[]};LS.set('vl_proj',JSON.stringify(PROJ));preencherListas();desenharProjRes(b)}
+      catch(e){$('rpjm').textContent='Erro: '+e.message;$('rpjs').disabled=false}}}}
+let PJABERTO=null;
+function desenharProj(){const q=semAc($('projq').value.trim()),box=$('projlist');
+  const lista=PROJ.projetos.filter(x=>!q||semAc(x.projeto+' '+x.produtor).includes(q));
+  $('projmsg').textContent=PROJ.projetos.length?'':'Nenhum projeto ainda. Ao pedir um voo, preencha o campo Projeto; ou abra um pedido no mapa e toque em "Adicionar a um projeto".';
+  box.innerHTML=lista.map((x,i)=>{const peds=x.pedidos.map(p=>BASE.find(b=>b.p===p)||{p}).sort((a,b)=>String(b.fim||'').localeCompare(String(a.fim||'')));
+    const aberto=PJABERTO===x.projeto;
+    return `<div class="pcard"><button type="button" class="pjped" style="border:0;padding:0" data-pj="${esc(x.projeto)}"><b>${esc(x.projeto)}</b>${x.produtor?' <span class="small">· '+esc(x.produtor)+'</span>':''}<br><span class="small">${x.pedidos.length} pedido(s)${x.pendentes.length?' + '+x.pendentes.length+' na fila':''} ${aberto?'▴':'▾'}</span></button>
+      ${aberto?peds.map(b=>`<button type="button" class="pjped" data-ir="${esc(b.p)}"><b>${esc(b.nome||b.p)}</b><br><span class="small">${esc(b.p)}${b.ini?' · '+br(b.ini)+' até '+br(b.fim):''}${b.st?' · '+esc(b.st):''}</span></button>`).join('')+x.pendentes.map(f=>`<div class="pjped" style="cursor:default"><b>${esc(f.nome||'Pedido na fila')}</b><br><span class="small">${esc(f.status)}</span></div>`).join(''):''}</div>`}).join('');
+  box.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{PJABERTO=PJABERTO===b.dataset.pj?null:b.dataset.pj;desenharProj()});
+  box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{setProj(false);irParaPedido({protocolo:b.dataset.ir})})}
+const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function setProj(o){$('projpg').classList.toggle('hide',!o);document.body.style.overflow=o?'hidden':'';if(o){desenharProj();carregarProj()}}
+$('projbt').onclick=()=>setProj(true);$('projx').onclick=()=>setProj(false);$('projq').oninput=desenharProj;
+$('projpg').addEventListener('click',e=>{if(e.target===$('projpg'))setProj(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('projpg').classList.contains('hide'))setProj(false)});
 $('nobscc').onclick=()=>{const t='Operação de captação de imagens aéreas para produção audiovisual. A aeronave voará em baixa altura sobre a via, em set de filmagem controlado e com autorização dos órgãos de trânsito, a fim de filmar um veículo na via, respeitando o teto operacional informado abaixo do heliponto.';const o=$('nobs');o.value=o.value.trim()?o.value.trim()+' '+t:t;o.focus()};
 $('pesbt').onclick=()=>setPes(true);$('pesx').onclick=()=>setPes(false);
 $('pespg').addEventListener('click',e=>{if(e.target===$('pespg'))setPes(false)});
@@ -940,7 +981,7 @@ async function iniciar(){
     if(/código|bloqueado/.test(e.message)){pedirConfig(e.message);return}
     $('info').textContent=BASE.length?'Sem conexão: usando a base salva neste celular ('+BASE.length+' pedidos).':'Não consegui carregar a base: '+e.message;
   }
-  carregarFila();carregarPils();
+  carregarFila();carregarPils();carregarProj();
   $('gps').click();
 }
 function pedirConfig(msg){$('gate').classList.remove('hide');$('gapi').value=API||'';$('gcod').value='';$('gmsg').textContent=msg||''}
