@@ -850,18 +850,57 @@ function desenharProjRes(b){const el=$('rpj');if(!el)return;const x=PROJ.mapa[b.
     $('rpjs').onclick=async()=>{$('rpjs').disabled=true;$('rpjm').textContent='Salvando…';
       try{guardarProj(await apiPost({acao:'marcarProjeto',p:b.p,projeto:$('rpjn').value.trim(),produtor:$('rpjp').value.trim()}));desenharProjRes(b)}
       catch(e){$('rpjm').textContent='Erro: '+e.message;$('rpjs').disabled=false}}}}
-let PJDONO=null,PJABERTO=null;
-function desenharProj(){const q=semAc($('projq').value.trim()),box=$('projlist');
+let PJDONO=null,PJABERTO=null,PJEDIT=null,PJIDX={};
+const WMO={0:['☀️','Céu limpo'],1:['🌤️','Poucas nuvens'],2:['⛅','Parcialmente nublado'],3:['☁️','Nublado'],45:['🌫️','Neblina'],48:['🌫️','Neblina com geada'],51:['🌦️','Garoa fraca'],53:['🌦️','Garoa'],55:['🌦️','Garoa forte'],56:['🌧️','Garoa congelante'],57:['🌧️','Garoa congelante'],61:['🌧️','Chuva fraca'],63:['🌧️','Chuva'],65:['🌧️','Chuva forte'],66:['🌧️','Chuva congelante'],67:['🌧️','Chuva congelante'],71:['❄️','Neve fraca'],73:['❄️','Neve'],75:['❄️','Neve forte'],77:['❄️','Grãos de neve'],80:['🌦️','Pancadas fracas'],81:['🌧️','Pancadas de chuva'],82:['⛈️','Pancadas fortes'],85:['❄️','Pancadas de neve'],86:['❄️','Pancadas de neve'],95:['⛈️','Trovoadas'],96:['⛈️','Trovoadas com granizo'],99:['⛈️','Trovoadas com granizo']};
+const wmo=c=>WMO[c]||['❔','Sem dado'];
+function localProj(x){for(const p of x.pedidos){const b=BASE.find(y=>y.p===p);if(!b)continue;if(b.dec&&b.dec.length===2)return b.dec;if(b.geo&&b.geo.length){const bb=L.polygon(ll(b.geo)).getBounds().getCenter();return[bb.lng,bb.lat]}}return null}
+function desenharProj(){const q=semAc($('projq').value.trim()),box=$('projlist');PJIDX={};let n=0;
   $('projmsg').textContent=PROJ.donos.length?'Você vê os seus projetos e os de quem colocou você como piloto em algum pedido.':'Nenhum projeto ainda. Ao pedir um voo, preencha o campo Projeto; ou abra um pedido no mapa e toque em "Adicionar a um projeto".';
-  const lin=(x,dn)=>{const peds=x.pedidos.map(p=>BASE.find(b=>b.p===p)||{p}).sort((a,b)=>String(b.fim||'').localeCompare(String(a.fim||'')));const id=dn+'|'+x.projeto,aberto=PJABERTO===id;
-    return `<div style="margin:8px 0 0 10px"><button type="button" class="pjped" data-pj="${esc(id)}"><b>${esc(x.projeto)}</b>${x.produtor?' <span class="small">· '+esc(x.produtor)+'</span>':''}<br><span class="small">${x.pedidos.length} pedido(s)${x.pendentes.length?' + '+x.pendentes.length+' na fila':''} ${aberto?'▴':'▾'}</span></button>
-      ${aberto?peds.map(b=>`<button type="button" class="pjped" style="padding-left:12px" data-ir="${esc(b.p)}"><b>${esc(b.nome||b.p)}</b><br><span class="small">${esc(b.p)}${b.ini?' · '+br(b.ini)+' até '+br(b.fim):''}${b.st?' · '+esc(b.st):''}</span></button>`).join('')+x.pendentes.map(f=>`<div class="pjped" style="cursor:default;padding-left:12px"><b>${esc(f.nome||'Pedido na fila')}</b><br><span class="small">${esc(f.status)}</span></div>`).join(''):''}</div>`};
+  const lin=(x,dn)=>{const peds=x.pedidos.map(p=>BASE.find(b=>b.p===p)||{p}).sort((a,b)=>String(b.fim||'').localeCompare(String(a.fim||'')));const id=dn+'|'+x.projeto,aberto=PJABERTO===id,k='pj'+(n++);PJIDX[k]={dono:dn,x};
+    const datas=x.datas||[];
+    const blocoDatas=PJEDIT===k?`<div class="pcard" style="margin:8px 0"><b>Datas de voo</b><div class="permchips" id="${k}_dl">${(PJIDX[k].ed=datas.slice()).map(d=>`<span class="st c">${br(d)} <button class="lnk" type="button" data-rm="${k}|${d}" aria-label="Tirar ${br(d)}">✕</button></span>`).join('')||'<span class="small">Nenhuma data ainda.</span>'}</div>
+        <div class="lin"><input type="date" id="${k}_nd" style="flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font:inherit;font-size:16px"><button class="btn" type="button" data-add="${k}">Adicionar</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn p" type="button" data-sv="${k}">Salvar datas</button><button class="btn" type="button" data-cx="${k}">Cancelar</button></div><p class="small" id="${k}_m"></p></div>`
+      :`<div style="margin:6px 0"><span class="small">Datas de voo: </span>${datas.length?datas.map(d=>`<span class="st c" style="margin:2px">${br(d)}</span>`).join(''):'<span class="small">nenhuma</span>'}
+        <div class="row" style="margin-top:6px"><button class="btn" type="button" data-ed="${k}">${datas.length?'Editar datas':'Adicionar datas de voo'}</button>${datas.length?`<button class="btn p" type="button" data-pv="${k}">Previsão do tempo</button>`:''}</div><div id="${k}_pv"></div></div>`;
+    return `<div style="margin:8px 0 0 10px"><button type="button" class="pjped" data-pj="${esc(id)}"><b>${esc(x.projeto)}</b>${x.produtor?' <span class="small">· '+esc(x.produtor)+'</span>':''}<br><span class="small">${x.pedidos.length} pedido(s)${x.pendentes.length?' + '+x.pendentes.length+' na fila':''}${datas.length?' · voo '+datas.map(br).join(', '):''} ${aberto?'▴':'▾'}</span></button>
+      ${aberto?blocoDatas+peds.map(b=>`<button type="button" class="pjped" style="padding-left:12px" data-ir="${esc(b.p)}"><b>${esc(b.nome||b.p)}</b><br><span class="small">${esc(b.p)}${b.ini?' · '+br(b.ini)+' até '+br(b.fim):''}${b.st?' · '+esc(b.st):''}</span></button>`).join('')+x.pendentes.map(f=>`<div class="pjped" style="cursor:default;padding-left:12px"><b>${esc(f.nome||'Pedido na fila')}</b><br><span class="small">${esc(f.status)}</span></div>`).join(''):''}</div>`};
   box.innerHTML=PROJ.donos.map(d=>{const ps=d.projetos.filter(x=>!q||semAc(x.projeto+' '+x.produtor+' '+d.dono).includes(q));if(q&&!ps.length)return '';
     const aberto=q||PJDONO===d.dono;
     return `<div class="pcard"><button type="button" class="pjped" style="border:0;padding:0" data-dn="${esc(d.dono)}"><b>${esc(d.dono)}</b>${d.meu?' <span class="small">(você)</span>':''}<br><span class="small">${d.projetos.length} projeto(s) ${aberto?'▴':'▾'}</span></button>${aberto?ps.map(x=>lin(x,d.dono)).join(''):''}</div>`}).join('');
   box.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{PJDONO=PJDONO===b.dataset.dn?null:b.dataset.dn;desenharProj()});
-  box.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{PJABERTO=PJABERTO===b.dataset.pj?null:b.dataset.pj;desenharProj()});
-  box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{setProj(false);irParaPedido({protocolo:b.dataset.ir})})}
+  box.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{PJABERTO=PJABERTO===b.dataset.pj?null:b.dataset.pj;PJEDIT=null;desenharProj()});
+  box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{setProj(false);irParaPedido({protocolo:b.dataset.ir})});
+  box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{PJEDIT=b.dataset.ed;desenharProj()});
+  box.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{PJEDIT=null;desenharProj()});
+  const chipsEd=k=>{$(k+'_dl').innerHTML=PJIDX[k].ed.map(d=>`<span class="st c">${br(d)} <button class="lnk" type="button" data-rm="${k}|${d}" aria-label="Tirar ${br(d)}">✕</button></span>`).join('')||'<span class="small">Nenhuma data ainda.</span>';
+    $(k+'_dl').querySelectorAll('[data-rm]').forEach(r=>r.onclick=()=>{const[kk,d]=r.dataset.rm.split('|');PJIDX[kk].ed=PJIDX[kk].ed.filter(x=>x!==d);chipsEd(kk)})};
+  box.querySelectorAll('[data-rm]').forEach(r=>r.onclick=()=>{const[kk,d]=r.dataset.rm.split('|');PJIDX[kk].ed=PJIDX[kk].ed.filter(x=>x!==d);chipsEd(kk)});
+  box.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add,v=$(k+'_nd').value;if(!v)return;if(!PJIDX[k].ed.includes(v))PJIDX[k].ed.push(v);PJIDX[k].ed.sort();chipsEd(k);$(k+'_nd').value=''});
+  box.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const k=b.dataset.sv,o=PJIDX[k];b.disabled=true;$(k+'_m').textContent='Salvando…';
+    try{guardarProj(await apiPost({acao:'projetoDatas',dono:o.dono,projeto:o.x.projeto,datas:o.ed}));PJEDIT=null;desenharProj()}catch(e){$(k+'_m').textContent='Erro: '+e.message;b.disabled=false}});
+  box.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>previsao(b.dataset.pv))}
+async function previsao(k){const o=PJIDX[k],el=$(k+'_pv'),c=localProj(o.x);
+  if(!c){el.innerHTML='<p class="small">Não achei a área dos pedidos deste projeto no mapa para buscar a previsão.</p>';return}
+  el.innerHTML='<p class="small">Buscando a previsão…</p>';
+  try{const u='https://api.open-meteo.com/v1/forecast?latitude='+c[1].toFixed(4)+'&longitude='+c[0].toFixed(4)+'&timezone=America%2FSao_Paulo&forecast_days=16&wind_speed_unit=kmh'
+      +'&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m'
+      +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,sunrise,sunset';
+    const j=await fetch(u).then(r=>{if(!r.ok)throw new Error('serviço respondeu '+r.status);return r.json()});
+    const D=j.daily,H=j.hourly,ult=D.time[D.time.length-1];
+    el.innerHTML=(o.x.datas||[]).map(d=>{
+      if(d<hoje)return `<div class="pcard"><b>${br(d)}</b><p class="small" style="margin:4px 0 0">Data já passou.</p></div>`;
+      const i=D.time.indexOf(d);
+      if(i<0){const lib=new Date(d+'T12:00:00');lib.setDate(lib.getDate()-15);return `<div class="pcard"><b>${br(d)}</b><p class="small" style="margin:4px 0 0">Ainda longe demais: a previsão vai até ${br(ult)}. Aparece a partir de ${br(lib.toISOString().slice(0,10))}.</p></div>`}
+      const [ic,tx]=wmo(D.weather_code[i]),gm=Math.round(D.wind_gusts_10m_max[i]);
+      const horas=[6,8,10,12,14,16,18].map(h=>{const t=H.time.indexOf(d+'T'+String(h).padStart(2,'0')+':00');if(t<0)return '';const [hi]=wmo(H.weather_code[t]),g=Math.round(H.wind_gusts_10m[t]);
+        return `<div style="text-align:center;min-width:52px"><div class="small">${h}h</div><div style="font-size:20px">${hi}</div><div><b>${Math.round(H.temperature_2m[t])}°</b></div><div class="small">💧${H.precipitation_probability[t]??'-'}%</div><div class="small"${g>=35?' style="color:#e0242b;font-weight:700"':''}>💨${Math.round(H.wind_speed_10m[t])}/${g}</div></div>`}).join('');
+      const dist=Math.round((new Date(d)-new Date(hoje))/864e5);
+      return `<div class="pcard"><b>${br(d)}</b> · ${ic} ${tx}<br><span class="small">${Math.round(D.temperature_2m_min[i])}° a ${Math.round(D.temperature_2m_max[i])}° · chuva ${D.precipitation_probability_max[i]??'-'}% (${D.precipitation_sum[i]} mm) · rajada máx. ${gm} km/h · sol ${D.sunrise[i].slice(11)}–${D.sunset[i].slice(11)}</span>
+        ${gm>=35?'<p class="small" style="color:#e0242b;margin:4px 0 0">Rajadas fortes para drone nesse dia.</p>':''}
+        <div style="display:flex;gap:6px;overflow-x:auto;margin-top:8px">${horas}</div><p class="small" style="margin:6px 0 0">💨 vento/rajada em km/h. ${dist>7?'Mais de 7 dias à frente: ainda pode mudar bastante.':'Previsão de curto prazo: mais confiável.'}</p></div>`}).join('')
+      +`<p class="small">Fonte: Open-Meteo (modelos ECMWF, GFS e outros). <a href="https://www.windy.com/?${c[1].toFixed(3)},${c[0].toFixed(3)},11" target="_blank" rel="noopener">Abrir este local no Windy</a></p>`}
+  catch(e){el.innerHTML='<p class="small">Não consegui buscar a previsão: '+esc(e.message||String(e))+'</p>'}}
 const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function setProj(o){$('projpg').classList.toggle('hide',!o);document.body.style.overflow=o?'hidden':'';if(o){desenharProj();carregarProj()}}
 $('projbt').onclick=()=>setProj(true);$('projx').onclick=()=>setProj(false);$('projq').oninput=desenharProj;
