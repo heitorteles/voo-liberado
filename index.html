@@ -755,8 +755,12 @@ async function carregarHom(){
 function desenharHom(){
   const it=HOM.itens||[];$('amsg').textContent=it.length?'':'Nenhum certificado na pasta ANATEL ainda.';
   $('acount').textContent='';$('aresumo').textContent=it.length+' certificado(s) de homologação Anatel — valem para todos os equipamentos do modelo.';
-  $('hlist').innerHTML=it.map(h=>`<div class="aerc"><div class="thumb" aria-hidden="true" style="font-weight:800;font-size:13px;color:var(--ink)">ANATEL</div><div class="info"><b>${esc(h.titulo)}</b><br><span class="small">${h.numero?'Certificado nº '+esc(h.numero):''}</span><div class="arow"><button class="btn" type="button" data-hid="${esc(h.id)}" data-ht="${esc(h.titulo)}">Ver certificado</button></div></div></div>`).join('');
+  $('hlist').innerHTML=`<div class="pcard"><b>Enviar homologação</b><p class="small" style="margin:4px 0 0">Qualquer pessoa do app pode enviar. PDF, JPG ou PNG, até 12 MB.</p>
+    <div class="lin"><input type="text" id="hnome" maxlength="60" placeholder="Equipamento (ex.: DJI Goggles 3)"></div><div class="lin"><input type="text" id="hnum" maxlength="14" inputmode="numeric" placeholder="Nº do certificado (ex.: 12345-23-12345)"></div>
+    <div class="arow"><button class="btn p" type="button" id="hup">Escolher arquivo e enviar</button></div><p class="small" id="hmsg" aria-live="polite"></p></div>`+it.map(h=>`<div class="aerc"><div class="thumb" aria-hidden="true" style="font-weight:800;font-size:13px;color:var(--ink)">ANATEL</div><div class="info"><b>${esc(h.titulo)}</b><br><span class="small">${h.numero?'Certificado nº '+esc(h.numero):''}</span><div class="arow"><button class="btn" type="button" data-hid="${esc(h.id)}" data-ht="${esc(h.titulo)}">Ver certificado</button></div></div></div>`).join('');
   $('hlist').querySelectorAll('[data-hid]').forEach(b=>b.onclick=()=>verDoc('Anatel · '+b.dataset.ht,{acao:'docHomolog',id:b.dataset.hid}));
+  $('hup').onclick=()=>{const t=$('hnome').value.trim();if(!t){$('hmsg').textContent='Escreva o nome do equipamento.';$('hnome').focus();return}
+    AERUP={hom:true,btn:$('hup'),titulo:t,numero:$('hnum').value.trim()};$('afile').value='';$('afile').click()};
 }
 /* ---------- pessoas (admin) e permissões de cada piloto ---------- */
 let PTAB='perm',PERM=null,PESS=null;
@@ -861,6 +865,11 @@ $('afile').addEventListener('change',async()=>{
   const f=$('afile').files[0],up=AERUP;if(!f||!up)return;
   if(!/^(application\/pdf|image\/jpeg|image\/png)$/.test(f.type)){alert('Envie PDF, JPG ou PNG.');return}
   if(f.size>12*1024*1024){alert('Arquivo maior que 12 MB.');return}
+  if(up.hom){up.btn.disabled=true;up.btn.textContent='Enviando…';
+    try{const b64=await new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>er(r.error);r.readAsDataURL(f)});
+      await apiPost({acao:'enviarHomolog',mime:f.type,b64,titulo:up.titulo,numero:up.numero});HOM=null;await carregarHom();$('amsg').textContent='Homologação de '+up.titulo+' enviada.'}
+    catch(e){up.btn.disabled=false;up.btn.textContent='Escolher arquivo e enviar';const m=$('hmsg');if(m)m.textContent='Erro: '+e.message}
+    return}
   if(up.anac){up.btn.disabled=true;up.btn.textContent='Enviando…';
     try{const b64=await new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>er(r.error);r.readAsDataURL(f)});
       await apiPost({acao:'enviarCertificado',mime:f.type,b64});ANAC=null;carregarAnac()}
