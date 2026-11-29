@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Voo Liberado (teste)</title>
+<meta name="theme-color" content="#d6127e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Voo Liberado">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="icon" href="../icone-180.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f2;--card:#fff;--ink:#13242e;--mute:#5b6b73;--line:#d9dfd8;--mag:#d6127e;--ok:#1f6fd1;--warn:#c25a00}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1c24;--card:#132a35;--ink:#e9f1f4;--mute:#93a8b2;--line:#24414f}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{touch-action:pan-x pan-y}#map{touch-action:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+#map{position:fixed;inset:0 0 auto 0;height:52vh;height:52dvh;z-index:1;background:#bfe3ee}
+.top{position:fixed;z-index:5;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;gap:8px}
+.top input{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;font:inherit;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.fab{width:46px;height:46px;border-radius:14px;border:0;background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.18);display:grid;place-items:center;cursor:pointer;flex:none}
+.fab svg{width:22px;height:22px}
+.fab.on{background:var(--mag);color:#fff}
+.fab.draw{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 62px)}
+.fab .tag{position:absolute;right:3px;bottom:1px;font-size:10px;font-weight:800;line-height:1}
+.vtx{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #d6127e;box-sizing:border-box;display:grid;place-items:center;font:800 10px/1 Overpass,system-ui,sans-serif;color:#d6127e;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.vtx.c{background:#d6127e;border-color:#fff}
+.f input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-color:var(--mag)}
+.row .btn.g{flex:1;justify-content:center}
+.sug{position:fixed;z-index:8;left:10px;right:66px;top:calc(env(safe-area-inset-top) + 60px);background:var(--card);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:hidden;list-style:none;margin:0;padding:0}
+.sug li{padding:11px 14px;border-top:1px solid var(--line);cursor:pointer;font-size:15px}.sug li:first-child{border-top:0}
+.sug small{display:block;color:var(--mute);font-size:13px}
+.sheet{position:relative;z-index:7;margin-top:calc(52vh - 18px);margin-top:calc(52dvh - 18px);background:var(--bg);border-radius:20px 20px 0 0;padding:14px 16px calc(40px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;box-shadow:0 -6px 20px rgba(0,0,0,.18)}
+.rf{position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:2}
+.rf svg{width:20px;height:20px}.rf.gira svg{animation:gira .8s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.rf:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+#ttl{padding-right:46px}
+.grab{position:relative;width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px;touch-action:none;cursor:grab}
+.grab::before{content:'';position:absolute;inset:-14px -70px -10px}
+#map{transition:height .3s ease}.sheet{transition:margin-top .3s ease,padding-top .2s ease}
+body.full .sheet{padding-top:calc(14px + env(safe-area-inset-top))}.rf{transition:top .2s ease}body.full .rf{top:calc(10px + env(safe-area-inset-top))}
+body.cmp #map{height:80vh;height:80dvh}
+body.cmp .sheet{margin-top:calc(80vh - 18px);margin-top:calc(80dvh - 18px)}
+body.drw #ttl,body.drw #sub,body.drw .legend,body.drw #slide{display:none}
+body.drw #dcard{margin-top:0}
+.dbar{position:fixed;z-index:5;left:10px;top:calc(env(safe-area-inset-top) + 62px);display:flex;gap:6px;flex-wrap:wrap;right:66px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.22);cursor:pointer}
+.chip.on{background:var(--mag);color:#fff}
+.fhead{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;cursor:pointer;min-height:32px}
+.fhead h2{margin:0}.fhead .chev{transition:transform .2s;color:var(--mute);font-size:18px}
+.fhead[aria-expanded=true] .chev{transform:rotate(180deg)}
+.fhead:focus-visible{outline:3px solid var(--ok);outline-offset:4px;border-radius:8px}
+h1{font-size:30px;line-height:1.05;margin:2px 0 4px;font-weight:800;text-wrap:balance}
+h2{font-size:19px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 12px;font-size:15px}
+.slide{position:relative;margin:14px 0;height:62px;border-radius:999px;background:var(--card);border:1px solid var(--line);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.slide .txt{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:var(--mute);padding-left:56px}
+.slide .fill{position:absolute;inset:0 auto 0 0;background:var(--mag);opacity:.18;width:0}
+.knob{position:absolute;top:4px;left:4px;width:54px;height:54px;border-radius:50%;background:var(--mag);display:grid;place-items:center;cursor:grab}
+.knob svg{width:26px;height:26px}
+.slide.off{opacity:.45;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.big{font-size:38px;font-weight:800;letter-spacing:.04em;line-height:1.05}
+.st{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;color:#fff;background:var(--ok);white-space:nowrap}
+.st.w{background:var(--warn)}.st.m{background:var(--mag)}.st.n{background:#c0392b}.st.c{background:var(--line);color:var(--ink)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.p{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 0 12px;-webkit-overflow-scrolling:touch}
+.chips .btn{flex:none;font-size:14px}
+label,legend{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px;padding:0}
+.f textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;resize:vertical}
+.f input{width:100%;min-height:44px;font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:0;padding:0;margin:0}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;display:grid;place-items:center;text-align:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;line-height:1.2;padding:6px;cursor:pointer}
+.seg input:checked+label{background:var(--mag);border-color:var(--mag);color:#fff}
+.small{font-size:13px;color:var(--mute)}
+.hide{display:none!important}
+.list{list-style:none;padding:0;margin:8px 0 0}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.list li>span:first-child{flex:1 1 auto;overflow-wrap:anywhere;word-break:break-word}
+.list li>.st{flex:0 0 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;align-self:flex-start}
+.list li.ir{cursor:pointer}.list li.ir:active{opacity:.7}
+.pils{border:0;padding:0;margin:14px 0 0;min-width:0}.pils legend{font-size:14px;color:var(--mute);margin-bottom:6px;padding:0}
+#npil{flex-wrap:wrap;overflow:visible}.pchk{position:absolute;opacity:0;pointer-events:none}
+.pchk+label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;margin:0}
+.pchk:checked+label{background:var(--mag);border-color:var(--mag);color:#fff}.pchk:focus-visible+label{outline:3px solid var(--ok);outline-offset:2px}
+.dcl{width:28px;height:28px;border-radius:50%;background:#1e9e5a;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.zm{position:fixed;z-index:5;left:10px;bottom:calc(20vh + 30px);bottom:calc(20dvh + 30px);display:none;flex-direction:column;gap:8px}body.cmp .zm{display:flex}.zm .fab{font-size:26px;font-weight:700;line-height:1}
+.fab.aer{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 118px)}
+.fab.pes{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 174px)}
+.fab.prj{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 174px)}.fab.pes{display:none!important}#tokg{overflow:auto;place-items:start center}#tokg video{width:100%;max-height:44vh;border-radius:12px;background:#000;display:block;margin:8px 0}#tokg ol{padding-left:20px;margin:6px 0}.tchk{display:flex;gap:8px;align-items:flex-start;margin-top:10px}.tchk input{width:auto;margin-top:3px}
+.pjrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}#rpj input{width:100%;box-sizing:border-box;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font:inherit;font-size:16px}#rpj label{font-size:13px}
+.pjped{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;padding:10px 0;cursor:pointer}
+.pcard{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--card)}.pcard.off{opacity:.55}
+.pcard .lin{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.pcard select,.pcard input[type=text]{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font:inherit;font-size:15px}
+.pcard input[type=text]{flex:1;min-width:140px}.pcode{font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:.5px}
+.permchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pg{position:fixed;inset:0;z-index:20;background:rgba(6,14,20,.55);display:flex;flex-direction:column;justify-content:flex-end}
+.pgbox{background:var(--bg);border-radius:22px 22px 0 0;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;box-shadow:0 -8px 28px rgba(0,0,0,.35)}
+.pghead{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}.pghead h2{margin:0;font-size:22px}
+.tabs{display:flex;gap:8px;padding:10px 14px 2px;flex-wrap:wrap}.tab{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-weight:700;font-size:14px}.tab.on{background:var(--mag);border-color:var(--mag);color:#fff}.tab:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.pgbody{overflow:auto;padding:6px 14px calc(28px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pil{border:1px solid var(--line);border-radius:16px;margin:10px 0;background:var(--card);overflow:hidden}
+.pilh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:14px;cursor:pointer}
+.pilh:focus-visible{outline:3px solid var(--ok);outline-offset:-3px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--mag);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.pilh .chev{margin-left:auto;transition:transform .2s}.pil.open .pilh .chev{transform:rotate(180deg)}
+.pilb{display:none;padding:0 14px 6px}.pil.open .pilb{display:block}
+.aerc{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.thumb{width:56px;height:56px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;flex:none;color:var(--mute)}.thumb svg{width:30px;height:30px}
+.aerc .info{flex:1;min-width:0;overflow-wrap:anywhere}
+.pilrow{display:flex;align-items:center}.pilrow .pilh{flex:1;min-width:0}
+.eye{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--mute);flex:none}.eye svg{width:20px;height:20px}.eye:focus-visible{outline:3px solid var(--ok)}.eye.on{color:var(--mag)}
+.aerc.oc{opacity:.5}
+.arow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.arow .btn{min-height:38px;padding:6px 12px;font-size:14px}.btn.v{border-style:dashed;color:var(--mute)}
+.lnk{all:unset;color:var(--ok);font-size:13px;cursor:pointer;text-decoration:underline}
+html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
+.list li:first-child{border-top:0}
+.gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:24px}
+.gate .card{width:min(420px,100%)}
+.pdfv{position:fixed;inset:0;z-index:30;background:rgba(10,20,26,.94);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.pdfbar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card)}
+.pdfbar .btn{min-height:40px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px}.pdfbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdfpages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pdfpages canvas{width:100%;max-width:820px;height:auto;background:#fff;border-radius:6px}
+.pdfpages p{color:#e9f1f4;text-align:center}
+.leaflet-container{font:inherit}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:4px 0 0}
+.lf{all:unset;cursor:pointer;border-radius:8px;padding:2px 4px;margin:-2px -4px}.lf:focus-visible{outline:2px solid var(--ok)}.lf.off{opacity:.4;text-decoration:line-through}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.intro{position:fixed;inset:0;z-index:50;background:#000;transition:opacity .6s}
+.intro video{width:100%;height:100%;object-fit:cover;display:block}
+.intro p{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;font-size:13px;opacity:.75;text-shadow:0 1px 4px #000}
+.intro.out{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <input id="q" type="search" placeholder="Buscar lugar: MASP, Allianz Parque, endereço…" enterkeyhint="search" autocomplete="off">
+  <button class="fab" id="sat" aria-label="Alternar satélite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+  <button class="fab" id="gps" aria-label="Minha localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+</div>
+<button class="fab draw" id="draw" type="button" aria-label="Desenhar área do pedido novo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 18L8 5l11 4-4 10z"/><circle cx="5" cy="18" r="1.6" fill="currentColor"/><circle cx="8" cy="5" r="1.6" fill="currentColor"/><circle cx="19" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="19" r="1.6" fill="currentColor"/></svg><span class="tag" id="drawtag"></span></button>
+<div class="dbar hide" id="dbar" role="group" aria-label="Forma da área"><button class="chip" type="button" data-m="c">Círculo</button><button class="chip" type="button" data-m="p">Polígono</button><button class="chip" type="button" id="dundo2" aria-label="Desfazer último ponto">↶ Desfazer</button><button class="chip hide" type="button" id="evitar" title="Recorta a área para não encostar nas zonas que a prévia encontrou">Evitar L-ponto</button></div>
+<div class="zm" role="group" aria-label="Zoom do mapa"><button class="fab" id="zin" type="button" aria-label="Aproximar">+</button><button class="fab" id="zout" type="button" aria-label="Afastar">−</button></div>
+<ul class="sug hide" id="sug"></ul>
+
+<section class="sheet">
+  <div class="grab" id="grab" role="button" tabindex="0" aria-label="Arraste para expandir ou recolher o painel"></div>
+  <button class="rf" id="rf" type="button" aria-label="Atualizar o app, a base e a fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  <h1 id="ttl">Posso voar aqui?</h1>
+  <p class="sub" id="sub">Toque no alvo para usar o GPS, busque um lugar ou toque no mapa.</p>
+  <div class="legend" role="group" aria-label="Mostrar ou esconder tipos de pedido no mapa"><button type="button" class="lf" data-f="vig" aria-pressed="true"><i style="background:rgba(31,111,209,.35);border:1px solid #1f6fd1"></i>Pedidos vigentes</button><span><i style="background:rgba(214,18,126,.35);border:1px solid #d6127e"></i>Selecionado</span><button type="button" class="lf" data-f="fut" aria-pressed="true"><i style="background:rgba(194,90,0,.25);border:1px dashed #c25a00"></i>Aprovado, começa depois</button><button type="button" class="lf" data-f="pend" aria-pressed="true"><i style="background:rgba(30,158,90,.25);border:1px dashed #1e9e5a"></i>Aguardando análise</button></div>
+
+  <div class="slide off" id="slide"><div class="fill" id="fill"></div><div class="txt" id="stxt">deslize para liberar o voo</div>
+    <div class="knob" id="knob" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div></div>
+
+  <section class="card hide f" id="dcard">
+    <p class="small" id="dinfo" aria-live="polite" style="margin:0"></p>
+    <div id="pvbox" class="hide" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 4px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:15px">Prévia do SARPAS</b><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span class="st c" id="pvst" aria-live="polite">…</span><span class="small" id="pvdec"></span></span></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="chip on" type="button" data-pp="Entorno de Estrutura">Entorno</button><button class="chip" type="button" data-pp="Padrão">Padrão</button>
+        <span class="small" style="display:flex;align-items:center;gap:6px"><label for="pvalt" style="margin:0">Altura</label><input id="pvalt" type="number" min="1" max="120" value="120" inputmode="numeric" style="width:78px;min-height:38px;padding:6px 8px;margin:0"> m</span>
+      </div>
+      <p class="small" id="pvmsg" style="margin:8px 0 0"></p>
+      <div id="pvlowbox" class="hide" style="margin-top:8px"><button class="chip" type="button" id="pvlow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>Decolar do ponto mais baixo</button>
+        <p class="small" id="pvlowmsg" style="margin:6px 0 0" aria-live="polite"></p></div>
+    </div>
+    <div id="dcirc"><label for="draio">Raio: <b id="draiov">100</b> m</label><input id="draio" type="range" min="10" max="1000" step="5" value="100"></div>
+    <div class="row" id="dpoly"><button class="btn g" type="button" id="dundo">Desfazer ponto</button><button class="btn g" type="button" id="dclear">Limpar</button></div>
+    <div class="row"><button class="btn p g" type="button" id="dok">Pedir voo nesta área</button><button class="btn g" type="button" id="dsair">Sair do desenho</button></div>
+    <p class="small" id="dhelp"></p>
+  </section>
+
+  <section class="card hide" id="res"></section>
+
+  <section class="card hide f" id="novo">
+    <h2 id="ntit">Pedir voo neste local</h2>
+    <p class="small">Vai direto ao SARPAS pela API oficial, no nome da sua conta ligada ao app, e a resposta sai em segundos. O pedido sai com a altura escolhida abaixo (padrão 120 m). Se não passar na análise automática, o app mostra o motivo.</p>
+    <form id="fnovo">
+      <label for="nnome">Nome da operação</label><input id="nnome" placeholder="Ex.: Pinheiros – cliente X">
+      <label for="ndata">Data de início</label><input id="ndata" type="date">
+      <label for="nfim">Data de término (opcional — vazio = 90 dias)</label><input id="nfim" type="date">
+      <label for="naltmax">Altura do pedido (m AGL, até 120)</label><input id="naltmax" type="number" min="1" max="120" value="120" inputmode="numeric">
+      <div id="ncontabox" class="hide"><label for="nconta">Em nome de</label><select id="nconta"></select></div><fieldset class="pils"><legend>Pilotos no pedido</legend><div class="chips" id="npil"><span class="small">Carregando pilotos…</span></div></fieldset>
+      <p class="small hide" id="nclone" style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"></p>
+      <div id="lpwrap"><fieldset class="seg two"><legend>Se aparecer L-ponto</legend>
+        <input type="radio" name="nlp" id="lpa" value="abaixo" checked><label for="lpa">Ficar abaixo do L-ponto</label>
+        <input type="radio" name="nlp" id="lpc" value="acima"><label for="lpc">Voar acima (com Termo)</label>
+      </fieldset>
+      <p class="small" id="lpinfo">Altura pelo L-ponto mais baixo, com folga de 2 m, arredondada para baixo (34 m livres → 30 m). Sem L-ponto: 120 m.</p>
+      <div id="lpbox" class="hide"><label for="nalt">Altura desejada (m AGL, até 120)</label><input id="nalt" type="number" min="1" max="120" inputmode="numeric"></div></div>
+      <fieldset class="seg"><legend>Tipo de pedido</legend>
+        <input type="radio" name="nperfil" id="pe" value="Entorno de Estrutura"><label for="pe">Entorno</label>
+        <input type="radio" name="nperfil" id="pp" value="Padrão"><label for="pp">Padrão</label>
+        <input type="radio" name="nperfil" id="pa" value="Os dois" checked><label for="pa">Os dois</label>
+      </fieldset>
+      <label for="nobs">Observações (vão no pedido do SARPAS)</label><textarea id="nobs" rows="3" maxlength="600" placeholder="Ex.: filmagem de comercial ou série. Em branco = captação de imagens aéreas para produção audiovisual."></textarea>
+      <button class="lnk" type="button" id="nobscc">Usar texto de câmera car (voo baixo sobre a via)</button>
+      <div class="pjrow"><div><label for="nproj">Projeto (só no app)</label><input id="nproj" list="dlproj" maxlength="60" placeholder="Ex.: Fiat"></div><div><label for="nprod">Produtor / produtora</label><input id="nprod" list="dlprod" maxlength="60" placeholder="Ex.: O2 Filmes"></div></div>
+      <datalist id="dlproj"></datalist><datalist id="dlprod"></datalist>
+      <div class="row"><button class="btn p" type="submit" id="nenviar">Enviar pedido</button></div>
+      <p class="small" id="nmsg" aria-live="polite" style="white-space:pre-line"></p>
+    </form>
+  </section>
+
+  <section class="card" id="fcard">
+    <button class="fhead" id="ftog" type="button" aria-expanded="false" aria-controls="fbody"><h2>Meus pedidos pelo app <span class="small" id="fcount"></span></h2><span class="chev" aria-hidden="true">▾</span></button>
+    <p class="small" id="fresumo" style="margin:6px 0 0"></p>
+    <div id="fbody" class="hide">
+      <p class="small" id="fmsg">Carregando…</p>
+      <ul class="list" id="flist"></ul>
+    </div>
+  </section>
+  <p class="small" id="info"></p>
+  <p class="small"><a href="#" id="sair">Trocar código / servidor</a> · <a href="#" id="tokout">Desligar minha conta do SARPAS</a></p>
+</section>
+
+<div class="gate hide" id="gate"><div class="card f">
+  <h2>Voo Liberado</h2>
+  <p class="small">Configuração única neste celular. Fica salva só aqui.</p>
+  <label for="gapi">Endereço do servidor (Apps Script)</label><input id="gapi" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+  <label for="gcod">Código do app</label><input id="gcod" placeholder="VOO-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
+  <div class="row"><button class="btn p" id="gok" type="button">Entrar</button></div>
+  <p class="small" id="gmsg" aria-live="polite"></p>
+</div></div>
+
+<div class="gate hide" id="tokg"><div class="card f">
+  <h2>Ligue sua conta do SARPAS</h2>
+  <p class="small">Agora cada pessoa tira os pedidos no próprio nome. Gere um token no site do SARPAS e cole aqui (leva uns 20 segundos):</p>
+  <video id="tokv" muted playsinline loop controls></video>
+  <ol class="small"><li>Entre no SARPAS com o gov.br.</li><li>Menu ☰ → <b>Tokens</b> → <b>+ Gerar novo token</b>.</li><li>Toque no ícone de copiar e cole abaixo.</li></ol>
+  <p class="small"><a href="https://sarpas.decea.mil.br" target="_blank" rel="noopener">Abrir o SARPAS</a></p>
+  <label for="tokin">Token do SARPAS</label><input id="tokin" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <label class="tchk small"><input type="checkbox" id="tokok"><span>Li e aceito o aviso de privacidade.</span></label>
+  <details class="small"><summary>Aviso de privacidade</summary>
+  <p>O Voo Liberado é operado pela Heitor FPV (H C R Teles). Para tirar pedidos de voo no seu nome, o app guarda: seu nome, o token da sua conta do SARPAS e os documentos que você enviar (SISANT, RETA, certificado ANAC e homologações).</p>
+  <p>O token fica guardado só no servidor do app, nunca neste celular, e é usado apenas para consultar a sua conta (pedidos, pilotos e aeronaves) e enviar os pedidos que você mandar. Os dados ficam no Google Drive da Heitor FPV e não são vendidos nem repassados a terceiros.</p>
+  <p>Você pode desligar a sua conta a qualquer momento pelo app (“Desligar minha conta do SARPAS”) ou apagando o token no próprio SARPAS, em Tokens. Dúvidas ou pedido de exclusão dos seus dados: heitor@rufinoteles.com.br.</p></details>
+  <div class="row"><button class="btn p" id="tokbt" type="button">Ligar minha conta</button></div>
+  <p class="small" id="tokmsg" aria-live="polite"></p>
+</div></div>
+
+<div class="intro hide" id="intro"><video id="iv" muted playsinline preload="auto"></video><p>toque duas vezes para pular</p></div>
+
+<button class="fab aer" id="aerbt" type="button" aria-label="Equipamentos e documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg></button>
+<button class="fab pes" id="pesbt" type="button" aria-label="Pessoas e permissões"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M6.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><circle cx="4.5" cy="9.5" r="2.2"/><path d="M1 19v-1a3.6 3.6 0 0 1 4.6-3.4"/><circle cx="19.5" cy="9.5" r="2.2"/><path d="M23 19v-1a3.6 3.6 0 0 0-4.6-3.4"/></svg></button>
+<div class="pg hide" id="pespg" role="dialog" aria-modal="true" aria-labelledby="pestit">
+  <div class="pgbox">
+    <div class="pghead"><div style="flex:1;min-width:0"><h2 id="pestit">Pessoas</h2><p class="small" id="pessub" style="margin:2px 0 0">Quem pode colocar você nos pedidos e ver suas aeronaves.</p></div><button class="btn p" id="pesx" type="button">Fechar</button></div>
+    <div class="tabs hide" role="tablist" id="pestabs"><button class="tab on" role="tab" type="button" data-pt="perm" aria-selected="true">Quem pode me incluir</button><button class="tab" role="tab" type="button" data-pt="adm" aria-selected="false">Pessoas e acessos</button><button class="tab" role="tab" type="button" data-pt="eq" aria-selected="false">Equipe HEITOR FPV</button></div>
+    <div class="pgbody"><p class="small" id="pesmsg" aria-live="polite"></p><div id="permbox"></div><div id="admbox" class="hide"></div><div id="eqbox" class="hide"></div></div>
+  </div>
+</div>
+<button class="fab prj" id="projbt" type="button" aria-label="Projetos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+<div class="pg hide" id="projpg" role="dialog" aria-modal="true" aria-labelledby="projtit">
+  <div class="pgbox">
+    <div class="pghead"><div style="flex:1;min-width:0"><h2 id="projtit">Projetos</h2><p class="small" style="margin:2px 0 0">Pedidos de voo organizados por job. Só no app, não vai para o SARPAS.</p></div><button class="btn p" id="projx" type="button">Fechar</button></div>
+    <div class="pgbody"><input type="search" id="projq" placeholder="Buscar projeto ou produtora" aria-label="Buscar projeto" style="width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px"><p class="small" id="projmsg" aria-live="polite"></p><div id="projlist"></div></div>
+  </div>
+</div>
+<div class="pg hide" id="aerpg" role="dialog" aria-modal="true" aria-labelledby="aertit">
+  <div class="pgbox">
+    <div class="pghead"><div style="flex:1;min-width:0"><h2 id="aertit">Equipamentos e documentos <span class="small" id="acount"></span></h2><p class="small" id="aresumo" style="margin:2px 0 0">SISANT e seguro RETA por piloto.</p></div><button class="btn p" id="aerx" type="button">Fechar</button></div>
+    <div class="tabs" role="tablist"><button class="tab on" role="tab" type="button" data-tab="aer" aria-selected="true">Aeronaves</button><button class="tab" role="tab" type="button" data-tab="hom" aria-selected="false">Homologações Anatel</button><button class="tab" role="tab" type="button" data-tab="anac" aria-selected="false">Certificado ANAC</button></div>
+    <div class="pgbody"><p class="small" id="amsg"></p><div id="alist"></div><div id="hlist" class="hide"></div><div id="clist" class="hide"></div></div>
+  </div>
+  <input type="file" id="afile" accept="application/pdf,image/jpeg,image/png" hidden>
+</div>
+<div class="pdfv hide" id="pdfv" role="dialog" aria-modal="true">
+  <div class="pdfbar"><b id="pdft">Autorização</b><button class="btn hide" id="pdfs" type="button" aria-label="Enviar ou salvar o documento"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg> Enviar</button><button class="btn p" id="pdfx" type="button">Fechar</button></div>
+  <div class="pdfpages" id="pdfp"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LSP='v2';const LS={get:k=>{try{return localStorage.getItem(LSP+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(LSP+k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(LSP+k)}catch(e){}}};
+let API=LS.get('vl_api')||'https://script.google.com/macros/s/AKfycbyCMmH4qifug22wcxfj7csz6eGndnkzJDyqow1zVKfYZ0rItQJJqSbno9BZF9_utuVh/exec',COD=LS.get('vl_cod');let CONTA=LS.get('vl_conta')||'eu',CONTAS=[];
+let BASE=[],LIVE=[],CHIPS=[],pos=null,hit=null,gpsOn=false,watch=null,EU={nome:'',admin:false};
+const hoje=new Date(Date.now()-3*3600e3).toISOString().slice(0,10);
+const ok=p=>/aprovado/i.test(p.st)&&!/negado/i.test(p.st);
+const pend=p=>!ok(p)&&!/negad|cancel|expir|reprov/i.test(p.st)&&/an[aá]lise|aguardando|processamento|fila/i.test(p.st);
+const vig=p=>p.ini<=hoje&&hoje<=p.fim;
+const br=d=>d?d.split('-').reverse().join('/'):'';
+const fmtD=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+
+/* ---------- servidor ---------- */
+async function apiGet(params){
+  const u=new URL(API);Object.entries({conta:CONTA,...params,codigo:COD,v:'2'}).forEach(([k,v])=>u.searchParams.set(k,v));
+  const r=await fetch(u,{redirect:'follow'});const j=await r.json();if(!j.ok){if(j.erro==='SEM_TOKEN')mostrarToken('');throw new Error(j.erro==='SEM_TOKEN'?'ligue sua conta do SARPAS':j.erro||'erro')}return j;
+}
+async function apiPost(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({conta:CONTA,...body,codigo:COD,v:'2'}),redirect:'follow'});
+  const j=await r.json();if(!j.ok){if(j.erro==='SEM_TOKEN')mostrarToken('');throw new Error(j.erro==='SEM_TOKEN'?'ligue sua conta do SARPAS':j.erro||'erro')}return j;
+}
+
+/* ---------- mapa ---------- */
+const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([-23.5505,-46.6333],12);
+const ruas=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
+let satOn=false;$('sat').onclick=()=>{satOn=!satOn;if(satOn){map.removeLayer(ruas);sat.addTo(map)}else{map.removeLayer(sat);ruas.addTo(map)}$('sat').classList.toggle('on',satOn)};
+const camada=L.layerGroup().addTo(map);let eu=null,euCirc=null,alvo=null;
+const ll=g=>g.map(poly=>poly.map(r=>r.map(q=>[q[1],q[0]])));
+let FILTRO=new Set();try{FILTRO=new Set(JSON.parse(LS.get('vl_filtro')||'[]'))}catch(e){}
+const tipoPed=b=>pend(b)?'pend':b.ini>hoje?'fut':'vig';
+function marcarFiltro(){document.querySelectorAll('.lf').forEach(x=>{const off=FILTRO.has(x.dataset.f);x.classList.toggle('off',off);x.setAttribute('aria-pressed',off?'false':'true')})}
+function desenhar(){
+  camada.clearLayers();
+  const ordem=b=>pend(b)?0:b.ini>hoje?2:1;
+  BASE.filter(b=>(ok(b)||pend(b))&&b.fim>=hoje&&b.geo&&b.geo.length&&(b===hit||!FILTRO.has(tipoPed(b)))).sort((a,b)=>ordem(a)-ordem(b)).forEach(b=>{
+    const sel=b===hit,cobre=CHIPS.includes(b),pe=pend(b),fut=!pe&&b.ini>hoje,cor=sel?'#d6127e':pe?'#1e9e5a':fut?'#c25a00':'#1f6fd1';
+    const pl=L.polygon(ll(b.geo),{color:cor,weight:sel?3:cobre?2:1,fillOpacity:sel?.22:cobre?.16:.08,fillColor:cor,dashArray:(fut||pe)&&!sel?(pe?'3 6':'6 6'):null});
+    pl.bindTooltip(`${b.p} · ${b.alt} m${pe?' · em análise':''}`,{sticky:true});
+    pl.on('click',e=>{L.DomEvent.stopPropagation(e);const q=[e.latlng.lng,e.latlng.lat];if(DM)addPonto(q);else verificar(q,false);});
+    pl.addTo(camada);
+  });
+  if(hit)camada.eachLayer(l=>{if(l.options.color==='#d6127e')l.bringToFront()});
+}
+map.on('click',e=>{const p=[e.latlng.lng,e.latlng.lat];if(DM){addPonto(p);return}verificar(p,false)});
+/* zoom só no mapa: bloqueia pinça e duplo toque do navegador no resto da tela (o Leaflet cuida do zoom do mapa) */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('#map'))e.preventDefault()},{passive:false});
+let ultToque=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-ultToque<300&&!e.target.closest('#map,input,textarea,select,button,a,label'))e.preventDefault();ultToque=t},{passive:false});
+document.querySelectorAll('.lf').forEach(x=>x.onclick=()=>{const f=x.dataset.f;FILTRO.has(f)?FILTRO.delete(f):FILTRO.add(f);LS.set('vl_filtro',JSON.stringify([...FILTRO]));marcarFiltro();if(pos&&!DM)verificar(pos,false);else desenhar()});
+marcarFiltro();
+
+/* ---------- desenhar área do pedido novo ---------- */
+let DM=null,DC=null,DR=100,DP=[],AREA=null;
+const dLayer=L.layerGroup().addTo(map);
+const r6=q=>[Math.round(q[0]*1e6)/1e6,Math.round(q[1]*1e6)/1e6];
+const vIcon=(t,c)=>L.divIcon({className:'',html:`<div class="vtx${c?' c':''}">${t}</div>`,iconSize:[22,22],iconAnchor:[11,11]});
+function plano(pts){const la=pts.reduce((s,q)=>s+q[1],0)/pts.length,k=111320,cs=Math.cos(la*Math.PI/180);return pts.map(q=>[q[0]*k*cs,q[1]*k])}
+function m2(pts){const p=plano(pts);let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]+p[i][0])*(p[j][1]-p[i][1]);return Math.abs(a/2)}
+function cruza(pts){const p=plano(pts),n=p.length;if(n<4)return false;
+  const o=(a,b,c)=>Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(j===i+1||(i===0&&j===n-1))continue;
+    const a=p[i],b=p[(i+1)%n],c=p[j],d=p[(j+1)%n];if(o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0)return true}
+  return false}
+const fmtA=a=>a<10000?Math.round(a).toLocaleString('pt-BR')+' m²':(a/10000).toFixed(2).replace('.',',')+' ha';
+let DECOL=null;
+function areaBase(){
+  if(DM==='c'&&DC)return{t:'c',c:r6(DC),r:DR};
+  if(DM==='p'&&DP.length>=3&&!cruza(DP))return{t:'p',pts:DP.map(r6)};
+  return null}
+function areaAtual(){const a=areaBase();if(a&&DECOL&&DECOL.sig===JSON.stringify(a))a.d=DECOL.d;return a}
+function setModo(m){
+  DM=m;$('draw').classList.toggle('on',!!m);$('draw').setAttribute('aria-pressed',m?'true':'false');
+  $('drawtag').textContent=m==='c'?'○':m==='p'?'△':'';
+  $('dcard').classList.toggle('hide',!m);$('dcirc').classList.toggle('hide',m!=='c');$('dpoly').classList.toggle('hide',m!=='p');
+  document.body.classList.toggle('drw',!!m);$('dbar').classList.toggle('hide',!m);
+  document.querySelectorAll('#dbar [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('dundo2').classList.toggle('hide',m!=='p');
+  setCmp(!!m);if(m)LASTM=m;
+  if(m){$('res').classList.add('hide');$('novo').classList.add('hide');AREA=null;setClone(null);
+    if(m==='c'&&!DC&&pos)DC=pos.slice();
+    $('ttl').textContent='Desenhar área';$('sub').textContent='Monte a área exata do pedido novo. Os pedidos que já existem continuam no mapa para você aproveitar ou evitar.'}
+  $('slide').classList.toggle('hide',!!m);
+  $('dhelp').textContent=m==='c'?'Toque no mapa para pôr o centro (arraste o pino para ajustar) e escolha o raio.':m==='p'?'Toque no mapa marcando os cantos da área, em ordem, contornando o que precisar. Arraste um ponto numerado para ajustar.':'';
+  desenharArea()}
+let LASTM='c';
+$('rf').onclick=async()=>{$('rf').classList.add('gira');const ir=()=>location.replace(location.pathname+'?r='+Date.now()+location.hash);
+  if(EU.temToken&&API&&COD){$('sub').textContent='Buscando no SARPAS: pedidos, pilotos e aeronaves…';try{await Promise.race([apiPost({acao:'sincronizar'}),new Promise(r=>setTimeout(r,40000))])}catch(e){}}
+  setTimeout(ir,150)};
+$('draw').onclick=()=>setModo(DM?null:LASTM);
+document.querySelectorAll('#dbar [data-m]').forEach(b=>b.onclick=()=>setModo(b.dataset.m));
+$('dundo2').onclick=()=>{DP.pop();desenharArea()};
+/* evitar L-ponto: recorta a área atual (círculo ou polígono) para ficar fora das zonas que a prévia encontrou, com 10 m de folga */
+function evitarZonas(){const a=areaBase(),zs=(PVR&&PVR.restricoes||[]).map(f=>f.geo).filter(Boolean);
+  if(!a||!zs.length){$('pvmsg').textContent='Faça a prévia primeiro: ela mostra as zonas que a área encosta.';return}
+  const rings=[];zs.forEach(g=>{const ps=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];ps.forEach(pl=>pl[0]&&rings.push(pl[0]))});
+  const naZona=(x,y)=>rings.some(r=>inRing(x,y,r));
+  const cen=a.t==='c'?a.c:[a.pts.reduce((s,q)=>s+q[0],0)/a.pts.length,a.pts.reduce((s,q)=>s+q[1],0)/a.pts.length];
+  const k=111320,cs=Math.cos(cen[1]*Math.PI/180),pt=(t,d)=>[cen[0]+Math.cos(t)*d/(k*cs),cen[1]+Math.sin(t)*d/k];
+  if(naZona(cen[0],cen[1])){$('pvmsg').textContent='O centro da área está dentro de uma zona restrita. Mova a área para fora dela e tente de novo.';return}
+  const Rmax=a.t==='c'?a.r:Math.max(...a.pts.map(q=>Math.hypot((q[0]-cen[0])*k*cs,(q[1]-cen[1])*k)));
+  const dentroArea=(x,y)=>a.t==='c'||inRing(x,y,a.pts),N=60,PASSO=2,FOLGA=10,out=[];let cortou=0;
+  for(let i=0;i<N;i++){const t=i/N*2*Math.PI;let d=0,lim=Rmax,bateu=false;
+    for(let r=PASSO;r<=Rmax;r+=PASSO){const q=pt(t,r);if(!dentroArea(q[0],q[1])){lim=r-PASSO;break}if(naZona(q[0],q[1])){lim=Math.max(5,r-FOLGA);bateu=true;break}}
+    if(bateu)cortou++;out.push(r6(pt(t,Math.max(5,lim))))}
+  if(!cortou){$('pvmsg').textContent='A área já não encosta nas zonas desta prévia.';return}
+  DECOL=null;setModo('p');DP=out;desenharArea();pvUlt='';agendarPrevia();
+  $('pvmsg').textContent='Área recortada para fugir das zonas (10 m de folga). Nova prévia a caminho…'}
+$('evitar').onclick=evitarZonas;
+/* painel: arrastar para expandir/recolher */
+function setCmp(on){const was=document.body.classList.contains('cmp');document.body.classList.toggle('cmp',on);
+  if(on)irY(0);if(was!==on)setTimeout(()=>map.invalidateSize(),330)}
+let gy=null;
+$('grab').addEventListener('pointerdown',e=>{gy=e.clientY;try{$('grab').setPointerCapture(e.pointerId)}catch(_){}});
+$('grab').addEventListener('pointerup',e=>{if(gy==null)return;const d=e.clientY-gy;gy=null;
+  if(d<-20)setCmp(false);else if(d>20)setCmp(true);else setCmp(!document.body.classList.contains('cmp'))});
+$('grab').addEventListener('pointercancel',()=>{gy=null});
+/* encaixe: o painel sempre para em recolhido, metade ou tela cheia */
+let snapT=null,snapLock=0,toque=false;
+function topoCheio(){return Math.max(0,Math.round(innerHeight*(document.body.classList.contains('cmp')?.8:.52)-18))}
+function irY(y){snapLock=Date.now()+600;window.scrollTo({top:y,behavior:'smooth'})}
+function encaixar(){if(toque||Date.now()<snapLock)return;const y=window.scrollY;
+  if(document.body.classList.contains('cmp')){if(y<30){if(y>0)irY(0);return}
+    const cheio=y>topoCheio()*0.6;document.body.classList.remove('cmp');setTimeout(()=>map.invalidateSize(),330);
+    requestAnimationFrame(()=>irY(cheio?topoCheio():0));return}
+  const t=topoCheio();if(y<=0||y>=t-2)return;irY(y<t/2?0:t)}
+function marcarCheio(){const c=document.body.classList.contains('cmp');document.body.classList.toggle('full',!c&&window.scrollY>=topoCheio()-6)}
+function agendarSnap(){marcarCheio();clearTimeout(snapT);snapT=setTimeout(encaixar,140)}
+window.addEventListener('scroll',agendarSnap,{passive:true});
+window.addEventListener('touchstart',()=>{toque=true;clearTimeout(snapT)},{passive:true});
+window.addEventListener('touchend',()=>{toque=false;agendarSnap()},{passive:true});
+window.addEventListener('touchcancel',()=>{toque=false;agendarSnap()},{passive:true});
+$('grab').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setCmp(!document.body.classList.contains('cmp'))}});
+/* fila: abrir/fechar */
+function setFila(open){$('fbody').classList.toggle('hide',!open);$('ftog').setAttribute('aria-expanded',open?'true':'false');LS.set('vl_fila',open?'1':'0')}
+$('ftog').onclick=()=>setFila($('fbody').classList.contains('hide'));
+setFila(LS.get('vl_fila')==='1');
+$('dsair').onclick=()=>{setModo(null);if(pos)verificar(pos,false)};
+$('draio').addEventListener('input',()=>{DR=+$('draio').value;$('draiov').textContent=DR;desenharArea()});
+$('dundo').onclick=()=>{DP.pop();desenharArea()};
+$('dclear').onclick=()=>{DP=[];desenharArea()};
+function addPonto(p){if(DM==='c')DC=p;else if(DP.length<40)DP.push(p);desenharArea()}
+function desenharArea(){
+  dLayer.clearLayers();
+  const est={color:'#d6127e',weight:3,fillColor:'#d6127e',fillOpacity:.18,dashArray:'8 6',interactive:false};
+  if(DM==='c'&&DC){
+    const ci=L.circle([DC[1],DC[0]],{...est,radius:DR}).addTo(dLayer);
+    L.marker([DC[1],DC[0]],{draggable:true,icon:vIcon('',true)}).addTo(dLayer)
+      .on('drag',ev=>{const g=ev.target.getLatLng();DC=[g.lng,g.lat];ci.setLatLng(g)}).on('dragend',infoArea);
+  }
+  if(DM==='p'&&DP.length){
+    const lls=()=>DP.map(q=>[q[1],q[0]]);
+    const sh=(DP.length>=3?L.polygon(lls(),est):L.polyline(lls(),est)).addTo(dLayer);
+    DP.forEach((q,i)=>L.marker([q[1],q[0]],{draggable:true,icon:vIcon(i+1)}).addTo(dLayer)
+      .on('drag',ev=>{const g=ev.target.getLatLng();DP[i]=[g.lng,g.lat];sh.setLatLngs(lls())}).on('dragend',infoArea));
+  }
+  const ab=areaBase();if(DECOL&&ab&&DECOL.sig===JSON.stringify(ab))L.marker([DECOL.d[1],DECOL.d[0]],{draggable:true,autoPan:true,title:'Arraste para mudar a decolagem',keyboard:false,icon:L.divIcon({className:'',html:'<div class="dcl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></div>',iconSize:[28,28],iconAnchor:[14,14]})}).on('dragend',e=>moverDecol(e.target.getLatLng())).addTo(dLayer);
+  infoArea()}
+function infoArea(){
+  let t='';
+  if(DM==='c')t=DC?'Círculo de '+DR+' m de raio · área '+fmtA(Math.PI*DR*DR)+'.':'Toque no mapa para escolher o centro.';
+  if(DM==='p')t=DP.length<3?'Marque pelo menos 3 pontos ('+DP.length+' até agora).':cruza(DP)?'As linhas do polígono se cruzam. Arraste os pontos ou desfaça até elas não se cruzarem.':DP.length+' pontos · área '+fmtA(m2(DP))+(DP.length>=40?' · limite de 40 pontos.':'.');
+  $('dinfo').textContent=t;
+  const a=areaAtual();$('dok').disabled=!a;$('dok').style.opacity=a?1:.5;agendarPrevia();
+  if(AREA){if(a)usarArea(a);else{AREA=null;$('novo').classList.add('hide')}}}
+function usarArea(a){AREA=a;$('naltmax').value=Math.max(1,Math.min(120,Math.round(+$('pvalt').value||120)));
+  pos=a.t==='c'?a.c.slice():[a.pts.reduce((s,q)=>s+q[0],0)/a.pts.length,a.pts.reduce((s,q)=>s+q[1],0)/a.pts.length];
+  $('ntit').textContent=a.t==='c'?'Pedir voo neste círculo ('+a.r+' m)':'Pedir voo neste polígono ('+a.pts.length+' pontos)'}
+$('dok').onclick=()=>{
+  const a=areaAtual();if(!a)return;usarArea(a);
+  $('novo').classList.remove('hide');if(!$('ndata').value)$('ndata').value=hoje;
+  setCmp(false);setTimeout(()=>$('novo').scrollIntoView({behavior:'smooth',block:'start'}),340)};
+
+/* ---------- geometria ---------- */
+function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+const inGeo=(lon,lat,g)=>g.some(poly=>inRing(lon,lat,poly[0])&&!poly.slice(1).some(h=>inRing(lon,lat,h)));
+function dist(a,b){const R=6371e3,r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[0]-a[0])*r,h=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function edgeDist(pt,g){let m=1e12;for(const poly of g)for(const p of poly[0]){const d=dist(pt,p);if(d<m)m=d}return m}
+
+/* ---------- verificar ponto ---------- */
+function verificar(p,centrar=true){
+  if(DM){if(centrar)map.setView([p[1],p[0]],Math.max(map.getZoom(),16));if(DM==='c'&&!DC){DC=p.slice();desenharArea()}return}
+  pos=p;AREA=null;setClone(null);$('ntit').textContent='Pedir voo neste local';
+  const todos=BASE.filter(b=>inGeo(p[0],p[1],b.geo)),ativo=b=>(ok(b)||pend(b))&&b.fim>=hoje;
+  const cands=todos.filter(b=>!(ativo(b)&&FILTRO.has(tipoPed(b)))),OCULTOS=todos.length-cands.length;
+  LIVE=cands.filter(b=>ok(b)&&vig(b)).sort((a,b)=>b.alt-a.alt||b.fim.localeCompare(a.fim));
+  const FUT=cands.filter(b=>ok(b)&&b.ini>hoje&&b.fim>=hoje).sort((a,b)=>a.ini.localeCompare(b.ini)||b.alt-a.alt);
+  const PEND=cands.filter(b=>pend(b)&&b.fim>=hoje).sort((a,b)=>b.ini.localeCompare(a.ini));
+  if(!LIVE.length&&FUT.length)LIVE=FUT;
+  CHIPS=(LIVE===FUT?FUT:LIVE.concat(FUT)).concat(PEND);
+  hit=LIVE[0]||PEND[0]||null;
+  if(alvo)map.removeLayer(alvo);
+  alvo=L.circleMarker([p[1],p[0]],{radius:9,color:'#fff',weight:3,fillColor:'#d6127e',fillOpacity:1}).addTo(map);
+  if(centrar)map.setView([p[1],p[0]],Math.max(map.getZoom(),15));
+  $('res').classList.add('hide');$('novo').classList.add('hide');resetSlide();
+  if(hit&&pend(hit)){
+    $('ttl').textContent='Pedido em análise';
+    $('sub').textContent=(PEND.length===1?'O pedido '+hit.p+' está':PEND.length+' pedidos estão')+' aguardando análise no SARPAS (verde tracejado). Ainda não libera o voo.';
+    $('slide').classList.remove('off');$('stxt').textContent='deslize para ver o pedido';
+  }else if(hit&&hit.ini>hoje){
+    $('ttl').textContent='Liberado a partir de '+br(hit.ini);
+    $('sub').textContent='Pedido aprovado para este ponto, mas ele só começa a valer em '+br(hit.ini)+'. Hoje ainda não pode voar por ele.';
+    $('slide').classList.remove('off');$('stxt').textContent='deslize para ver o pedido';
+  }else if(hit){
+    $('ttl').textContent='Área coberta';
+    $('sub').textContent=(LIVE.length===1?'1 pedido vigente cobre este ponto.':LIVE.length+' pedidos vigentes cobrem este ponto.')+(FUT.length?' Há também '+FUT.length+' aprovado(s) que começa(m) depois (tracejado laranja no mapa) — deslize para ver todos.':'')+(PEND.length?' E '+PEND.length+' em análise (verde).':'');
+    $('slide').classList.remove('off');$('stxt').textContent='deslize para liberar o voo';
+  }else{
+    const near=BASE.filter(b=>ok(b)&&vig(b)).map(b=>[b,edgeDist(p,b.geo)]).sort((a,b)=>a[1]-b[1])[0];
+    $('ttl').textContent=OCULTOS?'Pedido escondido pelo filtro':'Sem pedido aqui';
+    $('sub').textContent=(OCULTOS?(OCULTOS===1?'1 pedido aqui está escondido':OCULTOS+' pedidos aqui estão escondidos')+' pelo filtro da legenda. ':'')+(cands.length?'Há pedido no local, mas vencido, futuro ou não aprovado. ':'')+(!OCULTOS&&near?'O vigente mais perto está a '+fmtD(near[1])+'.':'');
+    $('slide').classList.add('off');$('stxt').textContent='nenhum pedido vigente';
+    $('novo').classList.remove('hide');if(!$('ndata').value)$('ndata').value=hoje;
+  }
+  desenhar();
+}
+
+/* ---------- resultado ---------- */
+function mostrar(){
+  const b=hit,st=/autom/i.test(b.st)?'':' w';
+  const pe=pend(b);
+  const chips=CHIPS.length>1?`<p class="small" style="margin:0 0 6px">${CHIPS.length} pedidos cobrem este ponto — toque em cada um:</p><div class="chips">${CHIPS.map(x=>`<button type="button" class="btn${x===b?' p':''}" data-p="${esc(x.p)}"${x!==b&&(pend(x)||x.ini>hoje)?` style="border-color:${pend(x)?'#1e9e5a':'#c25a00'};border-style:dashed"`:''}>${esc(x.p)} · ${x.alt} m · ${x.tipo==='Padrão'?'Padrão':'Entorno'}${pend(x)?' · em análise':x.ini>hoje?' · a partir de '+br(x.ini).slice(0,5):''}</button>`).join('')}</div>`:'';
+  $('res').innerHTML=chips+`<span class="st${st}">${esc(b.st)}</span>${pe?` <span class="st c">Ainda não libera o voo</span>`:b.ini>hoje?` <span class="st w">Vale a partir de ${br(b.ini)}</span>`:''}
+  <p class="small" style="margin:10px 0 0">Protocolo SARPAS</p><div class="big">${esc(b.p)}</div>
+  <dl><dt>Operação</dt><dd>${esc(b.nome)}</dd><dt>Perfil</dt><dd>${esc(b.tipo)}</dd><dt>Altura</dt><dd>${b.alt} m ${esc(b.ref)}</dd>
+  <dt>Validade</dt><dd>${br(b.ini)} até ${br(b.fim)}</dd><dt>Horário</dt><dd>${esc(b.hor)}</dd><dt>Pilotos</dt><dd>${esc((b.pil||[]).join(', '))}</dd></dl>
+  <div class="row"><button class="btn p" id="vp" type="button"${pe?' disabled title="O PDF sai quando o pedido for aprovado"':''}>${pe?'PDF quando aprovar':'Ver autorização (PDF)'}</button><button class="btn" id="cp" type="button">Copiar protocolo</button>
+  <a class="btn" href="https://sarpas.decea.mil.br/consulta-protocolo?queryProtocol=${encodeURIComponent(b.p)}" target="_blank" rel="noopener">Ver no SARPAS</a>
+  <button class="btn" id="cl" type="button">Clonar / renovar</button></div>
+  <p class="small" id="cpm">O PDF é o documento oficial do SARPAS, com QR Code.</p><div id="rpj" style="margin-top:8px"></div>`;
+  desenharProjRes(b);
+  $('res').classList.remove('hide');$('ttl').textContent=pe?'Pedido em análise':b.ini>hoje?'Liberado a partir de '+br(b.ini):'Voo liberado';
+  $('res').querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{hit=CHIPS.find(x=>x.p===e.dataset.p)||hit;mostrar();desenhar();
+    const pl=L.polygon(ll(hit.geo));map.fitBounds(pl.getBounds(),{padding:[20,20],maxZoom:17})});
+  $('vp').onclick=()=>verPDF(b.p);
+  $('cl').onclick=()=>clonar(b);
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(b.p);$('cpm').textContent='Protocolo copiado.'}catch(e){$('cpm').textContent='Protocolo: '+b.p}};
+}
+
+/* ---------- deslizar ---------- */
+const knob=$('knob'),sl=$('slide');let drag=false,x0=0,cur=0;
+function setX(x){const max=sl.clientWidth-62;cur=Math.max(0,Math.min(max,x));knob.style.left=4+cur+'px';$('fill').style.width=(cur+58)+'px';return cur>=max-2}
+let liberado=false;
+function resetSlide(){liberado=false;knob.style.transition='left .25s';setX(0);setTimeout(()=>knob.style.transition='',260)}
+knob.addEventListener('pointerdown',e=>{drag=true;x0=e.clientX-cur;knob.setPointerCapture(e.pointerId)});
+knob.addEventListener('pointermove',e=>{if(drag&&setX(e.clientX-x0)&&!liberado){drag=false;liberado=true;$('stxt').textContent='deslize de volta para limpar';mostrar()}});
+knob.addEventListener('pointerup',()=>{if(!drag)return;drag=false;
+  if(liberado){const max=sl.clientWidth-62;if(cur<max*0.6){if(pos)verificar(pos,false);else{resetSlide();$('res').classList.add('hide')}}else{knob.style.transition='left .2s';setX(9999);setTimeout(()=>knob.style.transition='',220)}}
+  else resetSlide()});
+$('zin').onclick=()=>map.zoomIn();$('zout').onclick=()=>map.zoomOut();
+knob.addEventListener('keydown',e=>{if(e.key==='Enter'&&hit){if(liberado){if(pos)verificar(pos,false)}else{setX(9999);liberado=true;mostrar()}}});
+
+/* ---------- GPS ---------- */
+$('gps').onclick=()=>{
+  if(!navigator.geolocation){$('sub').textContent='Este navegador não dá acesso ao GPS.';return}
+  $('gps').classList.add('on');$('sub').textContent='Pegando sua localização…';
+  let primeiro=true;if(watch!=null)navigator.geolocation.clearWatch(watch);
+  watch=navigator.geolocation.watchPosition(g=>{
+    const p=[g.coords.longitude,g.coords.latitude];
+    if(!eu){eu=L.circleMarker([p[1],p[0]],{radius:7,color:'#fff',weight:3,fillColor:'#1f6fd1',fillOpacity:1}).addTo(map);euCirc=L.circle([p[1],p[0]],{radius:g.coords.accuracy,color:'#1f6fd1',weight:1,fillOpacity:.08}).addTo(map)}
+    else{eu.setLatLng([p[1],p[0]]);euCirc.setLatLng([p[1],p[0]]).setRadius(g.coords.accuracy)}
+    if(primeiro){primeiro=false;verificar(p,true)}
+  },err=>{$('gps').classList.remove('on');$('sub').textContent='Sem acesso ao GPS: '+(err.code===1?'permita a localização para este app nos Ajustes.':err.message)},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+};
+
+/* ---------- busca ---------- */
+function coordDe(s){const m=s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/^\s*(-?\d{1,2}[.,]\d+)\s*[,; ]\s*(-?\d{1,3}[.,]\d+)\s*$/);return m?[+m[2].replace(',','.'),+m[1].replace(',','.')]:null}
+let tBusca=null;
+async function buscar(final){
+  const s=$('q').value.trim();if(s.length<3){$('sug').classList.add('hide');return}
+  const c=coordDe(s);if(c){$('sug').classList.add('hide');if(final){$('q').blur();verificar(c)}return}
+  const ctr=map.getCenter(),d=0.6;
+  const u=`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=br&accept-language=pt-BR&q=${encodeURIComponent(s)}&viewbox=${ctr.lng-d},${ctr.lat+d},${ctr.lng+d},${ctr.lat-d}`;
+  try{
+    const r=await (await fetch(u)).json();
+    if(!r.length){$('sug').innerHTML='<li>Nada encontrado. Tente com bairro ou cidade.</li>';$('sug').classList.remove('hide');return}
+    $('sug').innerHTML=r.map((x,i)=>{const nome=x.name||x.display_name.split(',')[0],a=x.address||{};
+      const resto=[a.road,a.house_number,a.suburb||a.neighbourhood,a.city||a.town].filter(Boolean).join(', ');
+      return `<li data-i="${i}">${esc(nome)}<small>${esc(resto||x.display_name)}</small></li>`}).join('');
+    $('sug').classList.remove('hide');
+    $('sug').querySelectorAll('li[data-i]').forEach(li=>li.onclick=()=>{const x=r[+li.dataset.i];$('sug').classList.add('hide');$('q').value=x.name||x.display_name.split(',')[0];$('q').blur();
+      if(!$('nnome').value)$('nnome').value=x.name||'';verificar([+x.lon,+x.lat])});
+  }catch(e){$('sug').innerHTML='<li>Busca indisponível agora.</li>';$('sug').classList.remove('hide')}
+}
+$('q').addEventListener('input',()=>{clearTimeout(tBusca);tBusca=setTimeout(()=>buscar(false),450)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tBusca);buscar(true)}});
+map.on('movestart',()=>$('sug').classList.add('hide'));
+
+/* ---------- PDF ---------- */
+let pdfLib=null;
+const loadScript=src=>new Promise((ok,err)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>err(new Error('não carregou o leitor de PDF'));document.head.appendChild(s)});
+async function verPDF(p){return verDoc('Autorização '+p,{acao:'pdf',p},'<p class="small">Se ainda não existir, ele é gerado agora a partir do SARPAS e guardado no Drive (uns 10 segundos).</p>')}
+let DOCA=null;
+async function verDoc(titulo,params,aviso){
+  DOCA=null;$('pdfs').classList.add('hide');
+  const box=$('pdfp');$('pdft').textContent=titulo;box.innerHTML='<p>Carregando…</p>'+(aviso||'');$('pdfv').classList.remove('hide');
+  try{
+    const j=await apiGet(params);
+    try{const mime=j.mime||'application/pdf',bn=atob(j.b64),u8=new Uint8Array(bn.length);for(let i=0;i<bn.length;i++)u8[i]=bn.charCodeAt(i);
+      const ext=/png/.test(mime)?'png':/jpe?g/.test(mime)?'jpg':/^image\//.test(mime)?mime.split('/')[1]:'pdf';
+      const nome=(j.nome&&/\.\w{2,4}$/.test(j.nome)?j.nome:titulo.replace(/\s*·\s*/g,' - ').replace(/[\\/:*?"<>|]+/g,'-').trim()+'.'+ext);
+      DOCA={file:new File([u8],nome,{type:mime}),titulo};$('pdfs').classList.remove('hide')}catch(_){}
+    if(j.mime&&/^image\//.test(j.mime)){box.innerHTML=`<img alt="${esc(titulo)}" src="data:${j.mime};base64,${j.b64}" style="max-width:100%;height:auto;background:#fff;border-radius:8px">`;return}
+    const bin=atob(j.b64),data=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)data[i]=bin.charCodeAt(i);
+    if(!pdfLib){const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadScript(B+'pdf.worker.min.js');await loadScript(B+'pdf.min.js');pdfLib=window.pdfjsLib}
+    const doc=await pdfLib.getDocument({data,isEvalSupported:false}).promise;box.innerHTML='';
+    const w=Math.min(box.clientWidth-24,820),dpr=Math.min(devicePixelRatio||1,3);
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:w/v1.width*dpr});
+      const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;box.appendChild(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}
+  }catch(e){box.innerHTML='<p>Não consegui mostrar o PDF: '+esc(e.message||e)+'</p>'}
+}
+$('pdfx').onclick=()=>{$('pdfv').classList.add('hide');$('pdfp').innerHTML='';DOCA=null;$('pdfs').classList.add('hide')};
+$('pdfs').onclick=async()=>{if(!DOCA)return;const f=DOCA.file;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:DOCA.titulo})}catch(e){if(e&&e.name!=='AbortError')baixarDoc(f)}return}
+  baixarDoc(f)};
+function baixarDoc(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+
+/* ---------- pedido novo ---------- */
+document.querySelectorAll('input[name=nlp]').forEach(i=>i.addEventListener('change',()=>{const a=$('lpc').checked;$('lpbox').classList.toggle('hide',!a);
+  $('lpinfo').textContent=a?'Faço o pedido com essa altura e gero um Termo de Coordenação por L-ponto. Precisa da data de término.':'Altura pelo L-ponto mais baixo, com folga de 2 m, arredondada para baixo (34 m livres → 30 m). Sem L-ponto: 120 m.'}));
+$('fnovo').addEventListener('submit',async e=>{
+  e.preventDefault();if(!pos)return;
+  if(PILS&&!pilotosEscolhidos().length){$('nmsg').textContent='Escolha pelo menos um piloto.';return}
+  const lp=document.querySelector('input[name=nlp]:checked').value,alt=+$('nalt').value;
+  if($('nfim').value&&$('nfim').value<=$('ndata').value){$('nmsg').textContent='O término precisa ser depois do início.';return}
+  if(!CLONE&&lp==='acima'&&!(alt>=1&&alt<=120)){$('nmsg').textContent='Informe a altura (1 a 120 m).';return}
+  if(!CLONE&&lp==='acima'&&!$('nfim').value){$('nmsg').textContent='Para voar acima do L-ponto, preencha a data de término.';return}
+  $('nmsg').textContent='Enviando ao SARPAS… pode levar uns 20 segundos.';$('nenviar').disabled=true;
+  try{const rr=await apiPost({acao:'pedir',lat:pos[1],lon:pos[0],data:$('ndata').value,fim:$('nfim').value,nome:$('nnome').value.trim(),
+      perfil:document.querySelector('input[name=nperfil]:checked').value,lponto:CLONE?'abaixo':lp,alturaAcima:!CLONE&&lp==='acima'?alt:'',obs:$('nobs').value.trim(),projeto:$('nproj').value.trim(),produtor:$('nprod').value.trim(),area:AREA||'',clone:CLONE?CLONE.p:'',altura:Math.max(1,Math.min(120,Math.round(+$('naltmax').value||120))),pilotos:pilotosEscolhidos()});
+    $('nmsg').textContent=msgPedido(rr);$('fnovo').reset();if((rr.resultados||[]).some(x=>x.protocolo))recarregarBase();$('lpbox').classList.add('hide');if(AREA&&!rr.area)$('nmsg').textContent+=' Atenção: o servidor ainda não guardou o desenho; o pedido vai como círculo de 100 m no centro da área.';if(CLONE&&!rr.clone)$('nmsg').textContent+=' Atenção: o servidor ainda não marcou como renovação.';if(CLONE){setClone(null);AREA=null}if(AREA){AREA=null;DP=[];DC=null;setModo(null)}carregarFila()}
+  catch(err){$('nmsg').textContent='Não consegui enviar: '+err.message}
+  finally{$('nenviar').disabled=false}
+});
+function msgPedido(rr){
+  if(rr.via!=='api')return rr.msg||'Enviado.';
+  const st={approved:'APROVADO',pending:'aceito, em análise no SARPAS',rejected:'negado',failed:'falhou'};
+  return (rr.resultados||[]).map(x=>x.protocolo?`✔ ${x.perfil}: ${st[x.status]||x.status}${x.statusSarpas?' ('+x.statusSarpas+')':''}. Protocolo ${x.protocolo} (${br(x.ini)} a ${br(x.fim)}, ${x.alt} m${x.ajustado?', início ajustado':''}).${x.altPedida?` Altura baixada de ${x.altPedida} para ${x.alt} m para ficar abaixo do heliponto.`:''}${x.justificado?` Foi com justificativa anexada: ${x.justificado.n} heliponto(s) acima do teto de ${x.justificado.teto} m (mais baixo ${x.justificado.heliponto}, ${x.justificado.elev} m) — sem Termo; analista decide em até 4 dias.`:''}`
+    :`• ${x.perfil}: ${x.status==='erro'?'erro':'não saiu pelo app'}. ${x.motivo||''}${x.zonas&&x.zonas.length?' ('+x.zonas.join(', ')+')':''}`).join('\n')+((rr.resultados||[]).some(x=>x.protocolo)?'\nO PDF com QR Code aparece quando o pedido for aprovado.':'')}
+async function recarregarBase(){try{const j=await apiGet({acao:'base'});BASE=j.base;LS.set('vl_base',JSON.stringify(BASE));desenhar();if(pos)verificar(pos,false)}catch(e){}}
+
+/* ---------- prévia do SARPAS (análise preliminar, não cria pedido) ---------- */
+const pvLayer=L.layerGroup().addTo(map);let pvT=null,pvSeq=0,pvUlt='',PVPERFIL='Entorno de Estrutura';
+document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{PVPERFIL=b.dataset.pp;document.querySelectorAll('[data-pp]').forEach(x=>x.classList.toggle('on',x===b));pvUlt='';agendarPrevia()});
+$('pvalt').addEventListener('change',()=>{pvUlt='';agendarPrevia()});
+function agendarPrevia(){
+  clearTimeout(pvT);const a=DM?areaAtual():null;
+  if(!a){$('pvbox').classList.add('hide');pvLayer.clearLayers();pvUlt='';pvSeq++;return}
+  const alt=Math.max(1,Math.min(120,Math.round(+$('pvalt').value||120))),chave=JSON.stringify([a,PVPERFIL,alt]);
+  $('pvbox').classList.remove('hide');if(chave===pvUlt)return;
+  $('pvst').className='st c';$('pvst').textContent='consultando…';$('pvmsg').textContent='Perguntando ao SARPAS o que essa área cruza…';
+  pvT=setTimeout(()=>previaSarpas(a,alt,chave),1300)}
+async function previaSarpas(a,alt,chave){
+  const seq=++pvSeq;
+  try{const r=await apiPost({acao:'previa',area:a,perfil:PVPERFIL,altura:alt});if(seq!==pvSeq)return;pvUlt=chave;mostrarPrevia(r)}
+  catch(e){if(seq!==pvSeq)return;pvLayer.clearLayers();$('pvst').className='st c';$('pvst').textContent='indisponível';$('pvmsg').textContent='Não consegui a prévia agora: '+e.message}}
+function mostrarPrevia(r){
+  pvLayer.clearLayers();const cat=String(r.categoria||'');
+  $('pvst').className='st'+(/aprov|aceit/i.test(cat)?'':/negad/i.test(cat)?' n':' w');
+  $('pvdec').textContent=r.elev?'Decolagem a '+r.elev+' m acima do mar':'';
+  $('pvst').textContent=/aprov|aceit/i.test(cat)?'Aprovação automática':/negad/i.test(cat)?'Não passa assim':(r.rotulo||'Análise manual');
+  const ids=[...new Set((r.restricoes||[]).map(x=>x.id).filter(Boolean))];
+  $('pvmsg').textContent=(r.motivo||'')+(ids.length?' Zonas cruzadas: '+ids.join(', ')+'.':'')+` (${r.perfil}, ${r.alt} m, terreno ${r.elev} m. Só uma prévia: nada foi pedido.)`;
+  pvInfoBaixo(r,cat);pvJustifica(r,cat);$('evitar').classList.toggle('hide',!(r.restricoes||[]).some(f=>f.geo));
+  (r.restricoes||[]).forEach(f=>{try{L.geoJSON(f.geo,{style:{color:'#e0242b',weight:2,fillColor:'#e0242b',fillOpacity:.07,dashArray:'4 5'}})
+    .bindTooltip([f.camada.toUpperCase(),f.id,f.tipo,f.modo].filter(Boolean).join(' · '),{sticky:true}).addTo(pvLayer)}catch(e){}})}
+
+/* prévia: o SARPAS automático não olha a altura do heliponto; se só há helipontos e o voo fica abaixo de todos, dá para pedir com justificativa */
+function pvJustifica(r,cat){if(/aprov|aceit/i.test(cat))return;
+  const rs=r.restricoes||[],heli=f=>f.camada==='frz'&&f.tipo==='ZEH';
+  const outros=[...new Set(rs.filter(f=>!heli(f)).map(f=>f.id||f.camada.toUpperCase()).filter(Boolean))];
+  const outrasCamadas=Object.keys(r.contagem||{}).filter(k=>k!=='drone_v2_frz'&&+r.contagem[k]>0);
+  const ids=[...new Set(rs.filter(heli).map(f=>f.id).filter(Boolean))],hs=r.helis||[];
+  if(!ids.length)return;
+  const semElev=hs.filter(h=>!(h[1]>0)).map(h=>h[0]),com=hs.filter(h=>h[1]>0);
+  let nota='';
+  if(outros.length||outrasCamadas.length)nota='Atenção: a área também cruza '+(outros.length?'a zona '+outros.join(', '):'outra restrição')+', que não é de heliponto. A regra de voar abaixo do heliponto não resolve essa parte: ela exige Termo de Coordenação ou mudar a área.';
+  else if(semElev.length||!com.length)nota='Não achei a elevação de '+(semElev.join(', ')||'todos os helipontos')+' no ROTAER, então não dá para garantir a regra do heliponto.';
+  else{const hm=com.reduce((a,b)=>b[1]<a[1]?b:a),livre=Math.floor(hm[1]-r.elev-1);
+    if(r.alt<=livre){$('pvst').className='st w';$('pvst').textContent='Passa com justificativa';
+      nota='O SARPAS automático não considera a altura dos helipontos. A '+r.alt+' m o voo fica abaixo de todos (o mais baixo, '+hm[0]+', está a '+hm[1]+' m). Ao pedir, o app anexa a justificativa e o pedido vai para análise manual (precisa de 4 dias de antecedência).'}
+    else nota='A '+r.alt+' m o voo passa do heliponto '+hm[0]+'. Baixe para '+Math.max(1,livre)+' m ou menos para usar a justificativa.'}
+  if(nota)$('pvmsg').textContent=nota+' '+$('pvmsg').textContent}
+/* ---------- ponto mais baixo da área (decolagem) ---------- */
+let PVR=null;
+function pvInfoBaixo(r,cat){PVR=r;const ab=areaBase(),ativo=DECOL&&ab&&DECOL.sig===JSON.stringify(ab);
+  const helis=(r.helis||[]).filter(h=>h[1]>0);const mostra=ativo||helis.length||!/aprov|aceit/i.test(cat);
+  $('pvlowbox').classList.toggle('hide',!mostra);if(!mostra)return;
+  $('pvlow').classList.toggle('on',!!ativo);$('pvlow').lastChild.textContent=ativo?(DECOL.manual?'Decolagem marcada':'Decolando do ponto mais baixo')+' · voltar ao centro':'Decolar do ponto mais baixo';
+  let t=ativo?(DECOL.manual?'Decolagem no ponto que você escolheu: '+DECOL.elev+' m acima do mar (o mais baixo da área está a '+DECOL.menor+' m). ':'Decolagem no ponto mais baixo da área: '+DECOL.elev+' m acima do mar'+(DECOL.cen!=null?' (o centro está a '+DECOL.cen+' m)':'')+'. ')+'Arraste a seta verde no mapa para escolher outro ponto. ':'';
+  if(helis.length){const hm=helis.reduce((a,b)=>b[1]<a[1]?b:a),livre=Math.floor(hm[1]-r.elev-1);
+    t+='Heliponto mais baixo: '+hm[0]+' a '+hm[1]+' m. '+(livre>=1?'Decolando a '+r.elev+' m, dá para voar até '+livre+' m de altura e ficar pelo menos 1 m abaixo dele.':'Mesmo no chão a '+r.elev+' m, o voo ficaria acima dele.');
+    if(livre>=1&&livre!==r.alt)t+=' <button class="lnk" type="button" id="pvusa">Usar '+Math.min(120,livre)+' m</button>'}
+  const falta=(r.helis||[]).filter(h=>!(h[1]>0)).map(h=>h[0]);if(falta.length)t+=' Sem elevação no ROTAER (fora da conta, confira): '+falta.join(', ')+'.';
+  $('pvlowmsg').innerHTML=t;const u=$('pvusa');if(u)u.onclick=()=>{$('pvalt').value=Math.min(120,Math.floor(helis.reduce((a,b)=>b[1]<a[1]?b:a)[1]-r.elev-1));pvUlt='';if(AREA)$('naltmax').value=$('pvalt').value;agendarPrevia()}}
+function amostrasArea(a){const out=[];
+  if(a.t==='c'){const [lo,la]=a.c,k=111320,cs=Math.cos(la*Math.PI/180);out.push([lo,la]);
+    [[.33,8],[.66,14],[.97,22]].forEach(([f,n])=>{for(let i=0;i<n;i++){const t=i/n*2*Math.PI;out.push([lo+Math.cos(t)*a.r*f/(k*cs),la+Math.sin(t)*a.r*f/k])}});return out}
+  const P=a.pts,xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const dentro=(x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a1=P[i],b1=P[j];if((a1[1]>y)!==(b1[1]>y)&&x<(b1[0]-a1[0])*(y-a1[1])/(b1[1]-a1[1])+a1[0])c=!c}return c};
+  P.forEach(q=>out.push(q));
+  for(let n=12;n>=3;n--){const g=[];for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*j/n;if(dentro(x,y))g.push([x,y])}
+    if(g.length+out.length<=100||n===3){return out.concat(g).slice(0,100)}}
+  return out}
+async function pontoMaisBaixo(){const a=areaBase();if(!a)return;
+  const ab=JSON.stringify(a);if(DECOL&&DECOL.sig===ab){DECOL=null;desenharArea();pvUlt='';agendarPrevia();return}
+  $('pvlow').disabled=true;$('pvlowmsg').textContent='Medindo o terreno em vários pontos da área…';
+  try{const pts=amostrasArea(a);
+    const q='latitude='+pts.map(p=>p[1].toFixed(6)).join(',')+'&longitude='+pts.map(p=>p[0].toFixed(6)).join(',');
+    const j=await fetch('https://api.open-meteo.com/v1/elevation?'+q).then(r=>{if(!r.ok)throw new Error('serviço de elevação respondeu '+r.status);return r.json()});
+    const el=j.elevation||[];let im=-1;el.forEach((e,i)=>{if(isFinite(e)&&(im<0||e<el[im]))im=i});if(im<0)throw new Error('sem dados de elevação');
+    const cen=a.t==='c'?Math.round(el[0]):null;
+    DECOL={sig:ab,d:r6(pts[im]),elev:Math.round(el[im]),menor:Math.round(el[im]),cen:cen!=null&&cen!==Math.round(el[im])?cen:(PVR&&PVR.elev!==Math.round(el[im])&&!PVR.decol?PVR.elev:null)};
+    desenharArea();pvUlt='';agendarPrevia()}
+  catch(e){$('pvlowmsg').textContent='Não consegui medir agora: '+(e.message||e)}
+  finally{$('pvlow').disabled=false}}
+$('pvlow').onclick=pontoMaisBaixo;
+async function moverDecol(ll){const a=areaBase();if(!a||!DECOL)return;const p=[ll.lng,ll.lat];
+  const dentro=a.t==='c'?map.distance([a.c[1],a.c[0]],ll)<=a.r:inRing(p[0],p[1],a.pts);
+  if(!dentro){desenharArea();$('pvlowmsg').textContent='Solte a seta dentro da área desenhada.';return}
+  $('pvlowmsg').textContent='Medindo a altitude do novo ponto de decolagem…';
+  try{const j=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+p[1].toFixed(6)+'&longitude='+p[0].toFixed(6)).then(r=>{if(!r.ok)throw new Error('serviço de elevação respondeu '+r.status);return r.json()});
+    const e=Math.round((j.elevation||[])[0]);if(!isFinite(e))throw new Error('sem dados de elevação');
+    DECOL=Object.assign({},DECOL,{d:r6(p),elev:e,manual:true,menor:DECOL.menor!=null?DECOL.menor:DECOL.elev});desenharArea();pvUlt='';agendarPrevia()}
+  catch(err){desenharArea();$('pvlowmsg').textContent='Não consegui medir esse ponto: '+(err.message||err)}}
+
+/* ---------- clonar / renovar pedido ---------- */
+let CLONE=null;
+const PILOTOS_ATUAIS='Heitor (ZQBH), Guilherme (XUBD) e Felipe (BAGH)';
+function geoParaArea(b){
+  const ring=(b.geo&&b.geo[0]&&b.geo[0][0]||[]).slice();
+  if(ring.length>1){const a=ring[0],z=ring[ring.length-1];if(a[0]===z[0]&&a[1]===z[1])ring.pop()}
+  if(ring.length<3)return null;
+  const c=[ring.reduce((s,q)=>s+q[0],0)/ring.length,ring.reduce((s,q)=>s+q[1],0)/ring.length];
+  const ds=ring.map(q=>dist(c,q)),mn=Math.min(...ds),mx=Math.max(...ds);
+  if(ring.length>=12&&mx-mn<mx*.04)return{t:'c',c:r6(c),r:Math.max(10,Math.min(1000,Math.round((mn+mx)/2)))};
+  return{t:'p',pts:ring.map(r6)}}
+function setClone(b){CLONE=b;$('nclone').classList.toggle('hide',!b);$('lpwrap').classList.toggle('hide',!!b);
+  if(!b)return;
+  const a=geoParaArea(b);
+  $('nclone').innerHTML=`Renovação do <b>${esc(b.p)}</b>: mesma área (${a&&a.t==='c'?'círculo de '+a.r+' m':'polígono'}), mesmo perfil e mesma altura (${b.alt} m ${esc(b.ref)}), com os pilotos atuais: ${PILOTOS_ATUAIS}. Término vazio = 90 dias a partir do início. Se o SARPAS acusar L-ponto mais baixo agora, a altura cai para ficar abaixo dele.`}
+function clonar(b){
+  const a=geoParaArea(b);if(!a){$('cpm').textContent='Não consegui ler a área deste pedido.';return}
+  if(DM)setModo(null);
+  AREA=a;pos=a.t==='c'?a.c.slice():[a.pts.reduce((s,q)=>s+q[0],0)/a.pts.length,a.pts.reduce((s,q)=>s+q[1],0)/a.pts.length];
+  setClone(b);
+  $('ntit').textContent='Renovar pedido '+b.p;
+  $('nnome').value=String(b.nome||'').replace(/\s*[-–]\s*\d{1,2}\/\d{1,2}(\/\d{2,4})?\s*$/,'')+' – renovação '+br(hoje).slice(0,5);
+  $('ndata').value=hoje;$('nfim').value='';$('naltmax').value=Math.max(1,Math.min(120,Math.round(+b.alt||120)));
+  (b.tipo==='Padrão'?$('pp'):$('pe')).checked=true;
+  $('nmsg').textContent='';$('novo').classList.remove('hide');
+  setCmp(false);setTimeout(()=>$('novo').scrollIntoView({behavior:'smooth',block:'start'}),200)}
+
+/* ---------- fila ---------- */
+function formaTxt(x){try{const a=typeof x==='string'&&x?JSON.parse(x):x;return a&&a.t==='p'?' · polígono '+a.pts.length+' pts':a&&a.t==='c'?' · círculo '+a.r+' m':''}catch(e){return ''}}
+/* ---------- pilotos do pedido ---------- */
+let PILS=null;try{PILS=JSON.parse(LS.get('vl_pils')||'null')}catch(e){}
+let PTOQUE=false;
+const pnome=n=>String(n||'').trim().split(/\s+/)[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function meuPil(){const n=pnome(EU&&EU.nome);return n&&PILS?PILS.find(p=>pnome(p.nome)===n):null}
+function desenharPils(){if(!PILS)return;const eu=PILS.find(p=>p.meu)||meuPil();$('npil').innerHTML=PILS.map((p,i)=>`<input type="checkbox" class="pchk" id="pl${i}" value="${esc(p.cod)}"${(eu?p===eu:p.padrao)?' checked':''}><label for="pl${i}">${esc(p.nome)}</label>`).join('')}
+function pilotosEscolhidos(){return [...document.querySelectorAll('#npil .pchk:checked')].map(i=>i.value)}
+$('npil').addEventListener('change',()=>{PTOQUE=true});
+async function carregarPils(){try{const j=await apiGet({acao:'pilotos'});const marc=PILS&&PTOQUE?pilotosEscolhidos():null;PILS=j.pilotos;LS.set('vl_pils',JSON.stringify(PILS));desenharPils();if(marc&&marc.length)document.querySelectorAll('#npil .pchk').forEach(i=>i.checked=marc.includes(i.value))}catch(e){if(!PILS)$('npil').innerHTML='<span class="small">Não consegui carregar os pilotos da sua conta; toque em atualizar e tente de novo.</span>'}}
+desenharPils();
+
+/* ---------- aeronaves ---------- */
+let AER=null,AERUP=null;
+const ABERTO=new Set(),MOSTRA=new Set();let OCULT=new Set();try{OCULT=new Set(JSON.parse(LS.get('vl_ocultas')||'[]'))}catch(e){}
+const OLHO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',OLHOX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7c2 0 3.7.6 5.1 1.5M22 12s-3.5 7-10 7c-2 0-3.7-.6-5.1-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+let TAB='aer',HOM=null;
+function setAer(open){$('aerpg').classList.toggle('hide',!open);document.body.style.overflow=open?'hidden':'';if(open)(TAB==='hom'?carregarHom():TAB==='anac'?carregarAnac():carregarAer())}
+document.querySelectorAll('#aerpg .tab').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;document.querySelectorAll('#aerpg .tab').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+  $('alist').classList.toggle('hide',TAB!=='aer');$('hlist').classList.toggle('hide',TAB!=='hom');$('clist').classList.toggle('hide',TAB!=='anac');$('amsg').textContent='';TAB==='hom'?carregarHom():TAB==='anac'?carregarAnac():(AER?desenharAer():carregarAer())});
+let ANAC=null;
+async function carregarAnac(){
+  if(ANAC)desenharAnac();else $('amsg').textContent='Carregando certificados…';
+  try{ANAC=await apiGet({acao:'certificados'});desenharAnac()}catch(e){$('amsg').textContent='Não consegui carregar: '+e.message}
+}
+function desenharAnac(){if(TAB!=='anac')return;
+  const it=ANAC.itens||[];$('amsg').textContent=ANAC.pasta?'':'A pasta do certificado ANAC não foi encontrada no Drive.';
+  $('acount').textContent='';$('aresumo').textContent='Certificado de piloto ANAC de cada pessoa. Você vê o seu e o de quem liberou para você.';
+  $('clist').innerHTML=(ANAC.temMeu?'':`<div class="pcard"><b>Você ainda não enviou o seu certificado</b><p class="small" style="margin:4px 0 0">PDF, JPG ou PNG, até 12 MB.</p><div class="arow"><button class="btn p" type="button" data-cup="1">Enviar meu certificado</button></div></div>`)+
+    it.map(c=>`<div class="aerc"><div class="thumb" aria-hidden="true" style="font-weight:800;font-size:13px;color:var(--ink)">ANAC</div><div class="info"><b>${esc(c.dono)}</b>${c.meu?' <span class="small">(você)</span>':''}<br><span class="small">Atualizado em ${br(c.atualizado)}</span>
+      <div class="arow"><button class="btn" type="button" data-cid="${esc(c.id)}" data-cn="${esc(c.dono)}">Ver certificado</button>${c.meu?'<button class="btn v" type="button" data-cup="1">Trocar arquivo</button>':''}</div></div></div>`).join('');
+  $('clist').querySelectorAll('[data-cid]').forEach(b=>b.onclick=()=>verDoc('Certificado ANAC '+b.dataset.cn,{acao:'docCertificado',id:b.dataset.cid}));
+  $('clist').querySelectorAll('[data-cup]').forEach(b=>b.onclick=()=>{AERUP={anac:true,btn:b};$('afile').value='';$('afile').click()});
+}
+async function carregarHom(){
+  if(HOM)desenharHom();else $('amsg').textContent='Carregando homologações…';
+  try{HOM=await apiGet({acao:'homologacoes'});desenharHom()}catch(e){$('amsg').textContent='Não consegui carregar: '+e.message}
+}
+function desenharHom(){
+  const it=HOM.itens||[];$('amsg').textContent=it.length?'':'Nenhum certificado na pasta ANATEL ainda.';
+  $('acount').textContent='';$('aresumo').textContent=it.length+' certificado(s) de homologação Anatel — valem para todos os equipamentos do modelo.';
+  $('hlist').innerHTML=`<div class="pcard"><b>Enviar homologação</b><p class="small" style="margin:4px 0 0">Qualquer pessoa do app pode enviar. PDF, JPG ou PNG, até 12 MB.</p>
+    <div class="lin"><input type="text" id="hnome" maxlength="60" placeholder="Equipamento (ex.: DJI Goggles 3)"></div><div class="lin"><input type="text" id="hnum" maxlength="14" inputmode="numeric" placeholder="Nº do certificado (ex.: 12345-23-12345)"></div>
+    <div class="arow"><button class="btn p" type="button" id="hup">Escolher arquivo e enviar</button></div><p class="small" id="hmsg" aria-live="polite"></p></div>`+it.map(h=>`<div class="aerc"><div class="thumb" aria-hidden="true" style="font-weight:800;font-size:13px;color:var(--ink)">ANATEL</div><div class="info"><b>${esc(h.titulo)}</b><br><span class="small">${h.numero?'Certificado nº '+esc(h.numero):''}</span><div class="arow"><button class="btn" type="button" data-hid="${esc(h.id)}" data-ht="${esc(h.titulo)}">Ver certificado</button></div></div></div>`).join('');
+  $('hlist').querySelectorAll('[data-hid]').forEach(b=>b.onclick=()=>verDoc('Anatel · '+b.dataset.ht,{acao:'docHomolog',id:b.dataset.hid}));
+  $('hup').onclick=()=>{const t=$('hnome').value.trim();if(!t){$('hmsg').textContent='Escreva o nome do equipamento.';$('hnome').focus();return}
+    AERUP={hom:true,btn:$('hup'),titulo:t,numero:$('hnum').value.trim()};$('afile').value='';$('afile').click()};
+}
+/* ---------- pessoas (admin) e permissões de cada piloto ---------- */
+let PTAB='perm',PERM=null,PESS=null;
+const PAPEIS={dono:'Dono (acima do administrador)',admin:'Administrador',autonomo:'Autônomo (pede sem aprovação)',piloto:'Piloto (pedido espera aprovação)'};
+function setPes(open){$('pespg').classList.toggle('hide',!open);document.body.style.overflow=open?'hidden':'';
+  if(open){$('pestabs').classList.toggle('hide',!EU.admin);if(!EU.admin)PTAB='perm';mostrarPTab()}}
+function mostrarPTab(){document.querySelectorAll('#pestabs .tab').forEach(x=>{const on=x.dataset.pt===PTAB;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+  $('permbox').classList.toggle('hide',PTAB!=='perm');$('admbox').classList.toggle('hide',PTAB!=='adm');$('eqbox').classList.toggle('hide',PTAB!=='eq');
+  if(PTAB==='eq'){$('pessub').textContent='Pilotos da equipe da empresa no SARPAS.';carregarEquipe();return}
+  $('pessub').textContent=PTAB==='adm'?'Cadastre pilotos, escolha a função e o acesso de cada um.':'Quem pode colocar você nos pedidos e ver suas aeronaves.';
+  PTAB==='adm'?carregarPessoas():carregarPerm()}
+document.querySelectorAll('#pestabs .tab').forEach(b=>b.onclick=()=>{PTAB=b.dataset.pt;mostrarPTab()});
+async function carregarPerm(){$('pesmsg').textContent='Carregando…';try{PERM=await apiGet({acao:'permissoes'});$('pesmsg').textContent='';desenharPerm()}catch(e){$('pesmsg').textContent='Não consegui carregar: '+e.message}}
+function desenharPerm(){const P=PERM,box=$('permbox');
+  if(!P.meu){box.innerHTML='<p>Seu usuário ainda não está ligado a um piloto do SARPAS. Peça ao Heitor para ligar na tela de pessoas.</p>';return}
+  const todos=P.permitidos==null,set=new Set(P.permitidos||[]);
+  box.innerHTML=`<div class="pcard"><p class="small" style="margin:0">Seu piloto no SARPAS</p><b>${esc(P.meuNome||P.meu)} (${esc(P.meu)})</b>
+    <div class="seg" style="margin-top:10px;grid-template-columns:1fr 1fr"><input type="radio" name="pmodo" id="pm1" value="todos"${todos?' checked':''} class="pchk"><label for="pm1">Todos podem me incluir</label><input type="radio" name="pmodo" id="pm2" value="alguns"${todos?'':' checked'} class="pchk"><label for="pm2">Só quem eu marcar</label></div>
+    <div id="pmlist"${todos?' class="hide"':''}><p class="small" style="margin:10px 0 0">Podem colocar você nos pedidos deles e ver suas aeronaves:</p><div class="permchips">${P.pessoas.map((x,i)=>`<input type="checkbox" class="pchk" id="pp${i}" value="${esc(x.id)}"${set.has(x.id)?' checked':''}><label for="pp${i}">${esc(x.nome)}</label>`).join('')||'<span class="small">Ninguém mais cadastrado.</span>'}</div>
+    <p class="small" style="margin:0">Quem não estiver marcado não vê você na lista de pilotos ao pedir voo nem as suas aeronaves e documentos. O administrador sempre vê tudo.</p></div>
+    <div class="row" style="margin-top:12px"><button class="btn p" id="pmsave" type="button">Salvar</button></div><p class="small" id="pmmsg" aria-live="polite"></p></div>`;
+  box.querySelectorAll('[name=pmodo]').forEach(r=>r.onchange=()=>$('pmlist').classList.toggle('hide',$('pm1').checked));
+  $('pmsave').onclick=async()=>{const b=$('pmsave');b.disabled=true;$('pmmsg').textContent='Salvando…';
+    try{PERM=await apiPost({acao:'permissoes',todos:$('pm1').checked,permitidos:[...box.querySelectorAll('.permchips .pchk:checked')].map(i=>i.value)});desenharPerm();$('pmmsg').textContent='Salvo.'}
+    catch(e){$('pmmsg').textContent='Erro: '+e.message;b.disabled=false}}}
+async function carregarEquipe(forcar){const box=$('eqbox');$('pesmsg').textContent=forcar?'Buscando novidades no SARPAS…':'Carregando…';
+  try{if(forcar)await apiPost({acao:'sincronizar'});PESS=await apiGet({acao:'pessoas'});$('pesmsg').textContent=forcar?'Lista atualizada com o SARPAS.':'';
+    const usados=new Set(PESS.pessoas.map(x=>x.piloto||x.pilotoAuto).filter(Boolean));
+    box.innerHTML=`<div class="pcard"><b>Pilotos na equipe HEITOR FPV (${PESS.pilotos.length})</b>${PESS.pilotos.map(p=>`<div class="lin" style="justify-content:space-between"><span>${esc(p.nome)} <span class="small">(${esc(p.cod)})</span></span><span class="small">${usados.has(p.cod)?'tem acesso ao app':'sem acesso ao app'}</span></div>`).join('')}
+      <div class="row" style="margin-top:12px"><button class="btn p" id="eqrf" type="button">Buscar novidades do SARPAS</button></div></div>
+      <div class="pcard"><b>Adicionar alguém à equipe</b><p class="small" style="margin:6px 0">O SARPAS não deixa o app fazer isso: a API do DECEA que o app usa não tem a parte de equipes. Por enquanto é pelo site:</p>
+      <ol class="small" style="margin:0 0 8px;padding-left:20px"><li>No SARPAS, conta HEITOR FPV: Equipes → Adicionar membro.</li><li>Código SARPAS da pessoa, função (solicitante ou administrador) e validade.</li><li>A pessoa aceita o convite na conta dela.</li><li>Aqui: toque em <b>Buscar novidades do SARPAS</b> e depois dê acesso ao app em <b>Pessoas e acessos</b>.</li></ol>
+      <a class="btn" href="https://servicos.decea.mil.br/sarpas/" target="_blank" rel="noopener">Abrir o SARPAS</a></div>`;
+    $('eqrf').onclick=()=>carregarEquipe(true)}
+  catch(e){$('pesmsg').textContent='Não consegui carregar: '+e.message}}
+async function carregarPessoas(){$('pesmsg').textContent='Carregando…';try{PESS=await apiGet({acao:'pessoas'});$('pesmsg').textContent='';desenharPessoas()}catch(e){$('pesmsg').textContent='Não consegui carregar: '+e.message}}
+function selPapel(v,id,trava){const alto=k=>k==='admin'||k==='dono',ks=Object.keys(PAPEIS).filter(k=>EU.dono||!alto(k)||k===v),dis=trava||(!EU.dono&&alto(v));
+  return `<select id="${id}" aria-label="Função"${dis?' disabled title="Só o dono pode mudar"':''}>${ks.map(k=>`<option value="${k}"${k===v?' selected':''}>${PAPEIS[k]}</option>`).join('')}</select>`}
+function selPiloto(v,auto,id){const pa=PESS.pilotos.find(p=>p.cod===auto);return `<select id="${id}" aria-label="Piloto no SARPAS"><option value="">${pa?'Automático: '+esc(pa.nome):'Nenhum piloto'}</option>${PESS.pilotos.map(p=>`<option value="${esc(p.cod)}"${p.cod===v?' selected':''}>${esc(p.nome)} (${esc(p.cod)})</option>`).join('')}</select>`}
+function desenharPessoas(novo){const box=$('admbox');
+  box.innerHTML=`<div class="pcard"><b>Cadastrar pessoa</b><div class="lin"><input type="text" id="pnnome" placeholder="Nome (primeiro nome igual ao do SARPAS)" maxlength="40"></div>
+    <div class="lin">${selPapel('piloto','pnpapel')}${selPiloto('','','pnpil')}</div><div class="row" style="margin-top:10px"><button class="btn p" id="pnadd" type="button">Cadastrar</button></div><p class="small" id="pnmsg" aria-live="polite"></p></div>
+    ${PESS.pessoas.map((x,i)=>`<div class="pcard${x.ativo?'':' off'}" data-i="${i}"><div class="lin" style="margin:0"><input type="text" id="pe_n${i}" value="${esc(x.nome)}" maxlength="40" aria-label="Nome"></div>
+      <div class="lin">${selPapel(x.papel,'pe_p'+i,x.nome===EU.nome)}${selPiloto(x.piloto,x.pilotoAuto,'pe_s'+i)}</div>
+      <div class="lin"><label style="margin:0;display:flex;align-items:center;gap:6px"><input type="checkbox" id="pe_a${i}"${x.ativo?' checked':''}${x.nome===EU.nome?' disabled':''}> Acesso ativo</label>
+        <button class="lnk" type="button" data-cod="${i}">Mostrar código de acesso</button></div><p class="small pcode hide" id="pe_c${i}"></p>
+      <div class="row" style="margin-top:8px"><button class="btn" type="button" data-sv="${i}">Salvar</button></div><p class="small" id="pe_m${i}" aria-live="polite"></p></div>`).join('')}`;
+  box.querySelectorAll('[data-cod]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cod,x=PESS.pessoas[i],el=$('pe_c'+i);el.classList.toggle('hide');
+    el.innerHTML=`${esc(x.codigo)} <button class="lnk" type="button" id="pe_sh${i}">Enviar</button>`;$('pe_sh'+i).onclick=()=>compartilharCodigo(x.nome,x.codigo)});
+  box.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.sv,x=PESS.pessoas[i];b.disabled=true;$('pe_m'+i).textContent='Salvando…';
+    try{PESS=await apiPost({acao:'pessoa',alvo:x.codigo,nome:$('pe_n'+i).value.trim(),papel:$('pe_p'+i).value,piloto:$('pe_s'+i).value,ativo:$('pe_a'+i).checked});desenharPessoas();$('pesmsg').textContent=x.nome+': salvo.'}
+    catch(e){$('pe_m'+i).textContent='Erro: '+e.message;b.disabled=false}});
+  $('pnadd').onclick=async()=>{const nome=$('pnnome').value.trim();if(!nome){$('pnmsg').textContent='Escreva o nome.';return}
+    $('pnadd').disabled=true;$('pnmsg').textContent='Cadastrando…';
+    try{PESS=await apiPost({acao:'pessoa',nome,papel:$('pnpapel').value,piloto:$('pnpil').value});desenharPessoas();
+      $('pesmsg').innerHTML=`${esc(nome)} cadastrado. Código de acesso: <span class="pcode">${esc(PESS.novo)}</span> <button class="lnk" type="button" id="pnsh">Enviar para ele</button>`;
+      $('pnsh').onclick=()=>compartilharCodigo(nome,PESS.novo)}
+    catch(e){$('pnmsg').textContent='Erro: '+e.message;$('pnadd').disabled=false}}}
+async function compartilharCodigo(nome,cod){const t=`${nome}, seu acesso ao Voo Liberado:\n${location.origin+location.pathname}\nCódigo: ${cod}`;
+  if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(t);$('pesmsg').textContent='Mensagem com o código copiada.'}catch(e){$('pesmsg').textContent='Código: '+cod}}
+/* ---------- projetos (organização interna) ---------- */
+let PROJ={mapa:{},donos:[]};try{const c=JSON.parse(LS.get('vl_proj')||'');if(c&&c.donos)PROJ=c}catch(e){}
+const todosProj=()=>PROJ.donos.flatMap(d=>d.projetos.map(x=>Object.assign({dono:d.dono},x)));
+function guardarProj(j){PROJ={mapa:j.mapa||{},donos:j.donos||[]};LS.set('vl_proj',JSON.stringify(PROJ));preencherListas()}
+function preencherListas(){const t=todosProj();$('dlproj').innerHTML=[...new Set(t.map(x=>x.projeto))].map(x=>`<option value="${esc(x)}">`).join('');
+  $('dlprod').innerHTML=[...new Set(t.map(x=>x.produtor).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
+async function carregarProj(){preencherListas();try{guardarProj(await apiGet({acao:'projetos'}));if(!$('projpg').classList.contains('hide'))desenharProj()}catch(e){}}
+function desenharProjRes(b){const el=$('rpj');if(!el)return;const x=PROJ.mapa[b.p];
+  el.innerHTML=`<p class="small" style="margin:0">${x?'Projeto: <b>'+esc(x.projeto)+'</b>'+(x.produtor?' · '+esc(x.produtor):'')+(x.dono&&x.dono!==EU.nome?' <span class="small">(de '+esc(x.dono)+')</span>':''):'Sem projeto.'} <button class="lnk" type="button" id="rpje">${x?'Mudar projeto':'Adicionar a um projeto'}</button></p>`;
+  $('rpje').onclick=()=>{el.innerHTML=`<div class="pjrow"><div><label for="rpjn">Projeto</label><input id="rpjn" list="dlproj" maxlength="60" value="${esc(x?x.projeto:'')}"></div><div><label for="rpjp">Produtor / produtora</label><input id="rpjp" list="dlprod" maxlength="60" value="${esc(x?x.produtor:'')}"></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn p" type="button" id="rpjs">Salvar projeto</button><button class="btn" type="button" id="rpjc">Cancelar</button></div><p class="small" id="rpjm"></p>`;
+    $('rpjc').onclick=()=>desenharProjRes(b);
+    $('rpjs').onclick=async()=>{$('rpjs').disabled=true;$('rpjm').textContent='Salvando…';
+      try{guardarProj(await apiPost({acao:'marcarProjeto',p:b.p,projeto:$('rpjn').value.trim(),produtor:$('rpjp').value.trim()}));desenharProjRes(b)}
+      catch(e){$('rpjm').textContent='Erro: '+e.message;$('rpjs').disabled=false}}}}
+let PJDONO=null,PJABERTO=null,PJEDIT=null,PJIDX={};
+const WMO={0:['☀️','Céu limpo'],1:['🌤️','Poucas nuvens'],2:['⛅','Parcialmente nublado'],3:['☁️','Nublado'],45:['🌫️','Neblina'],48:['🌫️','Neblina com geada'],51:['🌦️','Garoa fraca'],53:['🌦️','Garoa'],55:['🌦️','Garoa forte'],56:['🌧️','Garoa congelante'],57:['🌧️','Garoa congelante'],61:['🌧️','Chuva fraca'],63:['🌧️','Chuva'],65:['🌧️','Chuva forte'],66:['🌧️','Chuva congelante'],67:['🌧️','Chuva congelante'],71:['❄️','Neve fraca'],73:['❄️','Neve'],75:['❄️','Neve forte'],77:['❄️','Grãos de neve'],80:['🌦️','Pancadas fracas'],81:['🌧️','Pancadas de chuva'],82:['⛈️','Pancadas fortes'],85:['❄️','Pancadas de neve'],86:['❄️','Pancadas de neve'],95:['⛈️','Trovoadas'],96:['⛈️','Trovoadas com granizo'],99:['⛈️','Trovoadas com granizo']};
+const wmo=c=>WMO[c]||['❔','Sem dado'];
+function localProj(x){for(const p of x.pedidos){const b=BASE.find(y=>y.p===p);if(!b)continue;if(b.dec&&b.dec.length===2)return b.dec;if(b.geo&&b.geo.length){const bb=L.polygon(ll(b.geo)).getBounds().getCenter();return[bb.lng,bb.lat]}}return null}
+function desenharProj(){const q=semAc($('projq').value.trim()),box=$('projlist');PJIDX={};let n=0;
+  $('projmsg').textContent=PROJ.donos.length?'Você vê os seus projetos e os de quem colocou você como piloto em algum pedido.':'Nenhum projeto ainda. Ao pedir um voo, preencha o campo Projeto; ou abra um pedido no mapa e toque em "Adicionar a um projeto".';
+  const lin=(x,dn)=>{const peds=x.pedidos.map(p=>BASE.find(b=>b.p===p)||{p}).sort((a,b)=>String(b.fim||'').localeCompare(String(a.fim||'')));const id=dn+'|'+x.projeto,aberto=PJABERTO===id,k='pj'+(n++);PJIDX[k]={dono:dn,x};
+    const datas=x.datas||[];
+    const blocoDatas=PJEDIT===k?`<div class="pcard" style="margin:8px 0"><b>Datas de voo</b><div class="permchips" id="${k}_dl">${(PJIDX[k].ed=datas.slice()).map(d=>`<span class="st c">${br(d)} <button class="lnk" type="button" data-rm="${k}|${d}" aria-label="Tirar ${br(d)}">✕</button></span>`).join('')||'<span class="small">Nenhuma data ainda.</span>'}</div>
+        <div class="lin"><input type="date" id="${k}_nd" style="flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font:inherit;font-size:16px"><button class="btn" type="button" data-add="${k}">Adicionar</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn p" type="button" data-sv="${k}">Salvar datas</button><button class="btn" type="button" data-cx="${k}">Cancelar</button></div><p class="small" id="${k}_m"></p></div>`
+      :`<div style="margin:6px 0"><span class="small">Datas de voo: </span>${datas.length?datas.map(d=>`<span class="st c" style="margin:2px">${br(d)}</span>`).join(''):'<span class="small">nenhuma</span>'}
+        <div class="row" style="margin-top:6px"><button class="btn" type="button" data-ed="${k}">${datas.length?'Editar datas':'Adicionar datas de voo'}</button>${datas.length?`<button class="btn p" type="button" data-pv="${k}">Previsão do tempo</button>`:''}</div><div id="${k}_pv"></div></div>`;
+    return `<div style="margin:8px 0 0 10px"><button type="button" class="pjped" data-pj="${esc(id)}"><b>${esc(x.projeto)}</b>${x.produtor?' <span class="small">· '+esc(x.produtor)+'</span>':''}<br><span class="small">${x.pedidos.length} pedido(s)${x.pendentes.length?' + '+x.pendentes.length+' na fila':''}${datas.length?' · voo '+datas.map(br).join(', '):''} ${aberto?'▴':'▾'}</span></button>
+      ${aberto?blocoDatas+peds.map(b=>`<button type="button" class="pjped" style="padding-left:12px" data-ir="${esc(b.p)}"><b>${esc(b.nome||b.p)}</b><br><span class="small">${esc(b.p)}${b.ini?' · '+br(b.ini)+' até '+br(b.fim):''}${b.st?' · '+esc(b.st):''}</span></button>`).join('')+x.pendentes.map(f=>`<div class="pjped" style="cursor:default;padding-left:12px"><b>${esc(f.nome||'Pedido na fila')}</b><br><span class="small">${esc(f.status)}</span></div>`).join(''):''}</div>`};
+  box.innerHTML=PROJ.donos.map(d=>{const ps=d.projetos.filter(x=>!q||semAc(x.projeto+' '+x.produtor+' '+d.dono).includes(q));if(q&&!ps.length)return '';
+    const aberto=q||PJDONO===d.dono;
+    return `<div class="pcard"><button type="button" class="pjped" style="border:0;padding:0" data-dn="${esc(d.dono)}"><b>${esc(d.dono)}</b>${d.meu?' <span class="small">(você)</span>':''}<br><span class="small">${d.projetos.length} projeto(s) ${aberto?'▴':'▾'}</span></button>${aberto?ps.map(x=>lin(x,d.dono)).join(''):''}</div>`}).join('');
+  box.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{PJDONO=PJDONO===b.dataset.dn?null:b.dataset.dn;desenharProj()});
+  box.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{PJABERTO=PJABERTO===b.dataset.pj?null:b.dataset.pj;PJEDIT=null;desenharProj()});
+  box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{setProj(false);irParaPedido({protocolo:b.dataset.ir})});
+  box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{PJEDIT=b.dataset.ed;desenharProj()});
+  box.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{PJEDIT=null;desenharProj()});
+  const chipsEd=k=>{$(k+'_dl').innerHTML=PJIDX[k].ed.map(d=>`<span class="st c">${br(d)} <button class="lnk" type="button" data-rm="${k}|${d}" aria-label="Tirar ${br(d)}">✕</button></span>`).join('')||'<span class="small">Nenhuma data ainda.</span>';
+    $(k+'_dl').querySelectorAll('[data-rm]').forEach(r=>r.onclick=()=>{const[kk,d]=r.dataset.rm.split('|');PJIDX[kk].ed=PJIDX[kk].ed.filter(x=>x!==d);chipsEd(kk)})};
+  box.querySelectorAll('[data-rm]').forEach(r=>r.onclick=()=>{const[kk,d]=r.dataset.rm.split('|');PJIDX[kk].ed=PJIDX[kk].ed.filter(x=>x!==d);chipsEd(kk)});
+  box.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add,v=$(k+'_nd').value;if(!v)return;if(!PJIDX[k].ed.includes(v))PJIDX[k].ed.push(v);PJIDX[k].ed.sort();chipsEd(k);$(k+'_nd').value=''});
+  box.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const k=b.dataset.sv,o=PJIDX[k];b.disabled=true;$(k+'_m').textContent='Salvando…';
+    try{guardarProj(await apiPost({acao:'projetoDatas',dono:o.dono,projeto:o.x.projeto,datas:o.ed}));PJEDIT=null;desenharProj()}catch(e){$(k+'_m').textContent='Erro: '+e.message;b.disabled=false}});
+  box.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>previsao(b.dataset.pv))}
+async function previsao(k){const o=PJIDX[k],el=$(k+'_pv'),c=localProj(o.x);
+  if(!c){el.innerHTML='<p class="small">Não achei a área dos pedidos deste projeto no mapa para buscar a previsão.</p>';return}
+  el.innerHTML='<p class="small">Buscando a previsão…</p>';
+  try{const u='https://api.open-meteo.com/v1/forecast?latitude='+c[1].toFixed(4)+'&longitude='+c[0].toFixed(4)+'&timezone=America%2FSao_Paulo&forecast_days=16&wind_speed_unit=kmh'
+      +'&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m'
+      +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,sunrise,sunset';
+    const j=await fetch(u).then(r=>{if(!r.ok)throw new Error('serviço respondeu '+r.status);return r.json()});
+    const D=j.daily,H=j.hourly,ult=D.time[D.time.length-1];
+    el.innerHTML=(o.x.datas||[]).map(d=>{
+      if(d<hoje)return `<div class="pcard"><b>${br(d)}</b><p class="small" style="margin:4px 0 0">Data já passou.</p></div>`;
+      const i=D.time.indexOf(d);
+      if(i<0){const lib=new Date(d+'T12:00:00');lib.setDate(lib.getDate()-15);return `<div class="pcard"><b>${br(d)}</b><p class="small" style="margin:4px 0 0">Ainda longe demais: a previsão vai até ${br(ult)}. Aparece a partir de ${br(lib.toISOString().slice(0,10))}.</p></div>`}
+      const [ic,tx]=wmo(D.weather_code[i]),gm=Math.round(D.wind_gusts_10m_max[i]);
+      const horas=[6,8,10,12,14,16,18].map(h=>{const t=H.time.indexOf(d+'T'+String(h).padStart(2,'0')+':00');if(t<0)return '';const [hi]=wmo(H.weather_code[t]),g=Math.round(H.wind_gusts_10m[t]),mm=(+H.precipitation[t+1]||0)+(+H.precipitation[t+2]||0);
+        return `<div style="text-align:center;min-width:52px"><div class="small">${h}h</div><div style="font-size:20px">${hi}</div><div><b>${Math.round(H.temperature_2m[t])}°</b></div><div class="small">💧${H.precipitation_probability[t]??'-'}%</div><div class="small"${mm>=2?' style="color:#1f6fd1;font-weight:700"':''}>${mm.toFixed(1).replace('.',',')} mm</div><div class="small"${g>=35?' style="color:#e0242b;font-weight:700"':''}>💨${Math.round(H.wind_speed_10m[t])}/${g}</div></div>`}).join('');
+      const dist=Math.round((new Date(d)-new Date(hoje))/864e5);
+      return `<div class="pcard"><b>${br(d)}</b> · ${ic} ${tx}<br><span class="small">${Math.round(D.temperature_2m_min[i])}° a ${Math.round(D.temperature_2m_max[i])}° · chuva ${D.precipitation_probability_max[i]??'-'}% (${D.precipitation_sum[i]} mm) · rajada máx. ${gm} km/h · sol ${D.sunrise[i].slice(11)}–${D.sunset[i].slice(11)}</span>
+        ${gm>=35?'<p class="small" style="color:#e0242b;margin:4px 0 0">Rajadas fortes para drone nesse dia.</p>':''}
+        <div style="display:flex;gap:6px;overflow-x:auto;margin-top:8px">${horas}</div><p class="small" style="margin:6px 0 0">💧 chance de chuva e milímetros previstos nas 2 horas do bloco · 💨 vento/rajada em km/h. ${dist>7?'Mais de 7 dias à frente: ainda pode mudar bastante.':'Previsão de curto prazo: mais confiável.'}</p></div>`}).join('')
+      +`<p class="small">Fonte: Open-Meteo (modelos ECMWF, GFS e outros). <a href="https://www.windy.com/?${c[1].toFixed(3)},${c[0].toFixed(3)},11" target="_blank" rel="noopener">Abrir este local no Windy</a></p>`}
+  catch(e){el.innerHTML='<p class="small">Não consegui buscar a previsão: '+esc(e.message||String(e))+'</p>'}}
+const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function setProj(o){$('projpg').classList.toggle('hide',!o);document.body.style.overflow=o?'hidden':'';if(o){desenharProj();carregarProj()}}
+$('projbt').onclick=()=>setProj(true);$('projx').onclick=()=>setProj(false);$('projq').oninput=desenharProj;
+$('projpg').addEventListener('click',e=>{if(e.target===$('projpg'))setProj(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('projpg').classList.contains('hide'))setProj(false)});
+$('nobscc').onclick=()=>{const t='Operação de captação de imagens aéreas para produção audiovisual. A aeronave voará em baixa altura sobre a via, em set de filmagem controlado e com autorização dos órgãos de trânsito, a fim de filmar um veículo na via, respeitando o teto operacional informado abaixo do heliponto.';const o=$('nobs');o.value=o.value.trim()?o.value.trim()+' '+t:t;o.focus()};
+$('pesbt').onclick=()=>setPes(true);$('pesx').onclick=()=>setPes(false);
+$('pespg').addEventListener('click',e=>{if(e.target===$('pespg'))setPes(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pespg').classList.contains('hide'))setPes(false)});
+$('aerbt').onclick=()=>setAer(true);$('aerx').onclick=()=>setAer(false);
+$('aerpg').addEventListener('click',e=>{if(e.target===$('aerpg'))setAer(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aerpg').classList.contains('hide')&&$('pdfv').classList.contains('hide'))setAer(false)});
+async function carregarAer(forcar){
+  $('amsg').textContent='Carregando aeronaves do SARPAS…';
+  if(AER)desenharAer();
+  try{AER=await apiGet(forcar?{acao:'aeronaves',forcar:'1'}:{acao:'aeronaves'});desenharAer()}catch(e){$('amsg').textContent='Não consegui carregar: '+e.message}
+}
+const DOCN={sisant:'SISANT',reta:'RETA'};
+function btnDoc(x,t){const tem=t==='sisant'?x.temSisant:x.temReta;
+  if(tem)return `<button class="btn" type="button" data-vd="${esc(x.doc)}" data-t="${t}">${DOCN[t]}</button>`+(x.posso?`<button class="lnk" type="button" data-ud="${esc(x.doc)}" data-t="${t}">trocar</button>`:'');
+  return x.posso?`<button class="btn v" type="button" data-ud="${esc(x.doc)}" data-t="${t}">+ ${DOCN[t]}</button>`:`<span class="small">${DOCN[t]} pendente</span>`}
+function desenharAer(){
+  if(TAB!=='aer')return;
+  const a=AER.aeronaves||[],d=AER.donos||{},g={};a.forEach(x=>(g[x.dono]=g[x.dono]||[]).push(x));
+  const em30=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+  $('acount').textContent='('+a.length+')';
+  const falta=a.filter(x=>!x.temSisant||!x.temReta).length,venc=a.filter(x=>(x.vence&&x.vence<em30)||(x.retaVence&&x.retaVence<em30)).length;
+  $('aresumo').textContent=(falta?falta+' sem SISANT ou RETA anexado':'Todas com SISANT e RETA')+(venc?' · '+venc+' vencendo em 30 dias':'');
+  $('amsg').textContent='';
+  const cor=v=>!v?'':v<hoje?'color:#e05a4c':v<em30?'color:var(--warn)':'';
+  const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg>';
+  const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  $('alist').innerHTML=Object.keys(g).sort((x,y)=>(d[y]?1:0)-(d[x]?1:0)||(d[x]==='Heitor'?-1:d[y]==='Heitor'?1:0)||g[y].length-g[x].length).map((k,i)=>{const T=g[k],nOc=T.filter(x=>OCULT.has(x.doc)).length,L=MOSTRA.has(k)?T:T.filter(x=>!OCULT.has(x.doc)),nm=d[k]||'Piloto sem nome '+(i+1),pend=L.filter(x=>!x.temSisant||!x.temReta).length,vc=L.filter(x=>(x.vence&&x.vence<em30)||(x.retaVence&&x.retaVence<em30)).length;
+    return `<section class="pil${ABERTO.has(k)?' open':''}" data-pil="${esc(k)}"><div class="pilrow"><button class="pilh" type="button" aria-expanded="${ABERTO.has(k)}"><span class="av">${esc(ini(nm))}</span><span style="min-width:0"><b>${esc(nm)}</b><br><span class="small">${T.length} aeronave(s)${nOc?' · '+nOc+' oculta(s)':''}${pend?' · '+pend+' sem documento':' · documentos ok'}${vc?' · <span style="color:var(--warn)">'+vc+' vencendo</span>':''}</span></span><span class="chev" aria-hidden="true">▾</span></button>${nOc?`<button class="eye${MOSTRA.has(k)?' on':''}" type="button" data-mo="${esc(k)}" aria-label="${MOSTRA.has(k)?'Esconder as ocultas':'Mostrar as '+nOc+' ocultas'}" title="${MOSTRA.has(k)?'Esconder as ocultas':'Mostrar as ocultas'}">${MOSTRA.has(k)?OLHO:OLHOX}</button>`:''}</div>
+    <div class="pilb">${EU.admin?`<p class="small" style="margin:0 0 6px"><button class="lnk" type="button" data-nd="${esc(k)}">${d[k]?'renomear piloto':'dar nome ao piloto'}</button></p>`:''}${L.length?'':'<p class="small" style="margin:10px 0">Todas as aeronaves deste piloto estão ocultas. Toque no olho ao lado do nome para mostrar.</p>'}${L.map(x=>`<div class="aerc${OCULT.has(x.doc)?' oc':''}"><div class="thumb" aria-hidden="true">${ICON}</div><div class="info"><b>${esc(x.apelido||x.serie||x.doc)}</b>${EU.admin?` <button class="lnk" type="button" data-na="${esc(x.doc)}">apelido</button>`:''}<br><span class="small">${esc(x.doc)} · ${String(x.pmd).replace('.',',')} kg${x.apelido&&x.serie?' · série '+esc(x.serie):''}${x.vence?` · <span style="${cor(x.vence)}">SISANT até ${br(x.vence)}</span>`:''}${x.retaVence?` · <span style="${cor(x.retaVence)}">RETA até ${br(x.retaVence)}</span>`:''}</span>
+      <div class="arow">${btnDoc(x,'sisant')}${btnDoc(x,'reta')}</div></div><button class="eye" type="button" data-oc="${esc(x.doc)}" aria-label="${OCULT.has(x.doc)?'Mostrar':'Ocultar'} ${esc(x.apelido||x.doc)}" title="${OCULT.has(x.doc)?'Mostrar de novo':'Ocultar'}">${OCULT.has(x.doc)?OLHOX:OLHO}</button></div>`).join('')}</div></section>`}).join('');
+  $('alist').querySelectorAll('.pilh').forEach(h=>h.onclick=()=>{const sec=h.closest('.pil'),k=sec.dataset.pil,op=!sec.classList.contains('open');sec.classList.toggle('open',op);h.setAttribute('aria-expanded',op);op?ABERTO.add(k):ABERTO.delete(k)});
+  $('alist').querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{const d0=b.dataset.oc;OCULT.has(d0)?OCULT.delete(d0):OCULT.add(d0);LS.set('vl_ocultas',JSON.stringify([...OCULT]));desenharAer()});
+  $('alist').querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{const k=b.dataset.mo;MOSTRA.has(k)?MOSTRA.delete(k):MOSTRA.add(k);desenharAer()});
+  $('alist').querySelectorAll('[data-vd]').forEach(b=>b.onclick=()=>verDoc(DOCN[b.dataset.t]+' '+b.dataset.vd,{acao:'docAeronave',pp:b.dataset.vd,tipo:b.dataset.t}));
+  $('alist').querySelectorAll('[data-ud]').forEach(b=>b.onclick=()=>{AERUP={pp:b.dataset.ud,tipo:b.dataset.t,btn:b};$('afile').value='';$('afile').click()});
+  $('alist').querySelectorAll('[data-nd]').forEach(b=>b.onclick=async()=>{const n=prompt('Nome do piloto dono destas aeronaves:',d[b.dataset.nd]||'');if(n===null)return;try{await apiPost({acao:'nomearAer',dono:b.dataset.nd,nome:n});carregarAer()}catch(e){alert(e.message)}});
+  $('alist').querySelectorAll('[data-na]').forEach(b=>b.onclick=async()=>{const x=a.find(y=>y.doc===b.dataset.na);const n=prompt('Apelido da aeronave (ex.: Mavic 4 Pro 1):',x&&x.apelido||'');if(n===null)return;try{await apiPost({acao:'nomearAer',pp:b.dataset.na,nome:n});carregarAer()}catch(e){alert(e.message)}});
+}
+$('afile').addEventListener('change',async()=>{
+  const f=$('afile').files[0],up=AERUP;if(!f||!up)return;
+  if(!/^(application\/pdf|image\/jpeg|image\/png)$/.test(f.type)){alert('Envie PDF, JPG ou PNG.');return}
+  if(f.size>12*1024*1024){alert('Arquivo maior que 12 MB.');return}
+  if(up.hom){up.btn.disabled=true;up.btn.textContent='Enviando…';
+    try{const b64=await new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>er(r.error);r.readAsDataURL(f)});
+      await apiPost({acao:'enviarHomolog',mime:f.type,b64,titulo:up.titulo,numero:up.numero});HOM=null;await carregarHom();$('amsg').textContent='Homologação de '+up.titulo+' enviada.'}
+    catch(e){up.btn.disabled=false;up.btn.textContent='Escolher arquivo e enviar';const m=$('hmsg');if(m)m.textContent='Erro: '+e.message}
+    return}
+  if(up.anac){up.btn.disabled=true;up.btn.textContent='Enviando…';
+    try{const b64=await new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>er(r.error);r.readAsDataURL(f)});
+      await apiPost({acao:'enviarCertificado',mime:f.type,b64});ANAC=null;carregarAnac()}
+    catch(e){up.btn.disabled=false;up.btn.textContent='Erro: '+e.message}
+    return}
+  let vence='';if(up.tipo==='reta'){const v=prompt('Vencimento do seguro RETA (dd/mm/aaaa) — pode deixar em branco:','');const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec((v||'').trim());if(m)vence=m[3]+'-'+m[2]+'-'+m[1]}
+  up.btn.disabled=true;up.btn.textContent='Enviando…';
+  try{const b64=await new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>er(r.error);r.readAsDataURL(f)});
+    await apiPost({acao:'enviarDoc',pp:up.pp,tipo:up.tipo,mime:f.type,b64,vence});carregarAer()}
+  catch(e){up.btn.disabled=false;up.btn.textContent='Erro: '+e.message}
+});
+
+let FILA=[];
+function irParaPedido(r){
+  let a=null;try{a=typeof r.area==='string'&&r.area?JSON.parse(r.area):r.area}catch(e){}
+  const prot=String(r.protocolo||'').split(/\s*·\s*/).filter(Boolean),b=BASE.find(x=>prot.includes(x.p)&&x.geo&&x.geo.length);
+  let bounds=null,c=null;
+  if(b){const pl=L.polygon(ll(b.geo));bounds=pl.getBounds();const m=bounds.getCenter();c=b.dec&&b.dec.length===2?b.dec:[m.lng,m.lat]}
+  else if(a&&a.t==='c'){c=a.c;bounds=L.latLng(a.c[1],a.c[0]).toBounds(a.r*2.4)}
+  else if(a&&a.t==='p'){bounds=L.latLngBounds(a.pts.map(q=>[q[1],q[0]]));const m=bounds.getCenter();c=[m.lng,m.lat]}
+  else if(+r.lat&&+r.lon){c=[+r.lon,+r.lat];bounds=L.latLng(c[1],c[0]).toBounds(250)}
+  if(!c)return;
+  window.scrollTo({top:0,behavior:'smooth'});
+  verificar(c,false);map.fitBounds(bounds,{padding:[30,30],maxZoom:17});
+  if(!b&&a){const g=a.t==='c'?L.circle([a.c[1],a.c[0]],{radius:a.r,color:'#1e9e5a',dashArray:'3 6',weight:2,fillOpacity:.1}):L.polygon(a.pts.map(q=>[q[1],q[0]]),{color:'#1e9e5a',dashArray:'3 6',weight:2,fillOpacity:.1});g.addTo(camada)}
+}
+const ST={nao_passou:'Não passou na análise automática',aguardando_aprovacao:'Aguardando aprovação',pendente:'Na fila',processando:'Processando',aguardando_login:'Falta login',precisa_termo:'Precisa Termo',erro:'Erro',feito:'Feito'};
+async function carregarFila(){
+  try{const j=await apiGet({acao:'fila'});const f=(j.fila||[]).filter(r=>r.status!=='erro');
+    $('fmsg').textContent=f.length?'':'Nenhum pedido ainda.';
+    {const aguard=f.filter(r=>r.status==='aguardando_aprovacao').length,na=f.filter(r=>/pendente|processando/.test(r.status)).length;
+     $('fcount').textContent=f.length?'('+f.length+')':'';
+     const partes=[];if(na)partes.push(na+' na fila');if(aguard)partes.push(aguard+(EU.admin?' aguardando sua aprovação':' aguardando aprovação'));
+     if(!partes.length&&f[0])partes.push('Último: '+(f[0].nome||'sem nome')+' · '+(f[0].status==='feito'&&f[0].protocolo?f[0].protocolo:(ST[f[0].status]||f[0].status)));
+     $('fresumo').textContent=partes.join(' · ');$('fresumo').style.color=aguard&&EU.admin?'var(--mag)':''}
+    FILA=f.slice(0,3);
+    $('flist').innerHTML=FILA.map((r,i)=>`<li class="ir" data-ir="${i}"><span>${esc(r.nome||'Sem nome')}<br><span class="small">${r.quem?esc(r.quem)+' · ':''}${br(String(r.data).slice(0,10))} · ${esc(r.perfil)}${formaTxt(r.area)}${r.clone?' · renova '+esc(r.clone):''}${r.nota?' · '+esc(r.nota):''}</span>${EU.admin&&r.status==='aguardando_aprovacao'?`<br><button class="btn p" type="button" data-ap="${esc(r.id)}" style="margin-top:6px">Aprovar pedido</button>`:''}</span><span class="st ${r.status==='feito'?'':'m'}">${esc(r.status==='feito'&&r.protocolo?r.protocolo:(ST[r.status]||r.status))}</span></li>`).join('');
+    $('flist').querySelectorAll('[data-ir]').forEach(li=>li.onclick=e=>{if(e.target.closest('[data-ap]'))return;irParaPedido(FILA[+li.dataset.ir])});
+    $('flist').querySelectorAll('[data-ap]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Aprovando…';try{await apiPost({acao:'aprovar',id:b.dataset.ap});carregarFila()}catch(e){b.textContent='Erro: '+e.message}});
+  }catch(e){$('fmsg').textContent='Fila indisponível: '+e.message}
+}
+
+/* ---------- abertura ---------- */
+const IDB=()=>new Promise((ok,er)=>{const r=indexedDB.open('vl',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)});
+async function idbGet(k){try{const d=await IDB();return await new Promise(ok=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function idbSet(k,v){try{const d=await IDB();await new Promise(ok=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=ok;t.onerror=ok})}catch(e){}}
+function fecharIntro(){const el=$('intro');if(el.classList.contains('hide'))return;el.classList.add('out');const v=$('iv');setTimeout(()=>{el.classList.add('hide');try{v.pause();URL.revokeObjectURL(v.src)}catch(e){}v.removeAttribute('src')},650)}
+async function abertura(){
+  let visto=false;try{visto=sessionStorage.getItem('vl_intro')==='1'}catch(e){}
+  const k=matchMedia('(orientation: portrait)').matches?'v':'h',salvo=await idbGet('intro-'+k);
+  if(!salvo){apiGet({acao:'intro',vv:k}).then(j=>{const b=atob(j.b64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);idbSet('intro-'+k,{ver:j.ver,blob:new Blob([a],{type:'video/mp4'})})}).catch(()=>{});return}
+  if(visto)return;try{sessionStorage.setItem('vl_intro','1')}catch(e){}
+  const el=$('intro'),v=$('iv');v.src=URL.createObjectURL(salvo.blob);el.classList.remove('hide','out');
+  v.onended=fecharIntro;v.onerror=fecharIntro;v.play().catch(fecharIntro);
+  let ult=0;el.addEventListener('touchend',e=>{const t=Date.now();if(t-ult<350){e.preventDefault();fecharIntro()}ult=t});el.addEventListener('dblclick',fecharIntro);
+  setTimeout(fecharIntro,60000);
+}
+
+/* ---------- início ---------- */
+async function iniciar(){
+  abertura();
+  try{const c=LS.get('vl_base');if(c){BASE=JSON.parse(c);desenhar()}}catch(e){}
+  try{EU=await apiGet({acao:'ping'});if(!EU.temToken){mostrarToken('');return}setContas(EU.contas);if(!PTOQUE)desenharPils()}catch(e){if(/código|bloqueado/.test(e.message)){pedirConfig(e.message);return}}
+  try{const j=await apiGet({acao:'base'});BASE=j.base;LS.set('vl_base',JSON.stringify(BASE));
+    $('info').textContent='Base: '+BASE.length+' pedidos, '+BASE.filter(b=>ok(b)&&vig(b)).length+' vigentes hoje ('+br(hoje)+'). Atualizada em '+new Date(j.atualizado).toLocaleString('pt-BR')+'.'+(EU.nome?' Conectado como '+EU.nome+((EU.contas||[]).find(c=>c.id==='eu')?' · SARPAS: '+EU.contas.find(c=>c.id==='eu').nome:'')+'.':'');
+    desenhar();if(pos)verificar(pos,false);
+  }catch(e){
+    if(/código|bloqueado/.test(e.message)){pedirConfig(e.message);return}
+    $('info').textContent=BASE.length?'Sem conexão: usando a base salva neste celular ('+BASE.length+' pedidos).':'Não consegui carregar a base: '+e.message;
+  }
+  carregarFila();carregarPils();carregarProj();
+  $('gps').click();
+}
+function setContas(cs){CONTAS=cs||[];if(!CONTAS.some(c=>c.id===CONTA)){CONTA='eu';LS.set('vl_conta',CONTA)}const box=$('ncontabox');
+  if(CONTAS.length>1){box.classList.remove('hide');$('nconta').innerHTML=CONTAS.map(c=>`<option value="${esc(c.id)}"${c.id===CONTA?' selected':''}>${esc((c.nome||(c.id==='empresa'?'Empresa':'Minha conta'))+(c.id==='empresa'?' (empresa)':' (pessoal)'))}</option>`).join('')}else box.classList.add('hide')}
+$('nconta').onchange=()=>{CONTA=$('nconta').value;LS.set('vl_conta',CONTA);PILS=null;PTOQUE=false;$('npil').innerHTML='<span class="small">Carregando pilotos…</span>';carregarPils();pvUlt='';agendarPrevia()};
+let TUTV=null;
+function mostrarToken(msg){$('tokg').classList.remove('hide');$('tokmsg').textContent=msg||'';
+  if(TUTV){try{$('tokv').play().catch(()=>{})}catch(e){}return}
+  TUTV='carregando';fetch(API+(API.includes('?')?'&':'?')+'acao=tutorial',{redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;const b=atob(j.b64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+    TUTV=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));$('tokv').src=TUTV;$('tokv').play().catch(()=>{})}).catch(()=>{TUTV=null})}
+$('tokbt').onclick=async()=>{const t=$('tokin').value.trim();
+  if(!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(t)){$('tokmsg').textContent='Cole o token inteiro (36 caracteres, com hífens).';return}
+  if(!$('tokok').checked){$('tokmsg').textContent='Marque que leu e aceita o aviso de privacidade.';return}
+  $('tokbt').disabled=true;$('tokmsg').textContent='Conferindo com o SARPAS…';
+  try{const r=await apiPost({acao:'token',token:t});$('tokin').value='';$('tokmsg').textContent='Conta ligada: '+r.conta.nome+'. Abrindo…';LS.del('vl_base');LS.del('vl_pils');PILS=null;
+    setTimeout(()=>{$('tokg').classList.add('hide');try{$('tokv').pause()}catch(e){}iniciar()},900)}
+  catch(e){$('tokmsg').textContent='Não deu: '+e.message}finally{$('tokbt').disabled=false}};
+$('tokout').onclick=async e=>{e.preventDefault();if(!confirm('Desligar a sua conta do SARPAS deste app? O app apaga o seu token e para de tirar pedidos no seu nome. Você pode ligar de novo quando quiser.'))return;
+  try{await apiPost({acao:'sairToken'});LS.del('vl_base');LS.del('vl_pils');BASE=[];desenhar();mostrarToken('Conta desligada. Para voltar a usar, cole um token.')}catch(err){alert('Não consegui: '+err.message)}};
+function pedirConfig(msg){$('gate').classList.remove('hide');$('gapi').value=API||'';$('gcod').value='';$('gmsg').textContent=msg||''}
+$('gok').onclick=async()=>{
+  API=$('gapi').value.trim();COD=$('gcod').value.trim().toUpperCase();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(API)){$('gmsg').textContent='Cole o endereço que termina em /exec.';return}
+  $('gmsg').textContent='Conferindo…';
+  try{await apiGet({acao:'ping'});LS.set('vl_api',API);LS.set('vl_cod',COD);$('gate').classList.add('hide');iniciar()}
+  catch(e){$('gmsg').textContent='Não entrou: '+e.message}
+};
+$('sair').onclick=e=>{e.preventDefault();LS.del('vl_cod');pedirConfig('')};
+if(API&&COD)iniciar();else pedirConfig('');
+}
+</script>
+</body>
+</html>
