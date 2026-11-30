@@ -155,7 +155,7 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
   <button class="fab" id="gps" aria-label="Minha localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
 <button class="fab draw" id="draw" type="button" aria-label="Desenhar área do pedido novo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 18L8 5l11 4-4 10z"/><circle cx="5" cy="18" r="1.6" fill="currentColor"/><circle cx="8" cy="5" r="1.6" fill="currentColor"/><circle cx="19" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="19" r="1.6" fill="currentColor"/></svg><span class="tag" id="drawtag"></span></button>
-<div class="dbar hide" id="dbar" role="group" aria-label="Forma da área"><button class="chip" type="button" data-m="c">Círculo</button><button class="chip" type="button" data-m="p">Polígono</button><button class="chip" type="button" id="dundo2" aria-label="Desfazer último ponto">↶ Desfazer</button><button class="chip hide" type="button" id="evitar" title="Recorta a área para não encostar nas zonas que a prévia encontrou">Evitar L-ponto</button></div>
+<div class="dbar hide" id="dbar" role="group" aria-label="Forma da área"><button class="chip" type="button" data-m="c">Círculo</button><button class="chip" type="button" data-m="p">Polígono</button><button class="chip" type="button" id="dundo2" aria-label="Desfazer último ponto">↶ Desfazer</button><button class="chip hide" type="button" id="evitar" title="Recorta a área para não encostar nas zonas restritas">Evitar restrição</button></div>
 <div class="zm" role="group" aria-label="Zoom do mapa"><button class="fab" id="zin" type="button" aria-label="Aproximar">+</button><button class="fab" id="zout" type="button" aria-label="Afastar">−</button></div>
 <ul class="sug hide" id="sug"></ul>
 
@@ -377,7 +377,7 @@ $('rf').onclick=async()=>{$('rf').classList.add('gira');const ir=()=>location.re
 $('draw').onclick=()=>setModo(DM?null:LASTM);
 document.querySelectorAll('#dbar [data-m]').forEach(b=>b.onclick=()=>setModo(b.dataset.m));
 $('dundo2').onclick=()=>{DP.pop();desenharArea()};
-/* evitar L-ponto: recorta a área atual (círculo ou polígono) para ficar fora das zonas que a prévia encontrou, com 10 m de folga */
+/* evitar restrição: recorta a área para ficar fora das zonas restritas */
 function evitarZonas(){const a=areaBase(),zs=(PVR&&PVR.restricoes||[]).map(f=>f.geo).filter(Boolean);
   if(!a||!zs.length){$('pvmsg').textContent='Faça a prévia primeiro: ela mostra as zonas que a área encosta.';return}
   const rings=[];zs.forEach(g=>{const ps=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];ps.forEach(pl=>pl[0]&&rings.push(pl[0]))});
@@ -622,8 +622,8 @@ $('fnovo').addEventListener('submit',async e=>{
 function msgPedido(rr){
   if(rr.via!=='api')return rr.msg||'Enviado.';
   const st={approved:'APROVADO',pending:'aceito, em análise no SARPAS',rejected:'negado',failed:'falhou'};
-  return (rr.resultados||[]).map(x=>x.protocolo?`✔ ${x.perfil}: ${st[x.status]||x.status}${x.statusSarpas?' ('+x.statusSarpas+')':''}. Protocolo ${x.protocolo} (${br(x.ini)} a ${br(x.fim)}, ${x.alt} m${x.ajustado?', início ajustado':''}).${x.altPedida?` Altura baixada de ${x.altPedida} para ${x.alt} m para ficar abaixo do heliponto.`:''}${x.justificado?` Foi com justificativa anexada: ${x.justificado.n} heliponto(s) acima do teto de ${x.justificado.teto} m (mais baixo ${x.justificado.heliponto}, ${x.justificado.elev} m) — sem Termo; analista decide em até 4 dias.`:''}`
-    :`• ${x.perfil}: ${x.status==='erro'?'erro':'não saiu pelo app'}. ${x.motivo||''}${x.zonas&&x.zonas.length?' ('+x.zonas.join(', ')+')':''}`).join('\n')+((rr.resultados||[]).some(x=>x.protocolo)?'\nO PDF com QR Code aparece quando o pedido for aprovado.':'')}
+  return (rr.resultados||[]).map(x=>x.protocolo?`✔ ${x.perfil}: ${st[x.status]||x.status}${x.statusSarpas?' ('+x.statusSarpas+')':''}. Protocolo ${x.protocolo} (${br(x.ini)} a ${br(x.fim)}, ${x.alt} m${x.ajustado?', início ajustado':''}).${x.altPedida?` Altura ajustada de ${x.altPedida} para ${x.alt} m, a máxima permitida no local.`:''}${x.justificado?' Vai para análise do DECEA (até 4 dias).':''}`
+    :`• ${x.perfil}: não saiu pelo app. ${x.status==='erro'?(x.motivo||''):'A área precisa de ajuste ou de Termo de Coordenação. Refaça a prévia e use a altura máxima permitida.'}`).join('\n')+((rr.resultados||[]).some(x=>x.protocolo)?'\nO PDF com QR Code aparece quando o pedido for aprovado.':'')}
 async function recarregarBase(){try{const j=await apiGet({acao:'base'});BASE=j.base;LS.set('vl_base',JSON.stringify(BASE));desenhar();if(pos)verificar(pos,false)}catch(e){}}
 
 /* ---------- prévia do SARPAS (análise preliminar, não cria pedido) ---------- */
@@ -644,42 +644,30 @@ async function previaSarpas(a,alt,chave){
 function mostrarPrevia(r){
   pvLayer.clearLayers();const cat=String(r.categoria||'');
   $('pvst').className='st'+(/aprov|aceit/i.test(cat)?'':/negad/i.test(cat)?' n':' w');
-  $('pvdec').textContent=r.elev?'Decolagem a '+r.elev+' m acima do mar':'';
+  $('pvdec').textContent='';
   $('pvst').textContent=/aprov|aceit/i.test(cat)?'Aprovação automática':/negad/i.test(cat)?'Não passa assim':(r.rotulo||'Análise manual');
-  const ids=[...new Set((r.restricoes||[]).map(x=>x.id).filter(Boolean))];
-  $('pvmsg').textContent=(r.motivo||'')+(ids.length?' Zonas cruzadas: '+ids.join(', ')+'.':'')+` (${r.perfil}, ${r.alt} m, terreno ${r.elev} m. Só uma prévia: nada foi pedido.)`;
+  $('pvmsg').textContent=/aprov|aceit/i.test(cat)?'Pode pedir com '+r.alt+' m.':'';
   pvInfoBaixo(r,cat);pvJustifica(r,cat);$('evitar').classList.toggle('hide',!(r.restricoes||[]).some(f=>f.geo));
   (r.restricoes||[]).forEach(f=>{try{L.geoJSON(f.geo,{style:{color:'#e0242b',weight:2,fillColor:'#e0242b',fillOpacity:.07,dashArray:'4 5'}})
-    .bindTooltip([f.camada.toUpperCase(),f.id,f.tipo,f.modo].filter(Boolean).join(' · '),{sticky:true}).addTo(pvLayer)}catch(e){}})}
+    .bindTooltip('Área restrita',{sticky:true}).addTo(pvLayer)}catch(e){}})}
 
-/* prévia: o SARPAS automático não olha a altura do heliponto; se só há helipontos e o voo fica abaixo de todos, dá para pedir com justificativa */
-function pvJustifica(r,cat){if(/aprov|aceit/i.test(cat))return;
-  const rs=r.restricoes||[],heli=f=>f.camada==='frz'&&f.tipo==='ZEH';
-  const outros=[...new Set(rs.filter(f=>!heli(f)).map(f=>f.id||f.camada.toUpperCase()).filter(Boolean))];
-  const outrasCamadas=Object.keys(r.contagem||{}).filter(k=>k!=='drone_v2_frz'&&+r.contagem[k]>0);
-  const ids=[...new Set(rs.filter(heli).map(f=>f.id).filter(Boolean))],hs=r.helis||[];
-  if(!ids.length)return;
-  const semElev=hs.filter(h=>!(h[1]>0)).map(h=>h[0]),com=hs.filter(h=>h[1]>0);
-  let nota='';
-  if(outros.length||outrasCamadas.length)nota='Atenção: a área também cruza '+(outros.length?'a zona '+outros.join(', '):'outra restrição')+', que não é de heliponto. A regra de voar abaixo do heliponto não resolve essa parte: ela exige Termo de Coordenação ou mudar a área.';
-  else if(semElev.length||!com.length)nota='Não achei a elevação de '+(semElev.join(', ')||'todos os helipontos')+' no ROTAER, então não dá para garantir a regra do heliponto.';
-  else{const hm=com.reduce((a,b)=>b[1]<a[1]?b:a),livre=Math.floor(hm[1]-r.elev-1);
-    if(r.alt<=livre){$('pvst').className='st w';$('pvst').textContent='Passa com justificativa';
-      nota='O SARPAS automático não considera a altura dos helipontos. A '+r.alt+' m o voo fica abaixo de todos (o mais baixo, '+hm[0]+', está a '+hm[1]+' m). Ao pedir, o app anexa a justificativa e o pedido vai para análise manual (precisa de 4 dias de antecedência).'}
-    else nota='A '+r.alt+' m o voo passa do heliponto '+hm[0]+'. Baixe para '+Math.max(1,livre)+' m ou menos para usar a justificativa.'}
-  if(nota)$('pvmsg').textContent=nota+' '+$('pvmsg').textContent}
+function pvJustifica(r,cat){const sit=r.situacao,mx=r.maxAlt;if(!sit||sit==='aprov')return;
+  if(sit==='termo'){$('pvmsg').textContent='Esta área precisa de Termo de Coordenação (em construção). Mude a área ou toque em Evitar restrição.';return}
+  if(sit==='semcalc'){$('pvmsg').textContent='Não consegui calcular a altura máxima neste local.';return}
+  if(sit==='zero'){$('pvmsg').textContent='Neste local não dá para voar sem Termo de Coordenação (em construção). Tente outro ponto de decolagem ou outra área.';return}
+  if(sit==='pode'){$('pvst').className='st w';$('pvst').textContent='Pode pedir';
+    $('pvmsg').innerHTML='Altura máxima permitida neste local: <b>'+mx+' m</b>. O pedido vai para análise do DECEA: peça com pelo menos 4 dias de antecedência.';return}
+  $('pvst').className='st n';$('pvst').textContent='Acima do permitido';
+  $('pvmsg').innerHTML='Altura máxima permitida neste local: <b>'+mx+' m</b>. <button class="lnk" type="button" id="pvusa">Usar '+mx+' m</button>';
+  $('pvusa').onclick=()=>{$('pvalt').value=mx;pvUlt='';if(AREA)$('naltmax').value=mx;agendarPrevia()}}
 /* ---------- ponto mais baixo da área (decolagem) ---------- */
 let PVR=null;
 function pvInfoBaixo(r,cat){PVR=r;const ab=areaBase(),ativo=DECOL&&ab&&DECOL.sig===JSON.stringify(ab);
-  const helis=(r.helis||[]).filter(h=>h[1]>0);const mostra=ativo||helis.length||!/aprov|aceit/i.test(cat);
+  const mostra=ativo||!/aprov|aceit/i.test(cat);
   $('pvlowbox').classList.toggle('hide',!mostra);if(!mostra)return;
   $('pvlow').classList.toggle('on',!!ativo);$('pvlow').lastChild.textContent=ativo?(DECOL.manual?'Decolagem marcada':'Decolando do ponto mais baixo')+' · voltar ao centro':'Decolar do ponto mais baixo';
-  let t=ativo?(DECOL.manual?'Decolagem no ponto que você escolheu: '+DECOL.elev+' m acima do mar (o mais baixo da área está a '+DECOL.menor+' m). ':'Decolagem no ponto mais baixo da área: '+DECOL.elev+' m acima do mar'+(DECOL.cen!=null?' (o centro está a '+DECOL.cen+' m)':'')+'. ')+'Arraste a seta verde no mapa para escolher outro ponto. ':'';
-  if(helis.length){const hm=helis.reduce((a,b)=>b[1]<a[1]?b:a),livre=Math.floor(hm[1]-r.elev-1);
-    t+='Heliponto mais baixo: '+hm[0]+' a '+hm[1]+' m. '+(livre>=1?'Decolando a '+r.elev+' m, dá para voar até '+livre+' m de altura e ficar pelo menos 1 m abaixo dele.':'Mesmo no chão a '+r.elev+' m, o voo ficaria acima dele.');
-    if(livre>=1&&livre!==r.alt)t+=' <button class="lnk" type="button" id="pvusa">Usar '+Math.min(120,livre)+' m</button>'}
-  const falta=(r.helis||[]).filter(h=>!(h[1]>0)).map(h=>h[0]);if(falta.length)t+=' Sem elevação no ROTAER (fora da conta, confira): '+falta.join(', ')+'.';
-  $('pvlowmsg').innerHTML=t;const u=$('pvusa');if(u)u.onclick=()=>{$('pvalt').value=Math.min(120,Math.floor(helis.reduce((a,b)=>b[1]<a[1]?b:a)[1]-r.elev-1));pvUlt='';if(AREA)$('naltmax').value=$('pvalt').value;agendarPrevia()}}
+  let t=ativo?(DECOL.manual?'Decolagem no ponto que você marcou. ':'Decolando do ponto mais baixo da área. ')+'Arraste a seta verde no mapa para mudar o ponto de decolagem.':'';
+  $('pvlowmsg').textContent=t}
 function amostrasArea(a){const out=[];
   if(a.t==='c'){const [lo,la]=a.c,k=111320,cs=Math.cos(la*Math.PI/180);out.push([lo,la]);
     [[.33,8],[.66,14],[.97,22]].forEach(([f,n])=>{for(let i=0;i<n;i++){const t=i/n*2*Math.PI;out.push([lo+Math.cos(t)*a.r*f/(k*cs),la+Math.sin(t)*a.r*f/k])}});return out}
@@ -691,13 +679,13 @@ function amostrasArea(a){const out=[];
   return out}
 async function pontoMaisBaixo(){const a=areaBase();if(!a)return;
   const ab=JSON.stringify(a);if(DECOL&&DECOL.sig===ab){DECOL=null;desenharArea();pvUlt='';agendarPrevia();return}
-  $('pvlow').disabled=true;$('pvlowmsg').textContent='Medindo o terreno em vários pontos da área…';
+  $('pvlow').disabled=true;$('pvlowmsg').textContent='Procurando o ponto mais baixo da área…';
   try{const pts=amostrasArea(a);
     const q='latitude='+pts.map(p=>p[1].toFixed(6)).join(',')+'&longitude='+pts.map(p=>p[0].toFixed(6)).join(',');
     const j=await fetch('https://api.open-meteo.com/v1/elevation?'+q).then(r=>{if(!r.ok)throw new Error('serviço de elevação respondeu '+r.status);return r.json()});
     const el=j.elevation||[];let im=-1;el.forEach((e,i)=>{if(isFinite(e)&&(im<0||e<el[im]))im=i});if(im<0)throw new Error('sem dados de elevação');
     const cen=a.t==='c'?Math.round(el[0]):null;
-    DECOL={sig:ab,d:r6(pts[im]),elev:Math.round(el[im]),menor:Math.round(el[im]),cen:cen!=null&&cen!==Math.round(el[im])?cen:(PVR&&PVR.elev!==Math.round(el[im])&&!PVR.decol?PVR.elev:null)};
+    DECOL={sig:ab,d:r6(pts[im]),elev:Math.round(el[im]),menor:Math.round(el[im]),cen:null};
     desenharArea();pvUlt='';agendarPrevia()}
   catch(e){$('pvlowmsg').textContent='Não consegui medir agora: '+(e.message||e)}
   finally{$('pvlow').disabled=false}}
