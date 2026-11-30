@@ -101,7 +101,7 @@ label,legend{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px;pa
 .zm{position:fixed;z-index:5;left:10px;bottom:calc(20vh + 30px);bottom:calc(20dvh + 30px);display:none;flex-direction:column;gap:8px}body.cmp .zm{display:flex}.zm .fab{font-size:26px;font-weight:700;line-height:1}
 .fab.aer{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 118px)}
 .fab.pes{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 174px)}
-.fab.prj{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 174px)}body:not(.dono) .fab.pes{display:none!important}body.dono .fab.prj{top:calc(env(safe-area-inset-top) + 230px)}.dvcal{border:1px solid var(--line);border-radius:12px;padding:8px}.dvcal .dvh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.dvcal .dvh b{text-transform:capitalize}.dvcal .dvg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.dvcal .dvg span{font-size:11px;opacity:.6}.dvcal .dvg button{min-height:36px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.dvcal .dvg button.on{background:var(--mag);color:#fff;font-weight:700}.dvcal .dvg button.anc{outline:2px solid var(--mag)}.dvcal .dvg button.hj{text-decoration:underline}.dvcal .dvg button:disabled{opacity:.25}.cbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}.cbar.hide{display:none}.cbar select{width:auto;flex:1;min-width:0;margin:0;padding:6px 8px}.cbar b{flex:1;font-size:13px}.cbar .lnk{margin-left:auto}#tokg{overflow:auto;place-items:start center}#tokg video{width:100%;max-height:44vh;border-radius:12px;background:#000;display:block;margin:8px 0}#tokg ol{padding-left:20px;margin:6px 0}.tchk{display:flex;gap:8px;align-items:flex-start;margin-top:10px}.tchk input{width:auto;margin-top:3px}
+.fab.prj{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 174px)}body:not(.dono) .fab.pes{display:none!important}body.dono .fab.prj{top:calc(env(safe-area-inset-top) + 230px)}.dvcal{border:1px solid var(--line);border-radius:12px;padding:8px}.dvcal .dvh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.dvcal .dvh b{text-transform:capitalize}.dvcal .dvg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.dvcal .dvg span{font-size:11px;opacity:.6}.dvcal .dvg button{min-height:36px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.dvcal .dvg button.on{background:var(--mag);color:#fff;font-weight:700}.dvcal .dvg button.anc{outline:2px solid var(--mag)}.dvcal .dvg button.hj{text-decoration:underline}.dvcal .dvg button:disabled{opacity:.25}.cbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}.cbar.hide{display:none}.cbar select{width:auto;flex:1;min-width:0;margin:0;padding:6px 8px}.cbar b{flex:1;font-size:13px}.cbar .lnk{margin-left:auto}#tokg{overflow:auto;place-items:start center}#tokg .tkrow{display:flex;gap:8px;align-items:center}#tokg .tkrow input{flex:1;min-width:0}.tkhelp{flex:0 0 40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:17px;cursor:pointer}.tutpg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px}.tutpg.hide{display:none}.tutpg .card{width:100%;max-width:440px}.tutpg video{width:100%;max-height:70vh;border-radius:12px;background:#000;display:block;margin:8px 0}#tokg ol{padding-left:20px;margin:6px 0}.tchk{display:flex;gap:8px;align-items:flex-start;margin-top:10px}.tchk input{width:auto;margin-top:3px}
 .pjrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}#rpj input{width:100%;box-sizing:border-box;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font:inherit;font-size:16px}#rpj label{font-size:13px}
 .pjped{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;padding:10px 0;cursor:pointer}
 .pcard{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--card)}.pcard.off{opacity:.55}
@@ -163,7 +163,7 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
   <div class="grab" id="grab" role="button" tabindex="0" aria-label="Arraste para expandir ou recolher o painel"></div>
   <button class="rf" id="rf" type="button" aria-label="Atualizar o app, a base e a fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   <h1 id="ttl">Posso voar aqui?</h1>
-  <p class="sub" id="sub">Toque no alvo para usar o GPS, busque um lugar ou toque no mapa.</p><div class="cbar hide" id="cbar"><span class="small">Pedindo como</span><select id="cbsel"></select><b id="cbnome"></b><button class="lnk" id="cbout" type="button">Desligar</button></div>
+  <p class="sub" id="sub">Toque no alvo para usar o GPS, busque um lugar ou toque no mapa.</p><div class="cbar hide" id="cbar"><span class="small">Pedindo como</span><select id="cbsel"></select><b id="cbnome"></b><button class="lnk hide" id="cbpj" type="button">+ empresa</button><button class="lnk" id="cbout" type="button">Desligar</button></div>
   <div class="legend" role="group" aria-label="Mostrar ou esconder tipos de pedido no mapa"><button type="button" class="lf" data-f="vig" aria-pressed="true"><i style="background:transparent;border:2px solid #1f6fd1"></i>Pedidos vigentes</button><span><i style="background:rgba(214,18,126,.35);border:1px solid #d6127e"></i>Selecionado</span><button type="button" class="lf" data-f="fut" aria-pressed="true"><i style="background:transparent;border:2px dashed #c25a00"></i>Aprovado, começa depois</button><button type="button" class="lf" data-f="pend" aria-pressed="true"><i style="background:transparent;border:2px dashed #1e9e5a"></i>Aguardando análise</button><button type="button" class="lf" data-f="prop" aria-pressed="true"><i style="background:rgba(124,77,255,.45);border:1px solid #7c4dff"></i>Pedidos próprios</button><button type="button" class="lf" data-f="terc" aria-pressed="true"><i style="background:rgba(141,147,155,.5);border:1px solid #8d939b"></i>Pedidos de terceiros</button></div>
 
   <div class="slide off" id="slide"><div class="fill" id="fill"></div><div class="txt" id="stxt">deslize para liberar o voo</div>
@@ -237,20 +237,22 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
 </div></div>
 
 <div class="gate hide" id="tokg"><div class="card f">
-  <h2>Ligue sua conta do SARPAS</h2>
-  <p class="small">Agora cada pessoa tira os pedidos no próprio nome. Gere um token no site do SARPAS e cole aqui (leva uns 20 segundos):</p>
-  <video id="tokv" muted playsinline loop controls></video>
-  <ol class="small"><li>Entre no SARPAS com o gov.br.</li><li>Menu ☰ → <b>Tokens</b> → <b>+ Gerar novo token</b>.</li><li>Toque no ícone de copiar e cole abaixo.</li></ol>
-  <p class="small"><a href="https://sarpas.decea.mil.br" target="_blank" rel="noopener">Abrir o SARPAS</a></p>
-  <label for="tokin">Token do SARPAS</label><input id="tokin" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" autocapitalize="none" spellcheck="false">
-  <label class="tchk small"><input type="checkbox" id="tokok"><span>Li e aceito o aviso de privacidade.</span></label>
+  <h2 id="toktit">Bem-vindo ao Voo Liberado</h2>
+  <p class="small" id="tokintro">Para entrar, use o código de acesso que você recebeu e ligue a sua conta do SARPAS. Os pedidos saem no seu próprio nome.</p>
+  <div id="tokcodbox"><label for="tokcod">Código de acesso</label><input id="tokcod" placeholder="XXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+  <div id="toknomebox"><label for="toknome">Seu nome (nome e sobrenome)</label><input id="toknome" maxlength="40" autocomplete="name"></div>
+  <div id="tokpfbox"><label for="tokin">Token do SARPAS · pessoa física (CPF)</label><div class="tkrow"><input id="tokin" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="tkhelp" type="button" data-tut="token" aria-label="Como gerar o token">?</button></div></div>
+  <div id="tokpjbox"><label for="tokpj">Token do SARPAS · pessoa jurídica (CNPJ) <span class="small">opcional</span></label><div class="tkrow"><input id="tokpj" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="tkhelp" type="button" data-tut="token" aria-label="Como gerar o token da empresa">?</button></div>
+    <p class="small" style="margin:4px 0 0">Se você tem empresa no SARPAS, ligue também: dá para pedir em nome dela e incluir as pessoas da equipe. O token é gerado do mesmo jeito, entrando na conta da empresa. <a href="#" data-tut="equipe">Como colocar pessoas na equipe</a></p></div>
+  <div id="tokprivbox"><label class="tchk small"><input type="checkbox" id="tokok"><span>Li e aceito o aviso de privacidade.</span></label>
   <details class="small"><summary>Aviso de privacidade</summary>
-  <p>O Voo Liberado é operado pela Heitor FPV (H C R Teles). Para tirar pedidos de voo no seu nome, o app guarda: seu nome, o token da sua conta do SARPAS e os documentos que você enviar (SISANT, RETA, certificado ANAC e homologações).</p>
-  <p>O token fica guardado só no servidor do app, nunca neste celular, e é usado apenas para consultar a sua conta (pedidos, pilotos e aeronaves) e enviar os pedidos que você mandar. Os dados ficam no Google Drive da Heitor FPV e não são vendidos nem repassados a terceiros.</p>
-  <p>Você pode desligar a sua conta a qualquer momento pelo app (“Desligar minha conta do SARPAS”) ou apagando o token no próprio SARPAS, em Tokens. Dúvidas ou pedido de exclusão dos seus dados: heitor@rufinoteles.com.br.</p></details>
-  <div class="row"><button class="btn p" id="tokbt" type="button">Ligar minha conta</button></div>
+  <p>O Voo Liberado é operado pela Heitor FPV (H C R Teles). Para tirar pedidos de voo no seu nome, o app guarda: seu nome, os tokens das suas contas do SARPAS e os documentos que você enviar (SISANT, RETA, certificado ANAC e homologações).</p>
+  <p>Os tokens ficam guardados só no servidor do app, nunca neste celular, e são usados apenas para consultar as suas contas (pedidos, pilotos e aeronaves) e enviar os pedidos que você mandar. Os dados ficam no Google Drive da Heitor FPV e não são vendidos nem repassados a terceiros.</p>
+  <p>Você pode desligar as suas contas a qualquer momento pelo app (“Desligar”) ou apagando o token no próprio SARPAS, em Tokens. Dúvidas ou pedido de exclusão dos seus dados: heitor@rufinoteles.com.br.</p></details></div>
+  <div class="row"><button class="btn p" id="tokbt" type="button">Entrar</button><button class="btn hide" id="tokcancel" type="button">Cancelar</button></div>
   <p class="small" id="tokmsg" aria-live="polite"></p>
 </div></div>
+<div class="tutpg hide" id="tutpg" role="dialog" aria-modal="true" aria-labelledby="tuttit"><div class="card f"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="tuttit"></b><button class="btn" id="tutx" type="button">Fechar</button></div><video id="tutv" muted playsinline loop controls></video><p class="small" id="tutmsg"></p></div></div>
 
 <div class="intro hide" id="intro"><video id="iv" muted playsinline preload="auto"></video><p>toque duas vezes para pular</p></div>
 
@@ -1016,7 +1018,7 @@ async function abertura(){
 async function iniciar(){
   abertura();
   try{const c=LS.get('vl_base');if(c){BASE=JSON.parse(c);desenhar()}}catch(e){}
-  try{EU=await apiGet({acao:'ping'});if(!EU.temToken){mostrarToken('');return}setContas(EU.contas);if(!PTOQUE)desenharPils()}catch(e){if(/código|bloqueado/.test(e.message)){pedirConfig(e.message);return}}
+  try{EU=await apiGet({acao:'ping'});if(!EU.temToken){mostrarToken('','token');return}setContas(EU.contas);if(!PTOQUE)desenharPils()}catch(e){if(/código|bloqueado/.test(e.message)){pedirConfig(e.message);return}}
   try{const j=await apiGet({acao:'base'});BASE=j.base;LS.set('vl_base',JSON.stringify(BASE));
     $('info').textContent='Base: '+BASE.length+' pedidos, '+BASE.filter(b=>ok(b)&&vig(b)).length+' vigentes hoje ('+br(hoje)+'). Atualizada em '+new Date(j.atualizado).toLocaleString('pt-BR')+'.'+(EU.nome?' Conectado como '+EU.nome+((EU.contas||[]).find(c=>c.id==='eu')?' · SARPAS: '+EU.contas.find(c=>c.id==='eu').nome:'')+'.':'');
     desenhar();if(pos)verificar(pos,false);
@@ -1054,26 +1056,52 @@ function setContas(cs){CONTAS=cs||[];document.body.classList.toggle('dono',!!(EU
   const ops=CONTAS.map(c=>`<option value="${esc(c.id)}"${c.id===CONTA?' selected':''}>${esc((c.nome||(c.id==='empresa'?'Empresa':'Minha conta'))+(c.id==='empresa'?' (empresa)':' (pessoal)'))}</option>`).join('');
   if(CONTAS.length>1){box.classList.remove('hide');$('nconta').innerHTML=ops;$('cbsel').innerHTML=ops;$('cbsel').style.display='';$('cbnome').style.display='none'}
   else{box.classList.add('hide');$('cbsel').style.display='none';$('cbnome').style.display='';$('cbnome').textContent=(CONTAS[0]&&CONTAS[0].nome)||''}
-  $('cbar').classList.toggle('hide',!CONTAS.length)}
+  $('cbar').classList.toggle('hide',!CONTAS.length);$('cbpj').classList.toggle('hide',!!(EU&&EU.temPJ))}
+$('cbpj').onclick=()=>mostrarToken('','pj');
 function trocarConta(v){CONTA=v;LS.set('vl_conta',CONTA);$('nconta').value=v;$('cbsel').value=v;PILS=null;PTOQUE=false;$('npil').innerHTML='<span class="small">Carregando pilotos…</span>';carregarPils();pvUlt='';agendarPrevia()}
 $('cbsel').onchange=()=>trocarConta($('cbsel').value);
 $('nconta').onchange=()=>trocarConta($('nconta').value);
-let TUTV=null;
-function mostrarToken(msg){$('tokg').classList.remove('hide');$('tokmsg').textContent=msg||'';
-  if(TUTV){try{$('tokv').play().catch(()=>{})}catch(e){}return}
-  TUTV='carregando';fetch(API+(API.includes('?')?'&':'?')+'acao=tutorial',{redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;const b=atob(j.b64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
-    TUTV=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));$('tokv').src=TUTV;$('tokv').play().catch(()=>{})}).catch(()=>{TUTV=null})}
-$('tokbt').onclick=async()=>{const t=$('tokin').value.trim();
-  if(!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(t)){$('tokmsg').textContent='Cole o token inteiro (36 caracteres, com hífens).';return}
-  if(!$('tokok').checked){$('tokmsg').textContent='Marque que leu e aceita o aviso de privacidade.';return}
-  $('tokbt').disabled=true;$('tokmsg').textContent='Conferindo com o SARPAS…';
-  try{const r=await apiPost({acao:'token',token:t});$('tokin').value='';$('tokmsg').textContent='Conta ligada: '+r.conta.nome+'. Abrindo…';LS.del('vl_base');LS.del('vl_pils');PILS=null;
-    setTimeout(()=>{$('tokg').classList.add('hide');try{$('tokv').pause()}catch(e){}iniciar()},900)}
-  catch(e){$('tokmsg').textContent='Não deu: '+e.message}finally{$('tokbt').disabled=false}};
+let TUTV={},TOKMODO='token';
+const TUTN={token:'Como gerar o token no SARPAS',equipe:'Como colocar pessoas na equipe da empresa',empresa:'Como criar a empresa no SARPAS'};
+function abrirTutorial(q){$('tutpg').classList.remove('hide');$('tuttit').textContent=TUTN[q]||'Tutorial';const v=$('tutv');
+  if(TUTV[q]){v.src=TUTV[q];$('tutmsg').textContent='';v.play().catch(()=>{});return}
+  v.removeAttribute('src');$('tutmsg').textContent='Carregando o vídeo…';
+  fetch(API+(API.includes('?')?'&':'?')+'acao=tutorial&qual='+q,{redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.erro||'');const b=atob(j.b64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+    TUTV[q]=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));v.src=TUTV[q];$('tutmsg').textContent='';v.play().catch(()=>{})}).catch(()=>{$('tutmsg').textContent='Esse vídeo ainda não está disponível.'})}
+$('tutx').onclick=()=>{$('tutpg').classList.add('hide');try{$('tutv').pause()}catch(e){}};
+document.querySelectorAll('[data-tut]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();abrirTutorial(b.dataset.tut)}));
+function mostrarToken(msg,modo){TOKMODO=modo||(COD?'token':'novo');const m=TOKMODO,sh=(id,on)=>$(id).classList.toggle('hide',!on);
+  $('tokg').classList.remove('hide');$('tokmsg').textContent=msg||'';
+  sh('tokcodbox',m==='novo');sh('toknomebox',m!=='pj');sh('tokpfbox',m!=='pj');sh('tokprivbox',m!=='pj');sh('tokcancel',m==='pj');
+  $('toktit').textContent=m==='pj'?'Ligar a sua empresa':'Bem-vindo ao Voo Liberado';
+  $('tokintro').textContent=m==='pj'?'Cole o token da conta da sua empresa (CNPJ) no SARPAS. Com ela você pede em nome da empresa e pode incluir as pessoas da equipe.':m==='novo'?'Para entrar, use o código de acesso que você recebeu e ligue a sua conta do SARPAS. Os pedidos saem no seu próprio nome.':'Ligue a sua conta do SARPAS para continuar. Os pedidos saem no seu próprio nome.';
+  $('tokbt').textContent=m==='pj'?'Ligar empresa':'Entrar';
+  if(m!=='pj'&&EU&&EU.nome&&!$('toknome').value)$('toknome').value=EU.nome}
+$('tokcancel').onclick=()=>{$('tokg').classList.add('hide');$('tokpj').value=''};
+$('tokbt').onclick=async()=>{const m=TOKMODO,msg=t=>{$('tokmsg').textContent=t},re=/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  const cod=$('tokcod').value.trim().toUpperCase(),nome=$('toknome').value.trim().replace(/\s+/g,' '),pf=$('tokin').value.trim(),pj=$('tokpj').value.trim();
+  if(m==='novo'&&!cod)return msg('Digite o código de acesso que você recebeu.');
+  if(m!=='pj'&&nome.split(' ').length<2)return msg('Escreva seu nome e sobrenome.');
+  if(m!=='pj'&&!re.test(pf))return msg('Cole o token da sua pessoa física inteiro (36 caracteres, com hífens).');
+  if(m==='pj'&&!pj)return msg('Cole o token da sua empresa.');
+  if(pj&&!re.test(pj))return msg('O token da pessoa jurídica está incompleto (36 caracteres, com hífens).');
+  if(pj&&pj.toLowerCase()===pf.toLowerCase())return msg('Os dois tokens são iguais: o da empresa é gerado dentro da conta da empresa no SARPAS.');
+  if(m!=='pj'&&!$('tokok').checked)return msg('Marque que leu e aceita o aviso de privacidade.');
+  $('tokbt').disabled=true;
+  try{
+    if(m==='novo'){COD=cod;LS.set('vl_cod',cod);msg('Conferindo o código…');
+      try{EU=await apiGet({acao:'ping'})}catch(e){COD=null;LS.del('vl_cod');throw new Error(/código/.test(e.message)?'código de acesso inválido':e.message)}}
+    let txt='';
+    if(m!=='pj'){msg('Conferindo a sua conta no SARPAS…');const r=await apiPost({acao:'token',tipo:'pf',token:pf,nome});txt='Conta ligada: '+r.conta.nome+'.'}
+    if(pj){msg((txt?txt+' ':'')+'Conferindo a empresa…');try{const r2=await apiPost({acao:'token',tipo:'pj',token:pj});txt+=(txt?' ':'')+'Empresa: '+r2.conta.nome+'.'}
+      catch(e){if(m==='pj')throw e;txt+=' A empresa não foi ligada ('+e.message+'); dá para ligar depois em “+ empresa”.'}}
+    msg(txt+' Abrindo…');['tokin','tokpj','tokcod'].forEach(i=>{$(i).value=''});LS.del('vl_base');LS.del('vl_pils');PILS=null;
+    setTimeout(()=>{$('tokg').classList.add('hide');iniciar()},m==='pj'||!/não foi/.test(txt)?900:3500)}
+  catch(e){msg('Não deu: '+e.message)}finally{$('tokbt').disabled=false}};
 $('cbout').onclick=e=>$('tokout').onclick(e);
-$('tokout').onclick=async e=>{e.preventDefault();if(!confirm('Desligar a sua conta do SARPAS deste app? O app apaga o seu token e para de tirar pedidos no seu nome. Você pode ligar de novo quando quiser.'))return;
-  try{await apiPost({acao:'sairToken'});LS.del('vl_base');LS.del('vl_pils');BASE=[];desenhar();$('cbar').classList.add('hide');mostrarToken('Conta desligada. Para voltar a usar, cole um token.')}catch(err){alert('Não consegui: '+err.message)}};
-function pedirConfig(msg){$('gate').classList.remove('hide');$('gapi').value=API||'';$('gcod').value='';$('gmsg').textContent=msg||''}
+$('tokout').onclick=async e=>{e.preventDefault();if(!confirm('Desligar as suas contas do SARPAS deste app? O app apaga os seus tokens (pessoa física e empresa) e para de tirar pedidos no seu nome. Você pode ligar de novo quando quiser.'))return;
+  try{await apiPost({acao:'sairToken'});LS.del('vl_base');LS.del('vl_pils');BASE=[];desenhar();$('cbar').classList.add('hide');mostrarToken('Contas desligadas. Para voltar a usar, cole o token de novo.','token')}catch(err){alert('Não consegui: '+err.message)}};
+function pedirConfig(msg){mostrarToken(msg||'','novo');return;$('gate').classList.remove('hide');$('gapi').value=API||'';$('gcod').value='';$('gmsg').textContent=msg||''}
 $('gok').onclick=async()=>{
   API=$('gapi').value.trim();COD=$('gcod').value.trim().toUpperCase();
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(API)){$('gmsg').textContent='Cole o endereço que termina em /exec.';return}
