@@ -101,7 +101,7 @@ label,legend{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px;pa
 .zm{position:fixed;z-index:5;left:10px;bottom:calc(20vh + 30px);bottom:calc(20dvh + 30px);display:none;flex-direction:column;gap:8px}body.cmp .zm{display:flex}.zm .fab{font-size:26px;font-weight:700;line-height:1}
 .fab.aer{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 118px)}
 .fab.pes{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 174px)}
-.fab.prj{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 174px)}.fab.pes{display:none!important}#tokg{overflow:auto;place-items:start center}#tokg video{width:100%;max-height:44vh;border-radius:12px;background:#000;display:block;margin:8px 0}#tokg ol{padding-left:20px;margin:6px 0}.tchk{display:flex;gap:8px;align-items:flex-start;margin-top:10px}.tchk input{width:auto;margin-top:3px}
+.fab.prj{position:fixed;z-index:5;right:10px;top:calc(env(safe-area-inset-top) + 174px)}.fab.pes{display:none!important}.cbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}.cbar.hide{display:none}.cbar select{width:auto;flex:1;min-width:0;margin:0;padding:6px 8px}.cbar b{flex:1;font-size:13px}.cbar .lnk{margin-left:auto}#tokg{overflow:auto;place-items:start center}#tokg video{width:100%;max-height:44vh;border-radius:12px;background:#000;display:block;margin:8px 0}#tokg ol{padding-left:20px;margin:6px 0}.tchk{display:flex;gap:8px;align-items:flex-start;margin-top:10px}.tchk input{width:auto;margin-top:3px}
 .pjrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}#rpj input{width:100%;box-sizing:border-box;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font:inherit;font-size:16px}#rpj label{font-size:13px}
 .pjped{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;padding:10px 0;cursor:pointer}
 .pcard{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--card)}.pcard.off{opacity:.55}
@@ -163,7 +163,7 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
   <div class="grab" id="grab" role="button" tabindex="0" aria-label="Arraste para expandir ou recolher o painel"></div>
   <button class="rf" id="rf" type="button" aria-label="Atualizar o app, a base e a fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   <h1 id="ttl">Posso voar aqui?</h1>
-  <p class="sub" id="sub">Toque no alvo para usar o GPS, busque um lugar ou toque no mapa.</p>
+  <p class="sub" id="sub">Toque no alvo para usar o GPS, busque um lugar ou toque no mapa.</p><div class="cbar hide" id="cbar"><span class="small">Pedindo como</span><select id="cbsel"></select><b id="cbnome"></b><button class="lnk" id="cbout" type="button">Desligar</button></div>
   <div class="legend" role="group" aria-label="Mostrar ou esconder tipos de pedido no mapa"><button type="button" class="lf" data-f="vig" aria-pressed="true"><i style="background:rgba(31,111,209,.35);border:1px solid #1f6fd1"></i>Pedidos vigentes</button><span><i style="background:rgba(214,18,126,.35);border:1px solid #d6127e"></i>Selecionado</span><button type="button" class="lf" data-f="fut" aria-pressed="true"><i style="background:rgba(194,90,0,.25);border:1px dashed #c25a00"></i>Aprovado, começa depois</button><button type="button" class="lf" data-f="pend" aria-pressed="true"><i style="background:rgba(30,158,90,.25);border:1px dashed #1e9e5a"></i>Aguardando análise</button></div>
 
   <div class="slide off" id="slide"><div class="fill" id="fill"></div><div class="txt" id="stxt">deslize para liberar o voo</div>
@@ -1044,8 +1044,13 @@ async function iniciar(){
   $('gps').click();
 }
 function setContas(cs){CONTAS=cs||[];if(!CONTAS.some(c=>c.id===CONTA)){CONTA='eu';LS.set('vl_conta',CONTA)}const box=$('ncontabox');
-  if(CONTAS.length>1){box.classList.remove('hide');$('nconta').innerHTML=CONTAS.map(c=>`<option value="${esc(c.id)}"${c.id===CONTA?' selected':''}>${esc((c.nome||(c.id==='empresa'?'Empresa':'Minha conta'))+(c.id==='empresa'?' (empresa)':' (pessoal)'))}</option>`).join('')}else box.classList.add('hide')}
-$('nconta').onchange=()=>{CONTA=$('nconta').value;LS.set('vl_conta',CONTA);PILS=null;PTOQUE=false;$('npil').innerHTML='<span class="small">Carregando pilotos…</span>';carregarPils();pvUlt='';agendarPrevia()};
+  const ops=CONTAS.map(c=>`<option value="${esc(c.id)}"${c.id===CONTA?' selected':''}>${esc((c.nome||(c.id==='empresa'?'Empresa':'Minha conta'))+(c.id==='empresa'?' (empresa)':' (pessoal)'))}</option>`).join('');
+  if(CONTAS.length>1){box.classList.remove('hide');$('nconta').innerHTML=ops;$('cbsel').innerHTML=ops;$('cbsel').style.display='';$('cbnome').style.display='none'}
+  else{box.classList.add('hide');$('cbsel').style.display='none';$('cbnome').style.display='';$('cbnome').textContent=(CONTAS[0]&&CONTAS[0].nome)||''}
+  $('cbar').classList.toggle('hide',!CONTAS.length)}
+function trocarConta(v){CONTA=v;LS.set('vl_conta',CONTA);$('nconta').value=v;$('cbsel').value=v;PILS=null;PTOQUE=false;$('npil').innerHTML='<span class="small">Carregando pilotos…</span>';carregarPils();pvUlt='';agendarPrevia()}
+$('cbsel').onchange=()=>trocarConta($('cbsel').value);
+$('nconta').onchange=()=>trocarConta($('nconta').value);
 let TUTV=null;
 function mostrarToken(msg){$('tokg').classList.remove('hide');$('tokmsg').textContent=msg||'';
   if(TUTV){try{$('tokv').play().catch(()=>{})}catch(e){}return}
@@ -1058,8 +1063,9 @@ $('tokbt').onclick=async()=>{const t=$('tokin').value.trim();
   try{const r=await apiPost({acao:'token',token:t});$('tokin').value='';$('tokmsg').textContent='Conta ligada: '+r.conta.nome+'. Abrindo…';LS.del('vl_base');LS.del('vl_pils');PILS=null;
     setTimeout(()=>{$('tokg').classList.add('hide');try{$('tokv').pause()}catch(e){}iniciar()},900)}
   catch(e){$('tokmsg').textContent='Não deu: '+e.message}finally{$('tokbt').disabled=false}};
+$('cbout').onclick=e=>$('tokout').onclick(e);
 $('tokout').onclick=async e=>{e.preventDefault();if(!confirm('Desligar a sua conta do SARPAS deste app? O app apaga o seu token e para de tirar pedidos no seu nome. Você pode ligar de novo quando quiser.'))return;
-  try{await apiPost({acao:'sairToken'});LS.del('vl_base');LS.del('vl_pils');BASE=[];desenhar();mostrarToken('Conta desligada. Para voltar a usar, cole um token.')}catch(err){alert('Não consegui: '+err.message)}};
+  try{await apiPost({acao:'sairToken'});LS.del('vl_base');LS.del('vl_pils');BASE=[];desenhar();$('cbar').classList.add('hide');mostrarToken('Conta desligada. Para voltar a usar, cole um token.')}catch(err){alert('Não consegui: '+err.message)}};
 function pedirConfig(msg){$('gate').classList.remove('hide');$('gapi').value=API||'';$('gcod').value='';$('gmsg').textContent=msg||''}
 $('gok').onclick=async()=>{
   API=$('gapi').value.trim();COD=$('gcod').value.trim().toUpperCase();
