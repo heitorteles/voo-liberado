@@ -164,7 +164,7 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
   <button class="rf" id="rf" type="button" aria-label="Atualizar o app, a base e a fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   <h1 id="ttl">Posso voar aqui?</h1>
   <p class="sub" id="sub">Toque no alvo para usar o GPS, busque um lugar ou toque no mapa.</p><div class="cbar hide" id="cbar"><span class="small">Pedindo como</span><select id="cbsel"></select><b id="cbnome"></b><button class="lnk" id="cbout" type="button">Desligar</button></div>
-  <div class="legend" role="group" aria-label="Mostrar ou esconder tipos de pedido no mapa"><button type="button" class="lf" data-f="vig" aria-pressed="true"><i style="background:rgba(31,111,209,.35);border:1px solid #1f6fd1"></i>Pedidos vigentes</button><span><i style="background:rgba(214,18,126,.35);border:1px solid #d6127e"></i>Selecionado</span><button type="button" class="lf" data-f="fut" aria-pressed="true"><i style="background:rgba(194,90,0,.25);border:1px dashed #c25a00"></i>Aprovado, começa depois</button><button type="button" class="lf" data-f="pend" aria-pressed="true"><i style="background:rgba(30,158,90,.25);border:1px dashed #1e9e5a"></i>Aguardando análise</button></div>
+  <div class="legend" role="group" aria-label="Mostrar ou esconder tipos de pedido no mapa"><button type="button" class="lf" data-f="vig" aria-pressed="true"><i style="background:transparent;border:2px solid #1f6fd1"></i>Pedidos vigentes</button><span><i style="background:rgba(214,18,126,.35);border:1px solid #d6127e"></i>Selecionado</span><button type="button" class="lf" data-f="fut" aria-pressed="true"><i style="background:transparent;border:2px dashed #c25a00"></i>Aprovado, começa depois</button><button type="button" class="lf" data-f="pend" aria-pressed="true"><i style="background:transparent;border:2px dashed #1e9e5a"></i>Aguardando análise</button><button type="button" class="lf" data-f="prop" aria-pressed="true"><i style="background:rgba(124,77,255,.45);border:1px solid #7c4dff"></i>Pedidos próprios</button><button type="button" class="lf" data-f="terc" aria-pressed="true"><i style="background:rgba(141,147,155,.5);border:1px solid #8d939b"></i>Pedidos de terceiros</button></div>
 
   <div class="slide off" id="slide"><div class="fill" id="fill"></div><div class="txt" id="stxt">deslize para liberar o voo</div>
     <div class="knob" id="knob" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div></div>
@@ -320,15 +320,15 @@ let satOn=false;$('sat').onclick=()=>{satOn=!satOn;if(satOn){map.removeLayer(rua
 const camada=L.layerGroup().addTo(map);let eu=null,euCirc=null,alvo=null;
 const ll=g=>g.map(poly=>poly.map(r=>r.map(q=>[q[1],q[0]])));
 let FILTRO=new Set();try{FILTRO=new Set(JSON.parse(LS.get('vl_filtro')||'[]'))}catch(e){}
-const tipoPed=b=>pend(b)?'pend':b.ini>hoje?'fut':'vig';
+const tipoPed=b=>pend(b)?'pend':b.ini>hoje?'fut':'vig';const ocultoF=b=>FILTRO.has(tipoPed(b))||FILTRO.has(b.prop===false?'terc':'prop');
 function marcarFiltro(){document.querySelectorAll('.lf').forEach(x=>{const off=FILTRO.has(x.dataset.f);x.classList.toggle('off',off);x.setAttribute('aria-pressed',off?'false':'true')})}
 function desenhar(){
   camada.clearLayers();
   const ordem=b=>pend(b)?0:b.ini>hoje?2:1;
-  BASE.filter(b=>(ok(b)||pend(b))&&b.fim>=hoje&&b.geo&&b.geo.length&&(b===hit||!FILTRO.has(tipoPed(b)))).sort((a,b)=>ordem(a)-ordem(b)).forEach(b=>{
+  BASE.filter(b=>(ok(b)||pend(b))&&b.fim>=hoje&&b.geo&&b.geo.length&&(b===hit||!ocultoF(b))).sort((a,b)=>ordem(a)-ordem(b)).forEach(b=>{
     const sel=b===hit,cobre=CHIPS.includes(b),pe=pend(b),fut=!pe&&b.ini>hoje,cor=sel?'#d6127e':pe?'#1e9e5a':fut?'#c25a00':'#1f6fd1';
-    const pl=L.polygon(ll(b.geo),{color:cor,weight:sel?3:cobre?2:1,fillOpacity:sel?.22:cobre?.16:.08,fillColor:cor,dashArray:(fut||pe)&&!sel?(pe?'3 6':'6 6'):null});
-    pl.bindTooltip(`${b.p} · ${b.alt} m${pe?' · em análise':''}`,{sticky:true});
+    const fc=sel?cor:b.prop===false?'#8d939b':'#7c4dff';const pl=L.polygon(ll(b.geo),{color:cor,weight:sel?3:cobre?2.5:1.5,fillOpacity:sel?.22:cobre?.22:.14,fillColor:fc,dashArray:(fut||pe)&&!sel?(pe?'3 6':'6 6'):null});
+    pl.bindTooltip(`${b.p} · ${b.alt} m${pe?' · em análise':''}${b.prop===false&&b.opn?' · pedido de '+esc(b.opn):''}`,{sticky:true});
     pl.on('click',e=>{L.DomEvent.stopPropagation(e);const q=[e.latlng.lng,e.latlng.lat];if(DM)addPonto(q);else verificar(q,false);});
     pl.addTo(camada);
   });
@@ -473,7 +473,7 @@ function verificar(p,centrar=true){
   if(DM){if(centrar)map.setView([p[1],p[0]],Math.max(map.getZoom(),16));if(DM==='c'&&!DC){DC=p.slice();desenharArea()}return}
   pos=p;AREA=null;setClone(null);$('ntit').textContent='Pedir voo neste local';
   const todos=BASE.filter(b=>inGeo(p[0],p[1],b.geo)),ativo=b=>(ok(b)||pend(b))&&b.fim>=hoje;
-  const cands=todos.filter(b=>!(ativo(b)&&FILTRO.has(tipoPed(b)))),OCULTOS=todos.length-cands.length;
+  const cands=todos.filter(b=>!(ativo(b)&&ocultoF(b))),OCULTOS=todos.length-cands.length;
   LIVE=cands.filter(b=>ok(b)&&vig(b)).sort((a,b)=>b.alt-a.alt||b.fim.localeCompare(a.fim));
   const FUT=cands.filter(b=>ok(b)&&b.ini>hoje&&b.fim>=hoje).sort((a,b)=>a.ini.localeCompare(b.ini)||b.alt-a.alt);
   const PEND=cands.filter(b=>pend(b)&&b.fim>=hoje).sort((a,b)=>b.ini.localeCompare(a.ini));
