@@ -413,14 +413,22 @@ function entDesenhar(){ENT.lay.clearLayers();const a=areaBase();if(!a)return;con
   else{const c=entCobertura(),pct=c&&c.tot?Math.round(c.ok/c.tot*100):0;
     t=pct>=97?'✔ Toda a área está a até 30 m dos prédios marcados.':(100-pct)+'% da área está longe dos prédios marcados (em vermelho): o analista deve negar essa parte. Marque mais prédios ou toque em Ajustar ao entorno.'}
   $('entstat').textContent=t;$('entmsg').textContent=t}
+function entSimplificar(pts,gy){const k=111320,cs=Math.cos(gy*Math.PI/180),M=pts.map(q=>[q[0]*k*cs,q[1]*k]);
+  const dseg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+  const dp=(ix,tol)=>{if(ix.length<3)return ix;let mx=0,mi=0;for(let i=1;i<ix.length-1;i++){const d=dseg(M[ix[i]],M[ix[0]],M[ix[ix.length-1]]);if(d>mx){mx=d;mi=i}}
+    if(mx<=tol)return[ix[0],ix[ix.length-1]];const l=dp(ix.slice(0,mi+1),tol),r=dp(ix.slice(mi),tol);return l.slice(0,-1).concat(r)};
+  const n=pts.length,h=Math.floor(n/2),A=[...Array(h+1).keys()],B=[...Array(n-h+1).keys()].map(i=>(h+i)%n);
+  let res=pts;for(let tol=2;tol<=12;tol+=1){const ix=dp(A,tol).concat(dp(B,tol).slice(1,-1));res=ix.map(i=>pts[i]);if(res.length<=16)break}
+  return res}
 function entAjustar(){const c=entCobertura();if(!c||!c.oks.length){$('entstat').textContent='Marque pelo menos um prédio dentro ou ao lado da área.';return}
   const k=111320;let gx=c.oks.reduce((s,q)=>s+q[0],0)/c.oks.length,gy=c.oks.reduce((s,q)=>s+q[1],0)/c.oks.length;
   if(!(entDentro(c.a,gx,gy)&&entOk(gx,gy))){let b=c.oks[0],bd=1e18;c.oks.forEach(q=>{const d=(q[0]-gx)**2+(q[1]-gy)**2;if(d<bd){bd=d;b=q}});gx=b[0];gy=b[1]}
   const cs=Math.cos(gy*Math.PI/180),N=40,out=[],lim=c.R*2+entR();
   for(let i=0;i<N;i++){const t=i/N*2*Math.PI;let last=1;for(let r=2;r<=lim;r+=2){const x=gx+Math.cos(t)*r/(k*cs),y=gy+Math.sin(t)*r/k;if(!(entDentro(c.a,x,y)&&entOk(x,y)))break;last=r}
     out.push(r6([gx+Math.cos(t)*last/(k*cs),gy+Math.sin(t)*last/k]))}
+  const simp=entSimplificar(out,gy);
   ENT.on=false;$('entbar').classList.add('hide');ENT.lay.clearLayers();
-  DECOL=null;setModo('p');DP=out;desenharArea();pvUlt='';agendarPrevia();
+  DECOL=null;setModo('p');DP=simp;desenharArea();pvUlt='';agendarPrevia();
   $('entmsg').textContent='Área ajustada para ficar a até 30 m dos prédios marcados. Nova prévia a caminho…'}
 $('entbt').onclick=()=>{const a=areaBase();if(!a)return;ENT.on=true;if(!satOn)$('sat').click();$('dbar').classList.add('hide');$('entbar').classList.remove('hide');
   const b=a.t==='c'?L.circle([a.c[1],a.c[0]],{radius:a.r}).addTo(map):null;try{map.fitBounds(b?b.getBounds():L.polygon(a.pts.map(q=>[q[1],q[0]])).getBounds(),{padding:[40,40],maxZoom:18})}catch(e){}if(b)map.removeLayer(b);
