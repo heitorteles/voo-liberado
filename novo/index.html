@@ -155,7 +155,7 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
   <button class="fab" id="gps" aria-label="Minha localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
 <button class="fab draw" id="draw" type="button" aria-label="Desenhar área do pedido novo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 18L8 5l11 4-4 10z"/><circle cx="5" cy="18" r="1.6" fill="currentColor"/><circle cx="8" cy="5" r="1.6" fill="currentColor"/><circle cx="19" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="19" r="1.6" fill="currentColor"/></svg><span class="tag" id="drawtag"></span></button>
-<div class="dbar hide" id="dbar" role="group" aria-label="Forma da área"><button class="chip" type="button" data-m="c">Círculo</button><button class="chip" type="button" data-m="p">Polígono</button><button class="chip" type="button" id="dundo2" aria-label="Desfazer último ponto">↶ Desfazer</button><button class="chip hide" type="button" id="evitar" title="Recorta a área para não encostar nas zonas restritas">Evitar restrição</button></div>
+<div class="dbar hide" id="entbar" role="group" aria-label="Entorno de estrutura"><span class="chip" id="entstat" style="pointer-events:none;white-space:normal;text-align:left">Toque em cada prédio alto</span><button class="chip" type="button" id="entundo">↶ Desfazer</button><label class="chip" style="display:inline-flex;align-items:center;gap:6px">Tamanho <input type="range" id="entr" min="35" max="90" step="5" value="45" style="width:76px;margin:0"></label><button class="chip" type="button" id="entaj">Ajustar ao entorno</button><button class="chip" type="button" id="entok">Concluir</button></div><div class="dbar hide" id="dbar" role="group" aria-label="Forma da área"><button class="chip" type="button" data-m="c">Círculo</button><button class="chip" type="button" data-m="p">Polígono</button><button class="chip" type="button" id="dundo2" aria-label="Desfazer último ponto">↶ Desfazer</button><button class="chip hide" type="button" id="evitar" title="Recorta a área para não encostar nas zonas restritas">Evitar restrição</button></div>
 <div class="zm" role="group" aria-label="Zoom do mapa"><button class="fab" id="zin" type="button" aria-label="Aproximar">+</button><button class="fab" id="zout" type="button" aria-label="Afastar">−</button></div>
 <ul class="sug hide" id="sug"></ul>
 
@@ -177,7 +177,7 @@ html{overflow-x:hidden}.sheet{width:100%;max-width:100vw;overflow-x:hidden}
         <button class="chip on" type="button" data-pp="Entorno de Estrutura">Entorno</button><button class="chip" type="button" data-pp="Padrão">Padrão</button>
         <span class="small" style="display:flex;align-items:center;gap:6px"><label for="pvalt" style="margin:0">Altura</label><input id="pvalt" type="number" min="1" max="120" value="120" inputmode="numeric" style="width:78px;min-height:38px;padding:6px 8px;margin:0"> m</span>
       </div>
-      <p class="small" id="pvmsg" style="margin:8px 0 0"></p>
+      <p class="small" id="pvmsg" style="margin:8px 0 0"></p><div id="entbox" class="hide" style="margin-top:8px"><button class="chip" type="button" id="entbt">🏢 Conferir entorno de estrutura</button><p class="small" id="entmsg" style="margin:6px 0 0">No Entorno de Estrutura, o analista confere se toda a área fica a até 30 m de prédios. Casas e áreas abertas não contam. Marque os prédios na imagem de satélite para conferir.</p></div>
       <div id="pvlowbox" class="hide" style="margin-top:8px"><button class="chip" type="button" id="pvlow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>Decolar do ponto mais baixo</button>
         <p class="small" id="pvlowmsg" style="margin:6px 0 0" aria-live="polite"></p></div>
     </div>
@@ -332,7 +332,7 @@ function desenhar(){
   });
   if(hit)camada.eachLayer(l=>{if(l.options.color==='#d6127e')l.bringToFront()});
 }
-map.on('click',e=>{const p=[e.latlng.lng,e.latlng.lat];if(DM){addPonto(p);return}verificar(p,false)});
+map.on('click',e=>{const p=[e.latlng.lng,e.latlng.lat];if(typeof ENT!=='undefined'&&ENT.on){ENT.pts.push(r6(p));entDesenhar();return}if(DM){addPonto(p);return}verificar(p,false)});
 /* zoom só no mapa: bloqueia pinça e duplo toque do navegador no resto da tela (o Leaflet cuida do zoom do mapa) */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('#map'))e.preventDefault()},{passive:false});
@@ -396,6 +396,39 @@ function evitarZonas(){const a=areaBase(),zs=(PVR&&PVR.restricoes||[]).map(f=>f.
   DECOL=null;setModo('p');DP=out;desenharArea();pvUlt='';agendarPrevia();
   $('pvmsg').textContent='Área recortada para fugir das zonas (10 m de folga). Nova prévia a caminho…'}
 $('evitar').onclick=evitarZonas;
+const ENT={on:false,pts:[],lay:L.layerGroup().addTo(map)};
+const entR=()=>+$('entr').value;
+function entOk(x,y){const k=111320,cs=Math.cos(y*Math.PI/180),R=entR();return ENT.pts.some(p=>Math.hypot((x-p[0])*k*cs,(y-p[1])*k)<=R)}
+function entDentro(a,x,y){if(a.t==='c'){const k=111320,cs=Math.cos(a.c[1]*Math.PI/180);return Math.hypot((x-a.c[0])*k*cs,(y-a.c[1])*k)<=a.r}return inRing(x,y,a.pts)}
+function entCobertura(){const a=areaBase();if(!a)return null;const k=111320,pts=a.t==='c'?null:a.pts;
+  const cx=a.t==='c'?a.c[0]:pts.reduce((s,q)=>s+q[0],0)/pts.length,cy=a.t==='c'?a.c[1]:pts.reduce((s,q)=>s+q[1],0)/pts.length,cs=Math.cos(cy*Math.PI/180);
+  const R=a.t==='c'?a.r:Math.max(...pts.map(q=>Math.hypot((q[0]-cx)*k*cs,(q[1]-cy)*k))),st=Math.max(4,R/40);let tot=0,ok=0;const oks=[];
+  for(let dx=-R;dx<=R;dx+=st)for(let dy=-R;dy<=R;dy+=st){const x=cx+dx/(k*cs),y=cy+dy/k;if(!entDentro(a,x,y))continue;tot++;if(entOk(x,y)){ok++;oks.push([x,y])}}
+  return {a,tot,ok,oks,cx,cy,R}}
+function entDesenhar(){ENT.lay.clearLayers();const a=areaBase();if(!a)return;const R=entR();
+  (a.t==='c'?L.circle([a.c[1],a.c[0]],{radius:a.r}):L.polygon(a.pts.map(q=>[q[1],q[0]]))).setStyle({color:'#e04848',weight:2,fillColor:'#e04848',fillOpacity:.22,interactive:false}).addTo(ENT.lay);
+  ENT.pts.forEach(p=>L.circle([p[1],p[0]],{radius:R,color:'#1e9e5a',weight:1,fillColor:'#2ecc71',fillOpacity:.32,interactive:false}).addTo(ENT.lay));
+  ENT.pts.forEach(p=>L.circleMarker([p[1],p[0]],{radius:6,color:'#fff',weight:2,fillColor:'#1e9e5a',fillOpacity:1,interactive:false}).addTo(ENT.lay));
+  let t;if(!ENT.pts.length)t='Toque em cada prédio alto dentro ou ao lado da área. Casas não contam.';
+  else{const c=entCobertura(),pct=c&&c.tot?Math.round(c.ok/c.tot*100):0;
+    t=pct>=97?'✔ Toda a área está a até 30 m dos prédios marcados.':(100-pct)+'% da área está longe dos prédios marcados (em vermelho): o analista deve negar essa parte. Marque mais prédios ou toque em Ajustar ao entorno.'}
+  $('entstat').textContent=t;$('entmsg').textContent=t}
+function entAjustar(){const c=entCobertura();if(!c||!c.oks.length){$('entstat').textContent='Marque pelo menos um prédio dentro ou ao lado da área.';return}
+  const k=111320;let gx=c.oks.reduce((s,q)=>s+q[0],0)/c.oks.length,gy=c.oks.reduce((s,q)=>s+q[1],0)/c.oks.length;
+  if(!(entDentro(c.a,gx,gy)&&entOk(gx,gy))){let b=c.oks[0],bd=1e18;c.oks.forEach(q=>{const d=(q[0]-gx)**2+(q[1]-gy)**2;if(d<bd){bd=d;b=q}});gx=b[0];gy=b[1]}
+  const cs=Math.cos(gy*Math.PI/180),N=40,out=[],lim=c.R*2+entR();
+  for(let i=0;i<N;i++){const t=i/N*2*Math.PI;let last=1;for(let r=2;r<=lim;r+=2){const x=gx+Math.cos(t)*r/(k*cs),y=gy+Math.sin(t)*r/k;if(!(entDentro(c.a,x,y)&&entOk(x,y)))break;last=r}
+    out.push(r6([gx+Math.cos(t)*last/(k*cs),gy+Math.sin(t)*last/k]))}
+  ENT.on=false;$('entbar').classList.add('hide');ENT.lay.clearLayers();
+  DECOL=null;setModo('p');DP=out;desenharArea();pvUlt='';agendarPrevia();
+  $('entmsg').textContent='Área ajustada para ficar a até 30 m dos prédios marcados. Nova prévia a caminho…'}
+$('entbt').onclick=()=>{const a=areaBase();if(!a)return;ENT.on=true;if(!satOn)$('sat').click();$('dbar').classList.add('hide');$('entbar').classList.remove('hide');
+  const b=a.t==='c'?L.circle([a.c[1],a.c[0]],{radius:a.r}).addTo(map):null;try{map.fitBounds(b?b.getBounds():L.polygon(a.pts.map(q=>[q[1],q[0]])).getBounds(),{padding:[40,40],maxZoom:18})}catch(e){}if(b)map.removeLayer(b);
+  setCmp(true);entDesenhar()};
+$('entundo').onclick=()=>{ENT.pts.pop();entDesenhar()};
+$('entr').oninput=()=>entDesenhar();
+$('entaj').onclick=entAjustar;
+$('entok').onclick=()=>{ENT.on=false;$('entbar').classList.add('hide');ENT.lay.clearLayers();if(DM)$('dbar').classList.remove('hide')};
 /* painel: arrastar para expandir/recolher */
 function setCmp(on){const was=document.body.classList.contains('cmp');document.body.classList.toggle('cmp',on);
   if(on)irY(0);if(was!==on)setTimeout(()=>map.invalidateSize(),330)}
@@ -649,7 +682,7 @@ function mostrarPrevia(r){
   $('pvdec').textContent='';
   $('pvst').textContent=/aprov|aceit/i.test(cat)?'Aprovação automática':/negad/i.test(cat)?'Não passa assim':(r.rotulo||'Análise manual');
   $('pvmsg').textContent=/aprov|aceit/i.test(cat)?'Pode pedir com '+r.alt+' m.':'';
-  pvInfoBaixo(r,cat);pvJustifica(r,cat);$('evitar').classList.toggle('hide',!(r.restricoes||[]).some(f=>f.geo));
+  pvInfoBaixo(r,cat);pvJustifica(r,cat);$('entbox').classList.toggle('hide',!(PVPERFIL==='Entorno de Estrutura'&&/pode|acima/.test(r.situacao||'')));$('evitar').classList.toggle('hide',!(r.restricoes||[]).some(f=>f.geo));
   (r.restricoes||[]).forEach(f=>{try{L.geoJSON(f.geo,{style:{color:'#e0242b',weight:2,fillColor:'#e0242b',fillOpacity:.07,dashArray:'4 5'}})
     .bindTooltip('Área restrita',{sticky:true}).addTo(pvLayer)}catch(e){}})}
 
