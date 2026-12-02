@@ -407,7 +407,7 @@ let LASTM='c';
 $('rf').onclick=async()=>{$('rf').classList.add('gira');const ir=()=>location.replace(location.pathname+'?r='+Date.now()+location.hash);
   if(EU.temToken&&API&&COD){$('sub').textContent='Buscando no SARPAS: pedidos, pilotos e aeronaves…';try{await Promise.race([apiPost({acao:'sincronizar'}),new Promise(r=>setTimeout(r,40000))])}catch(e){}}
   setTimeout(ir,150)};
-$('draw').onclick=()=>setModo(DM?null:LASTM);
+$('draw').onclick=()=>{if(DM){setModo(null);if(pos)verificar(pos,false)}else setModo(LASTM)};
 document.querySelectorAll('#dbar [data-m]').forEach(b=>b.onclick=()=>setModo(b.dataset.m));
 $('dundo2').onclick=()=>{DP.pop();desenharArea()};
 /* evitar restrição: recorta a área para ficar fora das zonas restritas */
@@ -674,7 +674,7 @@ let liberado=false;var SLNOVO=false;
 function novoPeloSlide(){SLNOVO=false;resetSlide();if(pos){DC=pos.slice();DP=[];DECOL=null}setModo(LASTM==='p'?'p':'c')}
 function resetSlide(){liberado=false;knob.style.transition='left .25s';setX(0);setTimeout(()=>knob.style.transition='',260)}
 knob.addEventListener('pointerdown',e=>{drag=true;x0=e.clientX-cur;knob.setPointerCapture(e.pointerId)});
-knob.addEventListener('pointermove',e=>{if(drag&&setX(e.clientX-x0)&&!liberado){drag=false;if(SLNOVO){novoPeloSlide();return}liberado=true;$('stxt').textContent='deslize de volta para limpar';mostrar()}});
+knob.addEventListener('pointermove',e=>{if(drag&&setX(e.clientX-x0)&&!liberado){drag=false;if(SLNOVO||(!hit&&pos)){novoPeloSlide();return}liberado=true;$('stxt').textContent='deslize de volta para limpar';mostrar()}});
 knob.addEventListener('pointerup',()=>{if(!drag)return;drag=false;
   if(liberado){const max=sl.clientWidth-62;if(cur<max*0.6){if(pos)verificar(pos,false);else{resetSlide();$('res').classList.add('hide')}}else{knob.style.transition='left .2s';setX(9999);setTimeout(()=>knob.style.transition='',220)}}
   else resetSlide()});
