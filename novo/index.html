@@ -172,6 +172,21 @@ body:not(.dono) .mnui[data-go2=conv]{display:none}
 #pesmenu,#eqpg{background:var(--bg);bottom:-160px;padding-bottom:160px}
 #pesmenu .pgbox,#eqpg .pgbox{height:100vh;height:100dvh;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top);box-shadow:none}
 #eqpg .pgbody{overflow:auto;padding:12px 16px 40px}
+
+.sheet{padding-top:54px}
+body.full .sheet{padding-top:calc(54px + env(safe-area-inset-top))}
+.grab{position:absolute;top:20px;left:calc(50% - 21px);margin:0}
+body.full .grab{top:calc(20px + env(safe-area-inset-top))}
+.rf{top:8px;width:38px;height:38px}
+body.full .rf{top:calc(8px + env(safe-area-inset-top))}
+#ttl{padding-right:0}
+.lk{position:absolute;right:58px;top:8px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:2;transition:top .2s ease}
+.lk svg{width:18px;height:18px}.lk.on{background:var(--mag);border-color:var(--mag);color:#fff}
+body.full .lk{top:calc(8px + env(safe-area-inset-top))}
+body.trava .sheet{position:fixed;left:0;right:0;bottom:0;margin-top:0!important;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.trava .grab{opacity:.35}
+body.trava .lk,body.trava .rf{position:fixed;top:calc(var(--trtop,0px) + 8px)}body.trava.full .lk,body.trava.full .rf{top:calc(var(--trtop,0px) + 8px + env(safe-area-inset-top))}
+body.mnulado .fab.mnu{right:66px}
 </style>
 </head>
 <body>
@@ -188,6 +203,7 @@ body:not(.dono) .mnui[data-go2=conv]{display:none}
 
 <section class="sheet">
   <div class="grab" id="grab" role="button" tabindex="0" aria-label="Arraste para expandir ou recolher o painel"></div>
+  <button class="lk" id="lk" type="button" aria-pressed="false" aria-label="Travar o painel nesta altura"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></button>
   <button class="rf" id="rf" type="button" aria-label="Atualizar o app, a base e a fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   <h1 id="ttl">Posso voar aqui?</h1>
   <p class="sub" id="sub">Toque no alvo para usar o GPS, busque um lugar ou toque no mapa.</p><div class="cbar hide" id="cbar"><span class="small">Pedindo como</span><select id="cbsel"></select><b id="cbnome"></b><button class="lnk hide" id="cbpj" type="button">+ empresa</button><button class="lnk" id="cbout" type="button">Desligar</button></div>
@@ -478,15 +494,16 @@ $('entok').onclick=()=>{ENT.on=false;$('entbar').classList.add('hide');ENT.lay.c
 const B=document.body;
 function posBotoes(){const sh=document.querySelector('.sheet');if(!sh)return;const st=sh.getBoundingClientRect().top;
   document.documentElement.style.setProperty('--sb',Math.max(10,Math.round(innerHeight-st+12))+'px');
-  B.classList.toggle('zmoff',st<innerHeight*0.4);B.classList.toggle('mnuoff',st<90)}
+  B.classList.toggle('zmoff',st<innerHeight*0.4);B.classList.toggle('mnuoff',st<90);
+  const dr=$('draw').getBoundingClientRect();B.classList.toggle('mnulado',dr.height>0&&(st-12-46)<dr.bottom+8)}
 function animarBotoes(){const t0=performance.now();const f=()=>{posBotoes();if(performance.now()-t0<500)requestAnimationFrame(f)};f()}
 function depoisDeMudar(){animarBotoes();setTimeout(()=>{map.invalidateSize();posBotoes()},330)}
-function setMin(on){B.classList.toggle('min',on);if(on){B.classList.remove('cmp');irY(0)}depoisDeMudar()}
-function setCmp(on){B.classList.remove('min');B.classList.toggle('cmp',on);if(on)irY(0);depoisDeMudar()}
+function setMin(on){if(TRAVA)return;B.classList.toggle('min',on);if(on){B.classList.remove('cmp');irY(0)}depoisDeMudar()}
+function setCmp(on){if(TRAVA)return;B.classList.remove('min');B.classList.toggle('cmp',on);if(on)irY(0);depoisDeMudar()}
 let gy=null;
 function topo75(){return Math.max(0,Math.round(innerHeight*0.27-18))}
 function estado(){if(B.classList.contains('min'))return 0;if(B.classList.contains('cmp'))return 1;const y=window.scrollY,a=topo75(),t=topoCheio();return y<a/2?2:y<(a+t)/2?3:4}
-function irEstado(n){n=Math.max(0,Math.min(4,n));if(n===0)return setMin(true);if(n===1)return setCmp(true);
+function irEstado(n){if(TRAVA)return;n=Math.max(0,Math.min(4,n));if(n===0)return setMin(true);if(n===1)return setCmp(true);
   const era=B.classList.contains('min')||B.classList.contains('cmp');B.classList.remove('min','cmp');if(era)depoisDeMudar();
   requestAnimationFrame(()=>irY(n===2?0:n===3?topo75():topoCheio()))}
 function tocarAlca(){const e=estado();irEstado(e===0?1:e===1?2:e===2?1:2)}
@@ -497,15 +514,15 @@ $('grab').addEventListener('pointercancel',()=>{gy=null});
 /* encaixe: o painel sempre para num dos níveis */
 let snapT=null,snapLock=0,toque=false;
 function topoCheio(){return Math.max(0,Math.round(innerHeight*(B.classList.contains('cmp')?.8:.52)-18))}
-function irY(y){snapLock=Date.now()+600;window.scrollTo({top:y,behavior:'smooth'})}
-function encaixar(){if(toque||Date.now()<snapLock)return;const y=window.scrollY;
+function irY(y){if(TRAVA)return;snapLock=Date.now()+600;window.scrollTo({top:y,behavior:'smooth'})}
+function encaixar(){if(TRAVA||toque||Date.now()<snapLock)return;const y=window.scrollY;
   if(B.classList.contains('min')){if(y>20)setCmp(true);else if(y>0)irY(0);return}
   if(B.classList.contains('cmp')){if(y<30){if(y>0)irY(0);return}
     const cheio=y>topoCheio()*0.6;B.classList.remove('cmp');depoisDeMudar();
     requestAnimationFrame(()=>irY(cheio?topo75():0));return}
   const t=topoCheio(),a=topo75();if(y<=0||y>=t-2)return;
   const alvo=[0,a,t].reduce((m,v)=>Math.abs(v-y)<Math.abs(m-y)?v:m,0);if(Math.abs(alvo-y)>2)irY(alvo)}
-function marcarCheio(){const c=B.classList.contains('cmp')||B.classList.contains('min');B.classList.toggle('full',!c&&window.scrollY>=topoCheio()-6)}
+function marcarCheio(){if(TRAVA)return;const c=B.classList.contains('cmp')||B.classList.contains('min');B.classList.toggle('full',!c&&window.scrollY>=topoCheio()-6)}
 function agendarSnap(){marcarCheio();posBotoes();clearTimeout(snapT);snapT=setTimeout(encaixar,140)}
 window.addEventListener('scroll',agendarSnap,{passive:true});
 window.addEventListener('resize',()=>{posBotoes()});
@@ -552,6 +569,17 @@ async function abrirEquipes(forcar){$('eqpg').classList.remove('hide');const con
       <div class="row"><button class="btn" type="button" id="eqtut">▶ Ver o vídeo de como fazer</button><a class="btn" href="https://servicos.decea.mil.br/sarpas/" target="_blank" rel="noopener">Abrir o SARPAS</a></div></div>`);
     $('eqrf2').onclick=()=>abrirEquipes(true);if($('eqtut'))$('eqtut').onclick=()=>abrirTutorial('equipe');
   }catch(e){$('eqmsg').textContent='Não consegui carregar: '+e.message}}
+/* cadeado: trava o painel na altura atual; o conteúdo rola dentro dele e o mapa não some */
+var TRAVA=null;const LKF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',LKA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+function setTrava(on){const sh=document.querySelector('.sheet'),lk=$('lk');
+  if(on&&!TRAVA){const st=sh.getBoundingClientRect().top;TRAVA={y:window.scrollY,top:Math.max(0,Math.round(st))};snapLock=Infinity;
+    B.classList.add('trava');sh.style.top=TRAVA.top+'px';document.documentElement.style.setProperty('--trtop',TRAVA.top+'px');sh.scrollTop=Math.max(0,Math.round(-st));window.scrollTo(0,0)}
+  else if(!on&&TRAVA){const t=TRAVA,dentro=sh.scrollTop;TRAVA=null;B.classList.remove('trava');sh.style.top='';sh.scrollTop=0;
+    window.scrollTo(0,t.top===0?topoCheio()+dentro:t.y);snapLock=Date.now()+600}
+  lk.classList.toggle('on',!!TRAVA);lk.setAttribute('aria-pressed',TRAVA?'true':'false');lk.innerHTML=TRAVA?LKF:LKA;
+  lk.setAttribute('aria-label',TRAVA?'Destravar o painel':'Travar o painel nesta altura');posBotoes()}
+$('lk').onclick=()=>setTrava(!TRAVA);
+document.querySelector('.sheet').addEventListener('scroll',()=>{if(TRAVA)posBotoes()},{passive:true});
 /* com qualquer tela aberta por cima, a página de trás fica travada (no iPhone ela rolava e aparecia embaixo) */
 let travaY=null,travaLock=0;
 function travarFundo(on){
