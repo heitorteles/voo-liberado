@@ -159,6 +159,9 @@ body.min .sheet>*:not(.grab){visibility:hidden}
 .mnui{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
 .mnui svg{width:28px;height:28px;flex:none}.mnui small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
 body:not(.dono) .mnui[data-go=pes]{display:none}
+/* telas do menu: não deixam rolar nem aparecer a tela de trás no iPhone */
+.pg,.pg *{overscroll-behavior:contain}
+#aerpg,#pespg,#projpg,#mnupg{bottom:-160px;padding-bottom:160px}
 </style>
 </head>
 <body>
@@ -505,6 +508,15 @@ $('mnux').onclick=()=>$('mnupg').classList.add('hide');
 document.querySelectorAll('.mnui').forEach(b=>b.onclick=()=>{$('mnupg').classList.add('hide');const g=b.dataset.go;
   if(g==='aer')$('aerbt').click();else if(g==='pes')$('pesbt').click();else $('projbt').click()});
 ['aerx','pesx','projx'].forEach(id=>{const b=$(id);if(b)b.textContent='← Voltar ao mapa'});
+/* com qualquer tela aberta por cima, a página de trás fica travada (no iPhone ela rolava e aparecia embaixo) */
+let travaY=null,travaLock=0;
+function travarFundo(on){
+  if(on&&travaY===null){travaY=window.scrollY;travaLock=snapLock;snapLock=Infinity;
+    Object.assign(B.style,{position:'fixed',top:-travaY+'px',left:'0',right:'0',width:'100%'});B.classList.add('pgopen')}
+  else if(!on&&travaY!==null){const y=travaY;travaY=null;Object.assign(B.style,{position:'',top:'',left:'',right:'',width:''});B.classList.remove('pgopen');
+    window.scrollTo(0,y);snapLock=Date.now()+600;setTimeout(posBotoes,50)}}
+const obsPg=new MutationObserver(()=>travarFundo([...document.querySelectorAll('.pg')].some(p=>!p.classList.contains('hide'))));
+document.querySelectorAll('.pg').forEach(p=>obsPg.observe(p,{attributes:true,attributeFilter:['class']}));
 /* fila: abrir/fechar */
 function setFila(open){$('fbody').classList.toggle('hide',!open);$('ftog').setAttribute('aria-expanded',open?'true':'false');LS.set('vl_fila',open?'1':'0')}
 $('ftog').onclick=()=>setFila($('fbody').classList.contains('hide'));
