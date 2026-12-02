@@ -185,6 +185,7 @@ body.full .rf{top:calc(8px + env(safe-area-inset-top))}
 body.full .lk{top:calc(8px + env(safe-area-inset-top))}
 body.trava .sheet{position:fixed;left:0;right:0;bottom:0;margin-top:0!important;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 body.trava .grab{opacity:.35}
+body.semtrans .sheet,body.semtrans #map,body.semtrans .lk,body.semtrans .rf,body.semtrans .zm,body.semtrans .fab.mnu{transition:none!important}
 body.trava .lk,body.trava .rf{position:fixed;top:calc(var(--trtop,0px) + 8px)}body.trava.full .lk,body.trava.full .rf{top:calc(var(--trtop,0px) + 8px + env(safe-area-inset-top))}
 body.mnulado .fab.mnu{right:66px}
 </style>
@@ -571,13 +572,13 @@ async function abrirEquipes(forcar){$('eqpg').classList.remove('hide');const con
   }catch(e){$('eqmsg').textContent='Não consegui carregar: '+e.message}}
 /* cadeado: trava o painel na altura atual; o conteúdo rola dentro dele e o mapa não some */
 var TRAVA=null;const LKF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',LKA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
-function setTrava(on){const sh=document.querySelector('.sheet'),lk=$('lk');
+function setTrava(on){const sh=document.querySelector('.sheet'),lk=$('lk');B.classList.add('semtrans');clearTimeout(setTrava.t);setTrava.t=setTimeout(()=>{B.classList.remove('semtrans');posBotoes()},120);
   if(on&&!TRAVA){const st=sh.getBoundingClientRect().top;TRAVA={y:window.scrollY,top:Math.max(0,Math.round(st))};snapLock=Infinity;
     B.classList.add('trava');sh.style.top=TRAVA.top+'px';document.documentElement.style.setProperty('--trtop',TRAVA.top+'px');sh.scrollTop=Math.max(0,Math.round(-st));window.scrollTo(0,0)}
   else if(!on&&TRAVA){const t=TRAVA,dentro=sh.scrollTop;TRAVA=null;B.classList.remove('trava');sh.style.top='';sh.scrollTop=0;
     window.scrollTo(0,t.top===0?topoCheio()+dentro:t.y);snapLock=Date.now()+600}
   lk.classList.toggle('on',!!TRAVA);lk.setAttribute('aria-pressed',TRAVA?'true':'false');lk.innerHTML=TRAVA?LKF:LKA;
-  lk.setAttribute('aria-label',TRAVA?'Destravar o painel':'Travar o painel nesta altura');posBotoes()}
+  lk.setAttribute('aria-label',TRAVA?'Destravar o painel':'Travar o painel nesta altura');posBotoes();requestAnimationFrame(()=>{posBotoes();requestAnimationFrame(posBotoes)})}
 $('lk').onclick=()=>setTrava(!TRAVA);
 document.querySelector('.sheet').addEventListener('scroll',()=>{if(TRAVA)posBotoes()},{passive:true});
 /* com qualquer tela aberta por cima, a página de trás fica travada (no iPhone ela rolava e aparecia embaixo) */
