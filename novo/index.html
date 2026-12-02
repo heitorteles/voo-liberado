@@ -610,7 +610,7 @@ function edgeDist(pt,g){let m=1e12;for(const poly of g)for(const p of poly[0]){c
 /* ---------- verificar ponto ---------- */
 function verificar(p,centrar=true){
   if(DM){if(centrar)map.setView([p[1],p[0]],Math.max(map.getZoom(),16));if(DM==='c'&&!DC){DC=p.slice();desenharArea()}return}
-  pos=p;SLNOVO=false;AREA=null;setClone(null);$('ntit').textContent='Pedir voo neste local';
+  if(!pos||p[0]!==pos[0]||p[1]!==pos[1]){DC=null;DP=[];DECOL=null}pos=p;SLNOVO=false;AREA=null;setClone(null);$('ntit').textContent='Pedir voo neste local';
   const todos=BASE.filter(b=>inGeo(p[0],p[1],b.geo)),ativo=b=>(ok(b)||pend(b))&&b.fim>=hoje;
   const cands=todos.filter(b=>!(ativo(b)&&ocultoF(b))),OCULTOS=todos.length-cands.length;
   LIVE=cands.filter(b=>ok(b)&&vig(b)).sort((a,b)=>b.alt-a.alt||b.fim.localeCompare(a.fim));
@@ -671,7 +671,7 @@ function mostrar(){
 const knob=$('knob'),sl=$('slide');let drag=false,x0=0,cur=0;
 function setX(x){const max=sl.clientWidth-62;cur=Math.max(0,Math.min(max,x));knob.style.left=4+cur+'px';$('fill').style.width=(cur+58)+'px';return cur>=max-2}
 let liberado=false;var SLNOVO=false;
-function novoPeloSlide(){SLNOVO=false;resetSlide();setModo(LASTM==='p'?'p':'c')}
+function novoPeloSlide(){SLNOVO=false;resetSlide();if(pos){DC=pos.slice();DP=[];DECOL=null}setModo(LASTM==='p'?'p':'c')}
 function resetSlide(){liberado=false;knob.style.transition='left .25s';setX(0);setTimeout(()=>knob.style.transition='',260)}
 knob.addEventListener('pointerdown',e=>{drag=true;x0=e.clientX-cur;knob.setPointerCapture(e.pointerId)});
 knob.addEventListener('pointermove',e=>{if(drag&&setX(e.clientX-x0)&&!liberado){drag=false;if(SLNOVO){novoPeloSlide();return}liberado=true;$('stxt').textContent='deslize de volta para limpar';mostrar()}});
