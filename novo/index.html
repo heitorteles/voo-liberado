@@ -158,7 +158,6 @@ body.min .sheet>*:not(.grab){visibility:hidden}
 .mnul{padding:16px;display:grid;gap:12px;overflow:auto}
 .mnui{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
 .mnui svg{width:28px;height:28px;flex:none}.mnui small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
-body:not(.dono) .mnui[data-go=pes]{display:none}
 /* telas do menu: não deixam rolar nem aparecer a tela de trás no iPhone */
 .pg,.pg *{overscroll-behavior:contain}
 #aerpg,#pespg,#projpg,#mnupg{bottom:-160px;padding-bottom:160px}
@@ -167,6 +166,12 @@ body:not(.dono) .mnui[data-go=pes]{display:none}
 .lgt{background:none;border:0;padding:6px 0;color:var(--mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left}.lgt small{font-weight:400}
 .lgb{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;font-weight:700;cursor:pointer}
 body.lgfech .legend{display:none}body.drw .lgh{display:none}
+
+.volta{background:none;border:0;padding:0 0 4px;color:var(--mag);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+body:not(.dono) .mnui[data-go2=conv]{display:none}
+#pesmenu,#eqpg{background:var(--bg);bottom:-160px;padding-bottom:160px}
+#pesmenu .pgbox,#eqpg .pgbox{height:100vh;height:100dvh;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top);box-shadow:none}
+#eqpg .pgbody{overflow:auto;padding:12px 16px 40px}
 </style>
 </head>
 <body>
@@ -279,7 +284,9 @@ body.lgfech .legend{display:none}body.drw .lgh{display:none}
 <div class="intro hide" id="intro"><video id="iv" muted playsinline preload="auto"></video><p>toque duas vezes para pular</p></div>
 
 <button class="fab mnu" id="mnubt" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<div class="pg hide" id="mnupg" role="dialog" aria-modal="true" aria-labelledby="mnutit"><div class="pgbox"><div class="pghead"><div style="flex:1;min-width:0"><h2 id="mnutit">Menu</h2></div><button class="btn p" id="mnux" type="button">← Voltar ao mapa</button></div><div class="mnul"><button type="button" class="mnui" data-go="aer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg><span>Equipamentos e documentos<small>Aeronaves, SISANT e seguro RETA</small></span></button><button type="button" class="mnui" data-go="pes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M6.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><circle cx="4.5" cy="9.5" r="2.2"/><path d="M1 19v-1a3.6 3.6 0 0 1 4.6-3.4"/><circle cx="19.5" cy="9.5" r="2.2"/><path d="M23 19v-1a3.6 3.6 0 0 0-4.6-3.4"/></svg><span>Pessoas e acessos<small>Convites e quem já ligou a conta do SARPAS</small></span></button><button type="button" class="mnui" data-go="proj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Projetos<small>Pedidos agrupados por trabalho</small></span></button></div></div></div>
+<div class="pg hide" id="mnupg" role="dialog" aria-modal="true" aria-labelledby="mnutit"><div class="pgbox"><div class="pghead"><div style="flex:1;min-width:0"><h2 id="mnutit">Menu</h2></div><button class="btn p" id="mnux" type="button">← Voltar ao mapa</button></div><div class="mnul"><button type="button" class="mnui" data-go="aer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg><span>Equipamentos e documentos<small>Aeronaves, SISANT e seguro RETA</small></span></button><button type="button" class="mnui" data-go="pes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M6.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><circle cx="4.5" cy="9.5" r="2.2"/><path d="M1 19v-1a3.6 3.6 0 0 1 4.6-3.4"/><circle cx="19.5" cy="9.5" r="2.2"/><path d="M23 19v-1a3.6 3.6 0 0 0-4.6-3.4"/></svg><span>Pessoas e acessos<small>Equipes da conta no SARPAS e convites</small></span></button><button type="button" class="mnui" data-go="proj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Projetos<small>Pedidos agrupados por trabalho</small></span></button></div></div></div>
+<div class="pg hide" id="pesmenu" role="dialog" aria-modal="true" aria-labelledby="pmtit"><div class="pgbox"><div class="pghead"><div style="flex:1;min-width:0"><button type="button" class="volta" data-volta="mnupg">‹ Menu</button><h2 id="pmtit">Pessoas e acessos</h2></div><button class="btn p pgmapa" type="button">Voltar ao mapa</button></div><div class="mnul"><button type="button" class="mnui" data-go2="eq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a3 3 0 0 1 0 6M21 20v-1a5.5 5.5 0 0 0-4-5.3"/></svg><span>Equipes<small>Pilotos cadastrados na conta do SARPAS de quem você está pedindo</small></span></button><button type="button" class="mnui" data-go2="conv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Convites<small>Convidar pessoas para o app e ver quem já ligou o token</small></span></button></div></div></div>
+<div class="pg hide" id="eqpg" role="dialog" aria-modal="true" aria-labelledby="eqtit"><div class="pgbox"><div class="pghead"><div style="flex:1;min-width:0"><button type="button" class="volta" data-volta="pesmenu">‹ Pessoas e acessos</button><h2 id="eqtit">Equipes</h2><p class="small" id="eqsub" style="margin:2px 0 0"></p></div><button class="btn p pgmapa" type="button">Voltar ao mapa</button></div><div class="pgbody"><p class="small" id="eqmsg" aria-live="polite"></p><div id="eqlista"></div></div></div></div>
 <button class="fab aer" id="aerbt" type="button" aria-label="Equipamentos e documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg></button>
 <button class="fab pes" id="pesbt" type="button" aria-label="Pessoas e permissões"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M6.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><circle cx="4.5" cy="9.5" r="2.2"/><path d="M1 19v-1a3.6 3.6 0 0 1 4.6-3.4"/><circle cx="19.5" cy="9.5" r="2.2"/><path d="M23 19v-1a3.6 3.6 0 0 0-4.6-3.4"/></svg></button>
 <div class="pg hide" id="pespg" role="dialog" aria-modal="true" aria-labelledby="pestit">
@@ -520,6 +527,31 @@ function setLg(on){B.classList.toggle('lgfech',!on);$('lgb').textContent=on?'−
 $('lgb').onclick=()=>setLg(B.classList.contains('lgfech'));$('lgt').onclick=$('lgb').onclick;
 $('lgd').addEventListener('click',()=>setTimeout(resumoLg,0));
 setLg(LS.get('vl_filtros')==='1');
+/* navegação entre as telas do menu: sempre dá para voltar ao menu (ou ao submenu) e ao mapa */
+const PAI={aerpg:'mnupg',projpg:'mnupg',pesmenu:'mnupg',eqpg:'pesmenu',pespg:'pesmenu'};
+const FECHA={aerpg:()=>$('aerx').click(),projpg:()=>$('projx').click(),pespg:()=>$('pesx').click()};
+function fecharPg(id){if(FECHA[id])FECHA[id]();else $(id).classList.add('hide')}
+['aerpg','projpg','pespg'].forEach(id=>{const h=$(id).querySelector('.pghead > div');if(h&&!h.querySelector('.volta')){const b=document.createElement('button');b.type='button';b.className='volta';
+  b.dataset.volta=PAI[id];b.textContent=PAI[id]==='mnupg'?'‹ Menu':'‹ Pessoas e acessos';h.insertBefore(b,h.firstChild)}});
+['aerx','pesx','projx'].forEach(id=>{const b=$(id);if(b)b.textContent='Voltar ao mapa'});$('mnux').textContent='Voltar ao mapa';
+document.addEventListener('click',e=>{const v=e.target.closest('.volta');if(v){const pg=v.closest('.pg');fecharPg(pg.id);$(v.dataset.volta).classList.remove('hide');return}
+  const m=e.target.closest('.pgmapa');if(m)m.closest('.pg').classList.add('hide')});
+$('pestit').textContent='Convites';
+document.querySelectorAll('.mnui[data-go]').forEach(b=>{if(b.dataset.go==='pes')b.onclick=()=>{$('mnupg').classList.add('hide');$('pesmenu').classList.remove('hide')}});
+document.querySelectorAll('.mnui[data-go2]').forEach(b=>b.onclick=()=>{$('pesmenu').classList.add('hide');if(b.dataset.go2==='conv')$('pesbt').click();else abrirEquipes()});
+/* Equipes: pilotos da conta do SARPAS em nome de quem a pessoa está pedindo */
+function nomeContaAtual(){const o=$('cbsel')&&$('cbsel').selectedOptions[0];return o?o.textContent.trim():''}
+async function abrirEquipes(forcar){$('eqpg').classList.remove('hide');const conta=nomeContaAtual(),pf=CONTA==='eu';
+  $('eqsub').textContent=conta?'Conta: '+conta:'';$('eqmsg').textContent=forcar?'Buscando novidades no SARPAS…':'Carregando pilotos…';
+  try{if(forcar)await apiPost({acao:'sincronizar'});const j=await apiGet({acao:'pilotos'});const ps=j.pilotos||[];$('eqmsg').textContent=forcar?'Lista atualizada com o SARPAS.':'';
+    $('eqlista').innerHTML=(pf?`<div class="pcard"><b>Você está pedindo como pessoa física</b><p class="small" style="margin:6px 0 0">Equipe é coisa da conta da empresa no SARPAS. Para ver e gerir a equipe, troque para a empresa em <b>Pedindo como</b>${(typeof CONTAS!=='undefined'&&CONTAS.some&&CONTAS.some(c=>c.id==='empresa'))?'':' (ou ligue o token da empresa em <b>+ empresa</b>)'}.</p></div>`:'')
+      +`<div class="pcard"><b>Pilotos na conta (${ps.length})</b>${ps.map(p=>`<div class="lin" style="justify-content:space-between"><span>${esc(p.nome)}</span><span class="small">${esc(p.cod||'')}${p.meu?' · você':''}</span></div>`).join('')||'<p class="small">Nenhum piloto encontrado nessa conta.</p>'}
+      <div class="row" style="margin-top:12px"><button class="btn p" id="eqrf2" type="button">Buscar novidades do SARPAS</button></div></div>`
+      +(pf?'':`<div class="pcard"><b>Adicionar alguém à equipe</b><p class="small" style="margin:6px 0">O SARPAS não deixa o app incluir pessoas na equipe (a API do DECEA não tem essa parte). É pelo site do SARPAS, na conta da empresa:</p>
+      <ol class="small" style="margin:0 0 8px;padding-left:20px"><li>Menu → Equipes → Adicionar membro.</li><li>Código SARPAS da pessoa, função (solicitante ou administrador) e validade.</li><li>A pessoa aceita o convite na conta dela.</li><li>Aqui: toque em <b>Buscar novidades do SARPAS</b>.</li></ol>
+      <div class="row"><button class="btn" type="button" id="eqtut">▶ Ver o vídeo de como fazer</button><a class="btn" href="https://servicos.decea.mil.br/sarpas/" target="_blank" rel="noopener">Abrir o SARPAS</a></div></div>`);
+    $('eqrf2').onclick=()=>abrirEquipes(true);if($('eqtut'))$('eqtut').onclick=()=>abrirTutorial('equipe');
+  }catch(e){$('eqmsg').textContent='Não consegui carregar: '+e.message}}
 /* com qualquer tela aberta por cima, a página de trás fica travada (no iPhone ela rolava e aparecia embaixo) */
 let travaY=null,travaLock=0;
 function travarFundo(on){
@@ -578,7 +610,7 @@ function edgeDist(pt,g){let m=1e12;for(const poly of g)for(const p of poly[0]){c
 /* ---------- verificar ponto ---------- */
 function verificar(p,centrar=true){
   if(DM){if(centrar)map.setView([p[1],p[0]],Math.max(map.getZoom(),16));if(DM==='c'&&!DC){DC=p.slice();desenharArea()}return}
-  pos=p;AREA=null;setClone(null);$('ntit').textContent='Pedir voo neste local';
+  pos=p;SLNOVO=false;AREA=null;setClone(null);$('ntit').textContent='Pedir voo neste local';
   const todos=BASE.filter(b=>inGeo(p[0],p[1],b.geo)),ativo=b=>(ok(b)||pend(b))&&b.fim>=hoje;
   const cands=todos.filter(b=>!(ativo(b)&&ocultoF(b))),OCULTOS=todos.length-cands.length;
   LIVE=cands.filter(b=>ok(b)&&vig(b)).sort((a,b)=>b.alt-a.alt||b.fim.localeCompare(a.fim));
@@ -607,7 +639,7 @@ function verificar(p,centrar=true){
     const near=BASE.filter(b=>ok(b)&&vig(b)).map(b=>[b,edgeDist(p,b.geo)]).sort((a,b)=>a[1]-b[1])[0];
     $('ttl').textContent=OCULTOS?'Pedido escondido pelo filtro':'Sem pedido aqui';
     $('sub').textContent=(OCULTOS?(OCULTOS===1?'1 pedido aqui está escondido':OCULTOS+' pedidos aqui estão escondidos')+' pelo filtro da legenda. ':'')+(cands.length?'Há pedido no local, mas vencido, futuro ou não aprovado. ':'')+(!OCULTOS&&near?'O vigente mais perto está a '+fmtD(near[1])+'.':'');
-    $('slide').classList.add('off');$('stxt').textContent='nenhum pedido vigente';
+    $('slide').classList.remove('off');$('stxt').textContent='deslize para pedir um novo voo';SLNOVO=true;
     $('novo').classList.remove('hide');if(!$('ndata').value)$('ndata').value=hoje;
   }
   desenhar();
@@ -638,27 +670,31 @@ function mostrar(){
 /* ---------- deslizar ---------- */
 const knob=$('knob'),sl=$('slide');let drag=false,x0=0,cur=0;
 function setX(x){const max=sl.clientWidth-62;cur=Math.max(0,Math.min(max,x));knob.style.left=4+cur+'px';$('fill').style.width=(cur+58)+'px';return cur>=max-2}
-let liberado=false;
+let liberado=false;var SLNOVO=false;
+function novoPeloSlide(){SLNOVO=false;resetSlide();setModo(LASTM==='p'?'p':'c')}
 function resetSlide(){liberado=false;knob.style.transition='left .25s';setX(0);setTimeout(()=>knob.style.transition='',260)}
 knob.addEventListener('pointerdown',e=>{drag=true;x0=e.clientX-cur;knob.setPointerCapture(e.pointerId)});
-knob.addEventListener('pointermove',e=>{if(drag&&setX(e.clientX-x0)&&!liberado){drag=false;liberado=true;$('stxt').textContent='deslize de volta para limpar';mostrar()}});
+knob.addEventListener('pointermove',e=>{if(drag&&setX(e.clientX-x0)&&!liberado){drag=false;if(SLNOVO){novoPeloSlide();return}liberado=true;$('stxt').textContent='deslize de volta para limpar';mostrar()}});
 knob.addEventListener('pointerup',()=>{if(!drag)return;drag=false;
   if(liberado){const max=sl.clientWidth-62;if(cur<max*0.6){if(pos)verificar(pos,false);else{resetSlide();$('res').classList.add('hide')}}else{knob.style.transition='left .2s';setX(9999);setTimeout(()=>knob.style.transition='',220)}}
   else resetSlide()});
 $('zin').onclick=()=>map.zoomIn();$('zout').onclick=()=>map.zoomOut();
-knob.addEventListener('keydown',e=>{if(e.key==='Enter'&&hit){if(liberado){if(pos)verificar(pos,false)}else{setX(9999);liberado=true;mostrar()}}});
+knob.addEventListener('keydown',e=>{if(e.key==='Enter'&&SLNOVO&&!liberado){novoPeloSlide();return}if(e.key==='Enter'&&hit){if(liberado){if(pos)verificar(pos,false)}else{setX(9999);liberado=true;mostrar()}}});
 
 /* ---------- GPS ---------- */
+let GPSAUTO=false,MAPAMEXIDO=false;
+['touchstart','mousedown','wheel'].forEach(ev=>map.getContainer().addEventListener(ev,()=>{MAPAMEXIDO=true},{passive:true}));
 $('gps').onclick=()=>{
-  if(!navigator.geolocation){$('sub').textContent='Este navegador não dá acesso ao GPS.';return}
-  $('gps').classList.add('on');$('sub').textContent='Pegando sua localização…';
+  const auto=GPSAUTO;GPSAUTO=false;
+  if(!navigator.geolocation){if(!auto)$('sub').textContent='Este navegador não dá acesso ao GPS.';return}
+  $('gps').classList.add('on');if(!auto)$('sub').textContent='Pegando sua localização…';
   let primeiro=true;if(watch!=null)navigator.geolocation.clearWatch(watch);
   watch=navigator.geolocation.watchPosition(g=>{
     const p=[g.coords.longitude,g.coords.latitude];
     if(!eu){eu=L.circleMarker([p[1],p[0]],{radius:7,color:'#fff',weight:3,fillColor:'#1f6fd1',fillOpacity:1}).addTo(map);euCirc=L.circle([p[1],p[0]],{radius:g.coords.accuracy,color:'#1f6fd1',weight:1,fillOpacity:.08}).addTo(map)}
     else{eu.setLatLng([p[1],p[0]]);euCirc.setLatLng([p[1],p[0]]).setRadius(g.coords.accuracy)}
-    if(primeiro){primeiro=false;verificar(p,true)}
-  },err=>{$('gps').classList.remove('on');$('sub').textContent='Sem acesso ao GPS: '+(err.code===1?'permita a localização para este app nos Ajustes.':err.message)},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+    if(primeiro){primeiro=false;if(!auto||(!MAPAMEXIDO&&!pos&&!DM&&!AREA))verificar(p,true)} /* automático: só o pontinho azul, sem pular o mapa */
+  },err=>{$('gps').classList.remove('on');if(auto&&(MAPAMEXIDO||pos))return;$('sub').textContent='Sem acesso ao GPS: '+(err.code===1?'permita a localização para este app nos Ajustes.':err.message)},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
 };
 
 /* ---------- busca ---------- */
@@ -1149,7 +1185,7 @@ async function iniciar(){
     $('info').textContent=BASE.length?'Sem conexão: usando a base salva neste celular ('+BASE.length+' pedidos).':'Não consegui carregar a base: '+e.message;
   }
   carregarFila();carregarPils();carregarProj();
-  $('gps').click();
+  GPSAUTO=true;$('gps').click();
 }
 let DV=new Set(),DVA=null,DVM=null;
 const isoD=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
