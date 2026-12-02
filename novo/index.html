@@ -683,7 +683,7 @@ function agendarPrevia(){
   if(!a){$('pvbox').classList.add('hide');pvLayer.clearLayers();pvUlt='';pvSeq++;return}
   const alt=Math.max(1,Math.min(120,Math.round(+$('pvalt').value||120))),chave=JSON.stringify([a,PVPERFIL,alt]);
   $('pvbox').classList.remove('hide');if(chave===pvUlt)return;
-  $('pvst').className='st c';$('pvst').textContent='consultando…';$('pvmsg').textContent='Perguntando ao SARPAS o que essa área cruza…';
+  $('pvst').className='st c';$('pvst').textContent='consultando…';$('pvmsg').textContent='Perguntando ao SARPAS o que essa área cruza e qual a altura que passa (pode levar uns 20 s)…';
   pvT=setTimeout(()=>previaSarpas(a,alt,chave),1300)}
 async function previaSarpas(a,alt,chave){
   const seq=++pvSeq;
@@ -702,13 +702,15 @@ function mostrarPrevia(r){
 function pvJustifica(r,cat){const sit=r.situacao,mx=r.maxAlt;if(!sit||sit==='aprov')return;
   if(sit==='proibida'){$('pvst').className='st n';$('pvst').textContent='Zona proibida';
     $('pvmsg').innerHTML='Parte da área está numa zona onde drone é proibido: <b>'+esc((r.zonas||[]).join(', ')||'área restrita')+'</b> (em vermelho no mapa). Toque em <b>Evitar restrição</b> para tirar essa parte'+(mx>0?'; fora dela, a altura máxima aqui é de <b>'+mx+' m</b>.':'.');return}
-  if(sit==='termo'){$('pvmsg').textContent='Esta área precisa de Termo de Coordenação (em construção). Mude a área ou toque em Evitar restrição.';return}
+  if(sit==='termo'){$('pvmsg').textContent=r.porque==='aerodromo'?'A área está dentro da rampa de pouso e decolagem de aeródromo mesmo voando baixo: precisa de Termo de Coordenação (em construção). Mude a área ou toque em Evitar restrição.':'Mesmo voando baixo esta área não passa: precisa de Termo de Coordenação (em construção). Mude a área ou toque em Evitar restrição.';return}
   if(sit==='semcalc'){$('pvmsg').textContent='Não consegui calcular a altura máxima neste local.';return}
   if(sit==='zero'){$('pvmsg').textContent='Neste local não dá para voar sem Termo de Coordenação (em construção). Tente outro ponto de decolagem ou outra área.';return}
   if(sit==='pode'){$('pvst').className='st w';$('pvst').textContent='Pode pedir';
     $('pvmsg').innerHTML='Altura máxima permitida neste local: <b>'+mx+' m</b>. O pedido vai para análise do DECEA: peça com pelo menos 4 dias de antecedência.';return}
   $('pvst').className='st n';$('pvst').textContent='Acima do permitido';
-  $('pvmsg').innerHTML='Altura máxima permitida neste local: <b>'+mx+' m</b>. <button class="lnk" type="button" id="pvusa">Usar '+mx+' m</button>';
+  const pq=r.porque==='aerodromo'?'Com '+r.alt+' m a área entra na rampa de pouso e decolagem de aeródromo. ':r.porque==='outra'?'Com '+r.alt+' m a área cruza outra restrição. ':'';
+  const dep=r.porque==='heli'?'':(r.autoEm?' Com essa altura sai com aprovação automática.':' Com essa altura o pedido vai para análise do DECEA (4 dias de antecedência).');
+  $('pvmsg').innerHTML=pq+'Altura máxima permitida neste local: <b>'+mx+' m</b>.'+dep+' <button class="lnk" type="button" id="pvusa">Usar '+mx+' m</button>';
   $('pvusa').onclick=()=>{$('pvalt').value=mx;pvUlt='';if(AREA)$('naltmax').value=mx;agendarPrevia()}}
 /* ---------- ponto mais baixo da área (decolagem) ---------- */
 let PVR=null;
