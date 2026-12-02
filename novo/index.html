@@ -221,7 +221,7 @@ body.mnulado .fab.mnu{right:66px}
         <button class="chip on" type="button" data-pp="Entorno de Estrutura">Entorno</button><button class="chip" type="button" data-pp="Padrão">Padrão</button>
         <span class="small" style="display:flex;align-items:center;gap:6px"><label for="pvalt" style="margin:0">Altura</label><input id="pvalt" type="number" min="1" max="120" value="120" inputmode="numeric" style="width:78px;min-height:38px;padding:6px 8px;margin:0"> m</span>
       </div>
-      <p class="small" id="pvmsg" style="margin:8px 0 0"></p><div id="entbox" class="hide" style="margin-top:8px"><button class="chip" type="button" id="entbt">🏢 Conferir entorno de estrutura</button><p class="small" id="entmsg" style="margin:6px 0 0">No Entorno de Estrutura, o analista confere se toda a área fica a até 30 m de prédios. Casas e áreas abertas não contam. Marque os prédios na imagem de satélite para conferir.</p></div>
+      <p class="small" id="pvmsg" style="margin:8px 0 0"></p><details id="pvdet" class="hide" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:6px"><summary class="small" style="cursor:pointer;font-weight:700">🔎 Por que deu isso (só você vê)</summary><div id="pvdetc" class="small" style="margin-top:6px;line-height:1.45"></div></details><div id="entbox" class="hide" style="margin-top:8px"><button class="chip" type="button" id="entbt">🏢 Conferir entorno de estrutura</button><p class="small" id="entmsg" style="margin:6px 0 0">No Entorno de Estrutura, o analista confere se toda a área fica a até 30 m de prédios. Casas e áreas abertas não contam. Marque os prédios na imagem de satélite para conferir.</p></div>
       <div id="pvlowbox" class="hide" style="margin-top:8px"><button class="chip" type="button" id="pvlow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>Decolar do ponto mais baixo</button>
         <p class="small" id="pvlowmsg" style="margin:6px 0 0" aria-live="polite"></p></div>
     </div>
@@ -832,10 +832,23 @@ function mostrarPrevia(r){
   $('pvdec').textContent='';
   $('pvst').textContent=/aprov|aceit/i.test(cat)?'Aprovação automática':/negad/i.test(cat)?'Não passa assim':(r.rotulo||'Análise manual');
   $('pvmsg').textContent=/aprov|aceit/i.test(cat)?'Pode pedir com '+r.alt+' m.':'';
-  pvInfoBaixo(r,cat);pvJustifica(r,cat);$('entbox').classList.toggle('hide',!(PVPERFIL==='Entorno de Estrutura'&&/pode|acima/.test(r.situacao||'')));$('evitar').classList.toggle('hide',!(r.restricoes||[]).some(f=>f.geo));
+  pvInfoBaixo(r,cat);pvJustifica(r,cat);pvDetalhe(r);$('entbox').classList.toggle('hide',!(PVPERFIL==='Entorno de Estrutura'&&/pode|acima/.test(r.situacao||'')));$('evitar').classList.toggle('hide',!(r.restricoes||[]).some(f=>f.geo));
   (r.restricoes||[]).forEach(f=>{try{L.geoJSON(f.geo,{style:f.bloq?{color:'#e0242b',weight:3,fillColor:'#e0242b',fillOpacity:.28}:{color:'#e0242b',weight:2,fillColor:'#e0242b',fillOpacity:.07,dashArray:'4 5'}})
     .bindTooltip('Área restrita',{sticky:true}).addTo(pvLayer)}catch(e){}})}
 
+function pvDetalhe(r){const d=r.det,bx=$('pvdet');if(!d){bx.classList.add('hide');return}bx.classList.remove('hide');
+  const T=d.terreno,A=d.alt,teto=T!=null?T+A:null,cont=(d.helis||[]).filter(h=>h.conta),bx0=cont.find(h=>h.elev!=null);
+  let h='<div>Terreno no ponto de decolagem'+(d.decol?' (ponto escolhido)':' (centro da área)')+': <b>'+(T!=null?T+' m':'?')+'</b> AMSL. Com '+A+' m de altura, o teto fica em <b>'+(teto!=null?teto+' m':'?')+'</b> AMSL.</div>';
+  if((d.helis||[]).length){h+='<div style="margin-top:6px"><b>Helipontos que a área cruza</b> (do mais baixo ao mais alto):</div><ul style="margin:4px 0 0;padding-left:18px">'+d.helis.map(x=>{
+      const acima=x.elev!=null&&teto!=null?x.elev-teto:null;
+      return '<li'+(x===bx0?' style="color:var(--mag)"':'')+'><b>'+esc(x.id)+'</b>'+(x.nome&&!/^UAS_/.test(x.nome)?' · '+esc(x.nome):'')+' — '+(x.elev!=null?x.elev+' m AMSL':'elevação não encontrada')+(x.dist!=null?' · '+x.dist+' m daqui':'')+(x.modo?' · '+esc(x.modo):'')+
+        (x.conta?(acima!=null?(acima>0?' · '+acima+' m acima do teto (ok)':' · <b>'+(-acima)+' m abaixo do teto</b>'):''):' · <i>não conta (VFR a mais de 800 m), mas leva o pedido para análise</i>')+'</li>'}).join('')+'</ul>'}
+  if(bx0&&T!=null){const l=bx0.elev-T-1;h+='<div style="margin-top:6px">O que manda é o <b>'+esc(bx0.id)+'</b> ('+bx0.elev+' m). Teto máximo = '+bx0.elev+' − 1 = '+(bx0.elev-1)+' m AMSL → altura máxima = '+(bx0.elev-1)+' − '+T+' = <b>'+l+' m</b>'+(l>=10?' (arredondado para '+(Math.floor(l/5)*5)+' m)':'')+'.'+(l<1?' <b>O heliponto está praticamente no nível do chão da decolagem (ou abaixo): não sobra altura nenhuma, só com Termo de Coordenação ou decolando de um ponto mais baixo.</b>':'')+'</div>'}
+  else if(cont.length&&!bx0)h+='<div style="margin-top:6px">Não achei a elevação de '+cont.map(x=>esc(x.id)).join(', ')+', então não dá para calcular o teto.</div>';
+  if((d.outros||[]).length)h+='<div style="margin-top:6px"><b>Outras restrições:</b> '+d.outros.map(x=>esc((x.tipo?x.tipo+' · ':'')+x.nome)).join('; ')+'</div>';
+  if((d.zonas||[]).length)h+='<div style="margin-top:6px"><b>Zona proibida:</b> '+d.zonas.map(esc).join(', ')+'</div>';
+  if(!(d.helis||[]).length&&!(d.outros||[]).length&&!(d.zonas||[]).length)h+='<div style="margin-top:6px">O SARPAS não devolveu nenhuma restrição para esta área com '+A+' m.</div>';
+  $('pvdetc').innerHTML=h}
 function pvJustifica(r,cat){const sit=r.situacao,mx=r.maxAlt;if(!sit||sit==='aprov')return;
   if(sit==='proibida'){$('pvst').className='st n';$('pvst').textContent='Zona proibida';
     $('pvmsg').innerHTML='Parte da área está numa zona onde drone é proibido: <b>'+esc((r.zonas||[]).join(', ')||'área restrita')+'</b> (em vermelho no mapa). Toque em <b>Evitar restrição</b> para tirar essa parte'+(mx>0?'; fora dela, a altura máxima aqui é de <b>'+mx+' m</b>.':'.');return}
