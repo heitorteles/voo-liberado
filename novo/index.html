@@ -1191,8 +1191,8 @@ async function idbSet(k,v){try{const d=await IDB();await new Promise(ok=>{const 
 function fecharIntro(){const el=$('intro');if(el.classList.contains('hide'))return;el.classList.add('out');const v=$('iv');setTimeout(()=>{el.classList.add('hide');try{v.pause();URL.revokeObjectURL(v.src)}catch(e){}v.removeAttribute('src')},650)}
 async function abertura(){
   let visto=false;try{visto=sessionStorage.getItem('vl_intro')==='1'}catch(e){}
-  const k=matchMedia('(orientation: portrait)').matches?'v':'h',salvo=await idbGet('intro-'+k);
-  if(!salvo){apiGet({acao:'intro',vv:k}).then(j=>{const b=atob(j.b64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);idbSet('intro-'+k,{ver:j.ver,blob:new Blob([a],{type:'video/mp4'})})}).catch(()=>{});return}
+  const k=matchMedia('(orientation: portrait)').matches?'v':'h',salvo=await idbGet('intro2-'+k);
+  if(!salvo){apiGet({acao:'intro',vv:k}).then(j=>{const b=atob(j.b64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);idbSet('intro2-'+k,{ver:j.ver,blob:new Blob([a],{type:'video/mp4'})})}).catch(()=>{});return}
   if(visto)return;try{sessionStorage.setItem('vl_intro','1')}catch(e){}
   const el=$('intro'),v=$('iv');v.src=URL.createObjectURL(salvo.blob);el.classList.remove('hide','out');
   v.onended=fecharIntro;v.onerror=fecharIntro;v.play().catch(fecharIntro);
