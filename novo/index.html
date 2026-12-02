@@ -162,6 +162,11 @@ body:not(.dono) .mnui[data-go=pes]{display:none}
 /* telas do menu: não deixam rolar nem aparecer a tela de trás no iPhone */
 .pg,.pg *{overscroll-behavior:contain}
 #aerpg,#pespg,#projpg,#mnupg{bottom:-160px;padding-bottom:160px}
+
+.lgh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 0}
+.lgt{background:none;border:0;padding:6px 0;color:var(--mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left}.lgt small{font-weight:400}
+.lgb{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;font-weight:700;cursor:pointer}
+body.lgfech .legend{display:none}body.drw .lgh{display:none}
 </style>
 </head>
 <body>
@@ -181,7 +186,7 @@ body:not(.dono) .mnui[data-go=pes]{display:none}
   <button class="rf" id="rf" type="button" aria-label="Atualizar o app, a base e a fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   <h1 id="ttl">Posso voar aqui?</h1>
   <p class="sub" id="sub">Toque no alvo para usar o GPS, busque um lugar ou toque no mapa.</p><div class="cbar hide" id="cbar"><span class="small">Pedindo como</span><select id="cbsel"></select><b id="cbnome"></b><button class="lnk hide" id="cbpj" type="button">+ empresa</button><button class="lnk" id="cbout" type="button">Desligar</button></div>
-  <div class="legend" role="group" aria-label="Mostrar ou esconder tipos de pedido no mapa"><button type="button" class="lf" data-f="vig" aria-pressed="true"><i style="background:transparent;border:2px solid #1f6fd1"></i>Pedidos vigentes</button><span><i style="background:rgba(214,18,126,.35);border:1px solid #d6127e"></i>Selecionado</span><button type="button" class="lf" data-f="fut" aria-pressed="true"><i style="background:transparent;border:2px dashed #c25a00"></i>Aprovado, começa depois</button><button type="button" class="lf" data-f="pend" aria-pressed="true"><i style="background:transparent;border:2px dashed #1e9e5a"></i>Aguardando análise</button><button type="button" class="lf" data-f="prop" aria-pressed="true"><i style="background:rgba(124,77,255,.45);border:1px solid #7c4dff"></i>Pedidos próprios</button><button type="button" class="lf" data-f="terc" aria-pressed="true"><i style="background:rgba(141,147,155,.5);border:1px solid #8d939b"></i>Pedidos de terceiros</button></div>
+  <div class="lgh"><button type="button" class="lgt" id="lgt">Filtros do mapa <small id="lgs"></small></button><button type="button" class="lgb" id="lgb" aria-controls="lgd" aria-expanded="false" aria-label="Mostrar filtros">+</button></div><div class="legend" id="lgd" role="group" aria-label="Mostrar ou esconder tipos de pedido no mapa"><button type="button" class="lf" data-f="vig" aria-pressed="true"><i style="background:transparent;border:2px solid #1f6fd1"></i>Pedidos vigentes</button><span><i style="background:rgba(214,18,126,.35);border:1px solid #d6127e"></i>Selecionado</span><button type="button" class="lf" data-f="fut" aria-pressed="true"><i style="background:transparent;border:2px dashed #c25a00"></i>Aprovado, começa depois</button><button type="button" class="lf" data-f="pend" aria-pressed="true"><i style="background:transparent;border:2px dashed #1e9e5a"></i>Aguardando análise</button><button type="button" class="lf" data-f="prop" aria-pressed="true"><i style="background:rgba(124,77,255,.45);border:1px solid #7c4dff"></i>Pedidos próprios</button><button type="button" class="lf" data-f="terc" aria-pressed="true"><i style="background:rgba(141,147,155,.5);border:1px solid #8d939b"></i>Pedidos de terceiros</button></div>
 
   <div class="slide off" id="slide"><div class="fill" id="fill"></div><div class="txt" id="stxt">deslize para liberar o voo</div>
     <div class="knob" id="knob" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div></div>
@@ -508,6 +513,13 @@ $('mnux').onclick=()=>$('mnupg').classList.add('hide');
 document.querySelectorAll('.mnui').forEach(b=>b.onclick=()=>{$('mnupg').classList.add('hide');const g=b.dataset.go;
   if(g==='aer')$('aerbt').click();else if(g==='pes')$('pesbt').click();else $('projbt').click()});
 ['aerx','pesx','projx'].forEach(id=>{const b=$(id);if(b)b.textContent='← Voltar ao mapa'});
+/* filtros do mapa: recolhidos por padrão; o app lembra a escolha */
+function resumoLg(){const n=document.querySelectorAll('#lgd .lf[aria-pressed="false"]').length;$('lgs').textContent=n?'· '+n+' oculto'+(n>1?'s':''):''}
+function setLg(on){B.classList.toggle('lgfech',!on);$('lgb').textContent=on?'−':'+';$('lgb').setAttribute('aria-expanded',on?'true':'false');
+  $('lgb').setAttribute('aria-label',on?'Esconder filtros':'Mostrar filtros');LS.set('vl_filtros',on?'1':'0');resumoLg();setTimeout(posBotoes,50)}
+$('lgb').onclick=()=>setLg(B.classList.contains('lgfech'));$('lgt').onclick=$('lgb').onclick;
+$('lgd').addEventListener('click',()=>setTimeout(resumoLg,0));
+setLg(LS.get('vl_filtros')==='1');
 /* com qualquer tela aberta por cima, a página de trás fica travada (no iPhone ela rolava e aparecia embaixo) */
 let travaY=null,travaLock=0;
 function travarFundo(on){
