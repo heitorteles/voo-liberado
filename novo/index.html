@@ -197,6 +197,11 @@ body.mnulado .fab.mnu{right:66px}
 .rk .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rk .sel{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0 0}
 .rk table{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}.rk td{border-bottom:1px solid var(--line);padding:5px 4px;vertical-align:top}
 #riscopg .pgbody{padding-bottom:180px}
+html.travado,html.travado body{overflow:hidden!important;overscroll-behavior:none!important;height:100%}
+body.trava{position:fixed;left:0;right:0;top:0;bottom:0;overflow:hidden;touch-action:none}
+body.trava .sheet{touch-action:pan-y}
+.leaflet-control-attribution{font-size:9px!important;opacity:.55;background:transparent!important;pointer-events:none}.leaflet-control-attribution a{pointer-events:none;color:inherit!important;text-decoration:none}
+.soapp{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin:16px 0 8px;background:rgba(255,255,255,.03)}
 </style>
 </head>
 <body>
@@ -246,7 +251,7 @@ body.mnulado .fab.mnu{right:66px}
     <h2 id="ntit">Pedir voo neste local</h2>
     <form id="fnovo">
       <label for="nnome">Nome da operação</label><input id="nnome" placeholder="Ex.: Pinheiros – cliente X">
-      <label for="ndata">Data de início</label><input id="ndata" type="date">
+      <label for="ndata">Data de início (se o pedido precisar de 4 dias de antecedência, o app ajusta sozinho)</label><input id="ndata" type="date">
       <label for="nfim">Data de término (opcional — vazio = 90 dias)</label><input id="nfim" type="date">
       <label for="naltmax">Altura do pedido (m AGL, até 120)</label><input id="naltmax" type="number" min="1" max="120" value="120" inputmode="numeric">
       <div id="ncontabox" class="hide"><label for="nconta">Em nome de</label><select id="nconta"></select></div><fieldset class="pils"><legend>Pilotos no pedido</legend><div class="chips" id="npil"><span class="small">Carregando pilotos…</span></div></fieldset>
@@ -258,11 +263,13 @@ body.mnulado .fab.mnu{right:66px}
         <input type="radio" name="nperfil" id="pp" value="Padrão"><label for="pp">Padrão</label>
       </fieldset>
       <label for="nobs">Observações (vão no pedido do SARPAS)</label><textarea id="nobs" rows="3" maxlength="600" placeholder="Ex.: filmagem de comercial ou série. Em branco = captação de imagens aéreas para produção audiovisual."></textarea>
-      <button class="lnk" type="button" id="nobscc">Usar texto de câmera car (voo baixo sobre a via)</button>
-      <div class="pjrow"><div><label for="nproj">Projeto (só no app)</label><input id="nproj" list="dlproj" maxlength="60" placeholder="Ex.: Fiat"></div><div><label for="nprod">Produtor / produtora</label><input id="nprod" list="dlprod" maxlength="60" placeholder="Ex.: O2 Filmes"></div></div>
+      <button class="lnk hide" type="button" id="nobscc"></button><div class="lin" style="margin-top:6px"><select id="nobspre" aria-label="Textos prontos" style="flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit;font-size:15px"><option value="">Textos prontos…</option></select></div>
+<div id="nobsger" class="hide" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px"><b style="font-size:14px">Seus textos prontos</b><div id="nobslist" class="small" style="margin-top:6px"></div>
+<div class="lin"><input type="text" id="nobsnome" maxlength="60" placeholder="Nome do texto (ex.: Câmera car)" style="flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font:inherit;font-size:16px"><button class="btn" type="button" id="nobssv">Salvar o texto acima</button></div><p class="small" id="nobsmsg" style="margin:6px 0 0">Salva o que está escrito nas observações (até 600 caracteres, o limite do SARPAS). Só você vê os seus textos.</p></div>
+      <div class="soapp"><b style="font-size:16px">Projetos</b><p class="small" style="margin:2px 0 4px">Só no app: organiza os seus pedidos no menu Projetos. Nada daqui vai para o SARPAS.</p><div class="pjrow"><div><label for="nproj">Projeto</label><input id="nproj" list="dlproj" maxlength="60" placeholder="Ex.: Fiat"></div><div><label for="nprod">Produtor / produtora</label><input id="nprod" list="dlprod" maxlength="60" placeholder="Ex.: O2 Filmes"></div></div>
       <datalist id="dlproj"></datalist><datalist id="dlprod"></datalist>
-      <label>Datas de voo (só no app)</label><p class="small" style="margin:2px 0 6px">Toque no primeiro e no último dia para marcar um período. Toque num dia marcado para desmarcar.</p>
-      <div class="dvcal" id="ndvcal"></div><div class="permchips" id="ndvl" style="margin:6px 0"></div>
+      <label>Datas de voo</label><p class="small" style="margin:2px 0 6px">Toque no primeiro e no último dia para marcar um período. Toque num dia marcado para desmarcar.</p>
+      <div class="dvcal" id="ndvcal"></div><div class="permchips" id="ndvl" style="margin:6px 0"></div></div>
       <div class="row"><button class="btn p" type="submit" id="nenviar">Enviar pedido</button></div>
       <p class="small" id="nmsg" aria-live="polite" style="white-space:pre-line"></p>
     </form>
@@ -380,7 +387,7 @@ async function apiPost(body){
 }
 
 /* ---------- mapa ---------- */
-const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([-23.5505,-46.6333],12);
+const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([-23.5505,-46.6333],12);map.attributionControl.setPrefix(false);
 const ruas=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
 let satOn=false;$('sat').onclick=()=>{satOn=!satOn;if(satOn){map.removeLayer(ruas);sat.addTo(map)}else{map.removeLayer(sat);ruas.addTo(map)}$('sat').classList.toggle('on',satOn)};
@@ -514,7 +521,7 @@ $('entok').onclick=()=>{ENT.on=false;$('entbar').classList.add('hide');ENT.lay.c
 /* painel: arrastar para expandir/recolher */
 /* painel em 5 níveis: 0 minimizado · 1 = 20% · 2 = 50% · 3 = 75% · 4 tela cheia */
 const B=document.body;
-function posBotoes(){const sh=document.querySelector('.sheet');if(!sh)return;const st=sh.getBoundingClientRect().top;
+function posBotoes(){const sh=document.querySelector('.sheet');if(!sh)return;const st=TRAVA?TRAVA.top:sh.getBoundingClientRect().top;
   document.documentElement.style.setProperty('--sb',Math.max(10,Math.round(innerHeight-st+12))+'px');
   B.classList.toggle('zmoff',st<innerHeight*0.4);B.classList.toggle('mnuoff',st<90);
   const dr=$('draw').getBoundingClientRect();B.classList.toggle('mnulado',dr.height>0&&(st-12-46)<dr.bottom+8)}
@@ -595,13 +602,13 @@ async function abrirEquipes(forcar){$('eqpg').classList.remove('hide');const con
 var TRAVA=null;const LKF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',LKA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
 function setTrava(on){const sh=document.querySelector('.sheet'),lk=$('lk');B.classList.add('semtrans');clearTimeout(setTrava.t);setTrava.t=setTimeout(()=>{B.classList.remove('semtrans');posBotoes()},120);
   if(on&&!TRAVA){const st=sh.getBoundingClientRect().top;TRAVA={y:window.scrollY,top:Math.max(0,Math.round(st))};snapLock=Infinity;
-    B.classList.add('trava');sh.style.top=TRAVA.top+'px';document.documentElement.style.setProperty('--trtop',TRAVA.top+'px');sh.scrollTop=Math.max(0,Math.round(-st));window.scrollTo(0,0)}
-  else if(!on&&TRAVA){const t=TRAVA,dentro=sh.scrollTop;TRAVA=null;B.classList.remove('trava');sh.style.top='';sh.scrollTop=0;
+    B.classList.add('trava');document.documentElement.classList.add('travado');sh.style.top=TRAVA.top+'px';document.documentElement.style.setProperty('--trtop',TRAVA.top+'px');sh.scrollTop=Math.max(0,Math.round(-st));window.scrollTo(0,0)}
+  else if(!on&&TRAVA){const t=TRAVA,dentro=sh.scrollTop;TRAVA=null;B.classList.remove('trava');document.documentElement.classList.remove('travado');sh.style.top='';sh.scrollTop=0;
     window.scrollTo(0,t.top===0?topoCheio()+dentro:t.y);snapLock=Date.now()+600}
   lk.classList.toggle('on',!!TRAVA);lk.setAttribute('aria-pressed',TRAVA?'true':'false');lk.innerHTML=TRAVA?LKF:LKA;
   lk.setAttribute('aria-label',TRAVA?'Destravar o painel':'Travar o painel nesta altura');posBotoes();requestAnimationFrame(()=>{posBotoes();requestAnimationFrame(posBotoes)})}
 $('lk').onclick=()=>setTrava(!TRAVA);
-document.querySelector('.sheet').addEventListener('scroll',()=>{if(TRAVA)posBotoes()},{passive:true});
+
 {const cb=document.querySelector('.mnui[data-cm]');if(cb)cb.onclick=()=>{const on=LS.get('vl_comum')!=='1';if(on)LS.set('vl_comum','1');else LS.del('vl_comum');location.reload()}}
 {const db=document.querySelector('.mnui[data-desl]');if(db)db.onclick=()=>{$('mnupg').classList.add('hide');$('deslchk').checked=false;$('deslsim').disabled=true;$('deslmsg').textContent='';$('deslbox').classList.remove('hide')}}
 $('deslchk').onchange=()=>{$('deslsim').disabled=!$('deslchk').checked};
@@ -745,6 +752,19 @@ async function rkEnviar(gerar){const R=RK,F=rkLer(),m=$('rkmsg');
     R.pdf={id:r.id,quando:new Date().toISOString()};m.innerHTML='Análise gerada e guardada no Drive. <button class="lnk" type="button" id="rkver2">Ver o PDF</button>';
     $('rkver2').onclick=()=>verDoc('Análise de risco · '+R.x.projeto,{acao:'docRisco',id:r.id});verDoc('Análise de risco · '+R.x.projeto,{acao:'docRisco',id:r.id})}
   catch(e){m.textContent='Erro: '+e.message}finally{b.disabled=false}}
+let PRETX=null;
+function desenharPre(){const sel=$('nobspre');if(!sel)return;const it=PRETX||[];
+  sel.innerHTML='<option value="">Textos prontos…</option>'+it.map((x,i)=>`<option value="${i}">${esc(x.t)}</option>`).join('')+'<option value="__ger">⚙️ Salvar ou apagar textos prontos</option>';
+  $('nobslist').innerHTML=it.length?it.map((x,i)=>`<div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><span style="flex:1"><b>${esc(x.t)}</b> · ${esc(x.txt.slice(0,80))}${x.txt.length>80?'…':''}</span><button class="lnk" type="button" data-prdel="${i}">apagar</button></div>`).join(''):'Nenhum texto pronto ainda.';
+  $('nobslist').querySelectorAll('[data-prdel]').forEach(b=>b.onclick=()=>{PRETX.splice(+b.dataset.prdel,1);salvarPre()})}
+async function carregarPre(){try{PRETX=(await apiGet({acao:'pretextos'})).itens||[]}catch(e){PRETX=PRETX||[]}desenharPre()}
+async function salvarPre(){$('nobsmsg').textContent='Salvando…';try{PRETX=(await apiPost({acao:'salvarPretextos',itens:PRETX})).itens||[];$('nobsmsg').textContent='Salvo.'}catch(e){$('nobsmsg').textContent='Erro: '+e.message}desenharPre()}
+$('nobspre').onchange=()=>{const v=$('nobspre').value;$('nobspre').value='';if(v==='__ger'){$('nobsger').classList.toggle('hide');return}
+  const x=(PRETX||[])[+v];if(!x)return;const o=$('nobs');const novo=o.value.trim()?o.value.trim()+' '+x.txt:x.txt;o.value=novo.slice(0,600);if(novo.length>600)$('nobsmsg').textContent='O texto passou de 600 caracteres e foi cortado.';o.focus()};
+$('nobssv').onclick=()=>{const t=$('nobsnome').value.trim(),txt=$('nobs').value.trim();if(!txt){$('nobsmsg').textContent='Escreva o texto nas observações primeiro.';return}
+  if(!t){$('nobsmsg').textContent='Dê um nome para o texto.';$('nobsnome').focus();return}if((PRETX||[]).length>=12){$('nobsmsg').textContent='Limite de 12 textos prontos: apague um antes.';return}
+  PRETX=(PRETX||[]).concat([{t,txt:txt.slice(0,600)}]);$('nobsnome').value='';salvarPre()};
+setTimeout(()=>{if(typeof EU!=='undefined'&&COD)carregarPre()},2500);
 /* com qualquer tela aberta por cima, a página de trás fica travada (no iPhone ela rolava e aparecia embaixo) */
 let travaY=null,travaLock=0;
 function travarFundo(on){
@@ -1230,7 +1250,7 @@ function desenharProj(){const q=semAc($('projq').value.trim()),box=$('projlist')
       :`<div style="margin:6px 0"><span class="small">Datas de voo: </span>${datas.length?datas.map(d=>`<span class="st c" style="margin:2px">${br(d)}</span>`).join(''):'<span class="small">nenhuma</span>'}
         <div class="row" style="margin-top:6px"><button class="btn" type="button" data-ed="${k}">${datas.length?'Editar datas':'Adicionar datas de voo'}</button>${datas.length?`<button class="btn p" type="button" data-pv="${k}">Previsão do tempo</button>`:''}</div><div id="${k}_pv"></div></div>`;
     return `<div style="margin:8px 0 0 10px"><button type="button" class="pjped" data-pj="${esc(id)}"><b>${esc(x.projeto)}</b>${x.produtor?' <span class="small">· '+esc(x.produtor)+'</span>':''}<br><span class="small">${x.pedidos.length} pedido(s)${x.pendentes.length?' + '+x.pendentes.length+' na fila':''}${datas.length?' · voo '+datas.map(br).join(', '):''} ${aberto?'▴':'▾'}</span></button>
-      ${aberto?blocoDatas+((dn===EU.nome||EU.admin)?`<div class="row" style="margin:4px 0 8px"><button class="btn" type="button" data-rk="${k}">🛡️ Análise de risco operacional</button></div>`:'')+peds.map(b=>`<button type="button" class="pjped" style="padding-left:12px" data-ir="${esc(b.p)}"><b>${esc(b.nome||b.p)}</b><br><span class="small">${esc(b.p)}${b.ini?' · '+br(b.ini)+' até '+br(b.fim):''}${b.st?' · '+esc(b.st):''}</span></button>`).join('')+x.pendentes.map(f=>`<div class="pjped" style="cursor:default;padding-left:12px"><b>${esc(f.nome||'Pedido na fila')}</b><br><span class="small">${esc(f.status)}</span></div>`).join(''):''}</div>`};
+      ${aberto?blocoDatas+((EU.admin||PROJ.donos.some(d=>d.dono===dn&&d.meu))?`<div class="row" style="margin:4px 0 8px"><button class="btn" type="button" data-rk="${k}">🛡️ Análise de risco operacional</button></div>`:'')+peds.map(b=>`<button type="button" class="pjped" style="padding-left:12px" data-ir="${esc(b.p)}"><b>${esc(b.nome||b.p)}</b><br><span class="small">${esc(b.p)}${b.ini?' · '+br(b.ini)+' até '+br(b.fim):''}${b.st?' · '+esc(b.st):''}</span></button>`).join('')+x.pendentes.map(f=>`<div class="pjped" style="cursor:default;padding-left:12px"><b>${esc(f.nome||'Pedido na fila')}</b><br><span class="small">${esc(f.status)}</span></div>`).join(''):''}</div>`};
   box.innerHTML=PROJ.donos.map(d=>{const ps=d.projetos.filter(x=>!q||semAc(x.projeto+' '+x.produtor+' '+d.dono).includes(q));if(q&&!ps.length)return '';
     const aberto=q||PJDONO===d.dono;
     return `<div class="pcard"><button type="button" class="pjped" style="border:0;padding:0" data-dn="${esc(d.dono)}"><b>${esc(d.dono)}</b>${d.meu?' <span class="small">(você)</span>':''}<br><span class="small">${d.projetos.length} projeto(s) ${aberto?'▴':'▾'}</span></button>${aberto?ps.map(x=>lin(x,d.dono)).join(''):''}</div>`}).join('');
