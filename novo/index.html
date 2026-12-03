@@ -464,7 +464,7 @@ function demoApi(q,post){const S=demoSt(),a=q.acao,conta=q.conta||CONTA;
     if(a==='risco')return {ok:true};
     if(a==='permissoes')return {ok:true,meu:'LUCP',meuNome:'Lucas Pereira',permitidos:null,pessoas:DPIL_PJ.slice(1).map(p=>({id:p.cod,nome:p.nome}))};
     if(a==='pessoas')return {ok:true,pilotos:DPIL_PJ.map(p=>({cod:p.cod,nome:p.nome,perm:null})),pessoas:[]};
-    if(a==='pdf')return {ok:false,erro:'Pedido de exemplo do modo demonstração: não tem PDF.'};
+    if(a==='pdf'){const b=S.base.find(x=>x.p===q.p);if(!b)return {ok:false,erro:'Pedido não encontrado.'};return {__delay:900,ok:true,b64:demoPdf(b),mime:'application/pdf',nome:'Autorizacao-demonstracao-'+b.p+'.pdf'}}
     return DNAO}
   if(a==='previa')return null;
   if(a==='pedir'){let ar=null;try{ar=typeof q.area==='string'&&q.area?JSON.parse(q.area):q.area||null}catch(e){}
@@ -486,6 +486,37 @@ function demoApi(q,post){const S=demoSt(),a=q.acao,conta=q.conta||CONTA;
   if(a==='permissoes')return demoApi({acao:'permissoes'},false);
   if(a==='gerarRisco')return {ok:false,erro:'No modo demonstração o PDF da análise não é gerado.'};
   return DNAO}
+
+function demoPdf(b){
+  const W=595,H=842,L1=s=>String(s).normalize('NFC').replace(/[^\x20-\xff]/g,'?'),T=s=>'('+L1(s).replace(/[\\()]/g,m=>'\\'+m)+')';
+  const gms=(v,pos,neg)=>{const a=Math.abs(v),g=Math.floor(a),m=Math.floor((a-g)*60),s=((a-g)*60-m)*60;return g+'°'+String(m).padStart(2,'0')+"'"+s.toFixed(2).padStart(5,'0')+'" '+(v<0?neg:pos)};
+  const nomes=(b.pil||[]).map(c=>(DPIL_PJ.find(p=>p.cod===c)||{nome:c}).nome+' ('+c+')').join(', ');
+  const c=[];const tx=(x,y,s,f,z,col)=>c.push(`BT ${col||'0.1 0.1 0.12'} rg /${f||'F1'} ${z||10} Tf ${x} ${y} Td ${T(s)} Tj ET`);
+  // marca d'água
+  c.push('q 0.93 0.86 0.9 rg BT /F2 58 Tf 0.7071 0.7071 -0.7071 0.7071 75 150 Tm '+T('DEMONSTRAÇÃO')+' Tj ET Q');
+  // faixa
+  c.push('0.84 0.07 0.49 rg 0 792 595 50 re f');tx(40,818,'DOCUMENTO DE DEMONSTRAÇÃO','F2',15,'1 1 1');tx(40,802,'Sem valor legal · não é uma autorização do DECEA · não permite voar','F1',9.5,'1 1 1');
+  tx(40,752,'Autorização de voo (exemplo)','F2',20);tx(40,730,'Protocolo demonstrativo: '+b.p,'F2',12,'0.84 0.07 0.49');
+  const lin=[['Nome da operação',b.nome],['Situação',b.st+' (demonstração)'],['Tipo de pedido',b.tipo],['Altura máxima',b.alt+' m '+(b.ref||'AGL')],['Período',br(b.ini)+' a '+br(b.fim)],['Horário',b.hor||'08:00 às 18:00'],['Conta',b.conta==='empresa'?'Pessoa jurídica (exemplo)':'Pessoa física (exemplo)'],['Pilotos',nomes||'—'],['Centro da área',gms(b.dec[1],'N','S')+'   '+gms(b.dec[0],'E','W')],['Tipo de voo','VLOS']];
+  let y=690;lin.forEach(([k,v],i)=>{if(i%2===0)c.push(`0.96 0.96 0.97 rg 36 ${y-8} 340 24 re f`);tx(44,y,k,'F2',9.5,'0.35 0.35 0.4');tx(150,y,String(v).slice(0,48),'F1',10);y-=24});
+  // QR fictício
+  let h=0;for(const ch of b.p)h=(h*31+ch.charCodeAt(0))>>>0;const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296};
+  const qx=400,qy=520,n=25,u=6;c.push('0 0 0 rg');
+  const fin=(i,j)=>(i<7&&j<7)||(i>=n-7&&j<7)||(i<7&&j>=n-7);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){let on;if(fin(i,j)){const a=i<7?i:i-(n-7),bb=j<7?j:j-(n-7);on=a===0||a===6||bb===0||bb===6||(a>=2&&a<=4&&bb>=2&&bb<=4)}else on=rnd()<0.47;if(on)c.push(`${qx+i*u} ${qy+(n-1-j)*u} ${u} ${u} re f`)}
+  tx(400,505,'QR Code demonstrativo','F2',9);tx(400,493,'não leva a lugar nenhum','F1',8.5,'0.4 0.4 0.45');
+  // rodapé
+  c.push('0.84 0.07 0.49 RG 1 w 36 120 m 559 120 l S');
+  tx(40,100,'Este documento foi gerado no modo demonstração do app Voo Liberado, só para apresentação.','F1',9.5);
+  tx(40,86,'Os dados, o protocolo e o QR Code são fictícios. Para voar, use sempre a autorização real do SARPAS.','F1',9.5);
+  tx(40,64,'Gerado em '+new Date().toLocaleString('pt-BR')+' · Voo Liberado (demonstração)','F1',8.5,'0.45 0.45 0.5');
+  const st=c.join('\n');
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',`<< /Length ${st.length} >>\nstream\n${st}\nendstream`,
+    `<< /Title ${T('Autorização de demonstração '+b.p)} /Producer (Voo Liberado demo) >>`];
+  let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+  const xr=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R /Info 7 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  return btoa(out)}
 async function demoResp(q,post){const d=demoApi(q,post);if(!d)return null;if(d.__post)return d;if(d.__delay)await new Promise(r=>setTimeout(r,d.__delay));
   const j=JSON.parse(JSON.stringify(d));delete j.__delay;if(!j.ok)throw new Error(j.erro||'erro');return j}
 async function apiGet(params){
