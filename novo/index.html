@@ -422,7 +422,7 @@ function setModo(m){
   $('dhelp').textContent=m==='c'?'Toque no mapa para pôr o centro (arraste o pino para ajustar) e escolha o raio.':m==='p'?'Toque no mapa marcando os cantos da área, em ordem, contornando o que precisar. Arraste um ponto numerado para ajustar.':'';
   desenharArea()}
 let LASTM='c';
-$('rf').onclick=async()=>{$('rf').classList.add('gira');const ir=()=>location.replace(location.pathname+'?r='+Date.now()+location.hash);
+$('rf').onclick=async()=>{$('rf').classList.add('gira');const ir=()=>{try{const c=map.getCenter();sessionStorage.setItem('vl_view',JSON.stringify({c:[c.lat,c.lng],z:map.getZoom(),pos:pos||null,t:Date.now()}))}catch(e){}location.replace(location.pathname+'?r='+Date.now()+location.hash)};
   if(EU.temToken&&API&&COD){$('sub').textContent='Buscando no SARPAS: pedidos, pilotos e aeronaves…';try{await Promise.race([apiPost({acao:'sincronizar'}),new Promise(r=>setTimeout(r,40000))])}catch(e){}}
   setTimeout(ir,150)};
 $('draw').onclick=()=>{if(DM){setModo(null);if(pos)verificar(pos,false)}else setModo(LASTM)};
@@ -811,7 +811,7 @@ function msgPedido(rr){
   const st={approved:'APROVADO',pending:'aceito, em análise no SARPAS',rejected:'negado',failed:'falhou'};
   return (rr.resultados||[]).map(x=>x.protocolo?`✔ ${x.perfil}: ${st[x.status]||x.status}${x.statusSarpas?' ('+x.statusSarpas+')':''}. Protocolo ${x.protocolo} (${br(x.ini)} a ${br(x.fim)}, ${x.alt} m${x.ajustado?', início ajustado':''}).${x.altPedida?` Altura ajustada de ${x.altPedida} para ${x.alt} m, a máxima permitida no local.`:''}${x.justificado?' Vai para análise do DECEA (até 4 dias).':''}`
     :`• ${x.perfil}: não saiu pelo app. ${x.status==='erro'?(x.motivo||''):'A área precisa de ajuste ou de Termo de Coordenação. Refaça a prévia e use a altura máxima permitida.'}`).join('\n')+((rr.resultados||[]).some(x=>x.protocolo)?'\nO PDF com QR Code aparece quando o pedido for aprovado.':'')}
-async function recarregarBase(){try{const j=await apiGet({acao:'base'});BASE=j.base;LS.set('vl_base',JSON.stringify(BASE));desenhar();if(pos)verificar(pos,false)}catch(e){}}
+async function recarregarBase(){try{const j=await apiGet({acao:'base'});BASE=j.base;LS.set('vl_base',JSON.stringify(BASE));desenhar();if(typeof carregarFila==='function')carregarFila();if(pos)verificar(pos,false)}catch(e){}}
 
 /* ---------- prévia do SARPAS (análise preliminar, não cria pedido) ---------- */
 const pvLayer=L.layerGroup().addTo(map);let pvT=null,pvSeq=0,pvUlt='',PVPERFIL='Entorno de Estrutura';
@@ -1185,6 +1185,16 @@ function irParaPedido(r){
   if(!b&&a){const g=a.t==='c'?L.circle([a.c[1],a.c[0]],{radius:a.r,color:'#1e9e5a',dashArray:'3 6',weight:2,fillOpacity:.1}):L.polygon(a.pts.map(q=>[q[1],q[0]]),{color:'#1e9e5a',dashArray:'3 6',weight:2,fillOpacity:.1});g.addTo(camada)}
 }
 const ST={nao_passou:'Não passou na análise automática',aguardando_aprovacao:'Aguardando aprovação',pendente:'Na fila',processando:'Processando',aguardando_login:'Falta login',precisa_termo:'Precisa Termo',erro:'Erro',feito:'Feito'};
+const filaLayer=L.layerGroup().addTo(map);
+function desenharFilaMapa(f){filaLayer.clearLayers();const lim=new Date(Date.now()-12*864e5).toISOString().slice(0,10);
+  (f||[]).forEach(r=>{if(!/feito|pendente|processando|aguardando/.test(r.status||''))return;if(String(r.criado||r.data||'').slice(0,10)<lim&&String(r.data||'').slice(0,10)<lim)return;
+    if(r.fim&&String(r.fim).slice(0,10)<hoje)return;
+    const prot=String(r.protocolo||'').split(/\s*·\s*/).filter(Boolean);if(prot.length&&prot.every(p=>BASE.some(b=>b.p===p)))return;
+    let a=null;try{a=typeof r.area==='string'&&r.area?JSON.parse(r.area):r.area}catch(e){}
+    const est={color:'#1e9e5a',dashArray:'3 6',weight:2,fillColor:'#1e9e5a',fillOpacity:.1};let g=null;
+    if(a&&a.t==='c')g=L.circle([a.c[1],a.c[0]],{...est,radius:a.r});else if(a&&a.t==='p')g=L.polygon(a.pts.map(q=>[q[1],q[0]]),est);else if(+r.lat&&+r.lon)g=L.circle([+r.lat,+r.lon],{...est,radius:100});
+    if(!g)return;g.bindTooltip(esc(r.nome||'Pedido')+(prot.length?' · '+esc(prot.join(' · ')):'')+' · enviado pelo app, aguardando o SARPAS listar',{sticky:true});
+    g.on('click',e=>{L.DomEvent.stopPropagation(e);const q=[e.latlng.lng,e.latlng.lat];if(DM)addPonto(q);else verificar(q,false)});g.addTo(filaLayer)})}
 async function carregarFila(){
   try{const j=await apiGet({acao:'fila'});const f=(j.fila||[]).filter(r=>r.status!=='erro');
     $('fmsg').textContent=f.length?'':'Nenhum pedido ainda.';
@@ -1193,6 +1203,7 @@ async function carregarFila(){
      const partes=[];if(na)partes.push(na+' na fila');if(aguard)partes.push(aguard+(EU.admin?' aguardando sua aprovação':' aguardando aprovação'));
      if(!partes.length&&f[0])partes.push('Último: '+(f[0].nome||'sem nome')+' · '+(f[0].status==='feito'&&f[0].protocolo?f[0].protocolo:(ST[f[0].status]||f[0].status)));
      $('fresumo').textContent=partes.join(' · ');$('fresumo').style.color=aguard&&EU.admin?'var(--mag)':''}
+    desenharFilaMapa(f);
     FILA=f.slice(0,3);
     $('flist').innerHTML=FILA.map((r,i)=>`<li class="ir" data-ir="${i}"><span>${esc(r.nome||'Sem nome')}<br><span class="small">${r.quem?esc(r.quem)+' · ':''}${br(String(r.data).slice(0,10))} · ${esc(r.perfil)}${formaTxt(r.area)}${r.clone?' · renova '+esc(r.clone):''}${r.nota?' · '+esc(r.nota):''}</span>${EU.admin&&r.status==='aguardando_aprovacao'?`<br><button class="btn p" type="button" data-ap="${esc(r.id)}" style="margin-top:6px">Aprovar pedido</button>`:''}</span><span class="st ${r.status==='feito'?'':'m'}">${esc(r.status==='feito'&&r.protocolo?r.protocolo:(ST[r.status]||r.status))}</span></li>`).join('');
     $('flist').querySelectorAll('[data-ir]').forEach(li=>li.onclick=e=>{if(e.target.closest('[data-ap]'))return;irParaPedido(FILA[+li.dataset.ir])});
@@ -1220,8 +1231,9 @@ async function abertura(){
 async function iniciar(){
   abertura();
   try{const c=LS.get('vl_base');if(c){BASE=JSON.parse(c);desenhar()}}catch(e){}
+  let VOLTOU=false;try{const v=JSON.parse(sessionStorage.getItem('vl_view')||'null');sessionStorage.removeItem('vl_view');if(v&&Date.now()-v.t<180000){VOLTOU=true;MAPAMEXIDO=true;map.setView(v.c,v.z,{animate:false});if(v.pos)verificar(v.pos,false)}}catch(e){}
   try{EU=await apiGet({acao:'ping'});if(!EU.temToken){mostrarToken('','token');return}setContas(EU.contas);if(!PTOQUE)desenharPils()}catch(e){if(/código|bloqueado/.test(e.message)){pedirConfig(e.message);return}}
-  try{const j=await apiGet({acao:'base'});BASE=j.base;LS.set('vl_base',JSON.stringify(BASE));
+  try{const j=await apiGet(VOLTOU?{acao:'base',forcar:'1'}:{acao:'base'});BASE=j.base;LS.set('vl_base',JSON.stringify(BASE));
     $('info').textContent='Base: '+BASE.length+' pedidos, '+BASE.filter(b=>ok(b)&&vig(b)).length+' vigentes hoje ('+br(hoje)+'). Atualizada em '+new Date(j.atualizado).toLocaleString('pt-BR')+'.'+(EU.nome?' Conectado como '+EU.nome+((EU.contas||[]).find(c=>c.id==='eu')?' · SARPAS: '+EU.contas.find(c=>c.id==='eu').nome:'')+'.':'');
     desenhar();if(pos)verificar(pos,false);
   }catch(e){
