@@ -215,6 +215,8 @@ body.trava .sheet{touch-action:pan-y}
 #tutlpg{background:var(--bg);bottom:-160px;padding-bottom:160px}#tutlpg .pgbox{height:100vh;height:100dvh;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top);box-shadow:none}
 #tutpg{z-index:46}
 .mnui[data-demo]{display:none!important}body.dono:not(.demo) .mnui[data-demo]{display:flex!important}body.demo .mnui[data-cm],body.demo #cmbanner,body.demo #pvdet{display:none!important}
+body.demo #cbout{display:none!important}
+body.demo .mnui[data-desl]{display:none!important}
 </style>
 </head>
 <body>
@@ -401,6 +403,7 @@ body.trava .sheet{touch-action:pan-y}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LSP='v2';const LS={get:k=>{try{return localStorage.getItem(LSP+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(LSP+k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(LSP+k)}catch(e){}}};
+if(LS.get('vl_demo')==='1'){const M=k=>/^vl_(base|pils|proj|oper)$/.test(k)?'vl_demo_'+k.slice(3):k,g0=LS.get,s0=LS.set,d0=LS.del;LS.get=k=>g0(M(k));LS.set=(k,v)=>s0(M(k),v);LS.del=k=>d0(M(k))}
 let API=LS.get('vl_api')||'https://script.google.com/macros/s/AKfycbyCMmH4qifug22wcxfj7csz6eGndnkzJDyqow1zVKfYZ0rItQJJqSbno9BZF9_utuVh/exec',COD=LS.get('vl_cod');let CONTA=LS.get('vl_conta')||'eu',CONTAS=[];
 const DEMO=LS.get('vl_demo')==='1',DEMOP=[-46.6576,-23.5874];
 let BASE=[],LIVE=[],CHIPS=[],pos=null,hit=null,gpsOn=false,watch=null,EU={nome:'',admin:false};
@@ -412,11 +415,86 @@ const br=d=>d?d.split('-').reverse().join('/'):'';
 const fmtD=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
 
 /* ---------- servidor ---------- */
+
+/* ---------- modo demonstração: tudo fictício, nada sai do aparelho ---------- */
+const DKK=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const DD=n=>{const d=new Date(Date.now()-3*3600e3+n*864e5);return d.toISOString().slice(0,10)};
+const DCIRC=(lng,lat,r)=>{const pts=[];for(let i=0;i<=24;i++){const a=i/24*2*Math.PI;pts.push([+(lng+r/(111320*Math.cos(lat*Math.PI/180))*Math.cos(a)).toFixed(6),+(lat+r/110540*Math.sin(a)).toFixed(6)])}return [[pts]]};
+const DPIL_PJ=[{cod:'LUCP',nome:'Lucas Pereira',padrao:true,meu:true},{cod:'JOSZ',nome:'João Souza',padrao:false},{cod:'PDAL',nome:'Pedro Alves',padrao:false},{cod:'GBLM',nome:'Gabriela Lima',padrao:false},{cod:'MRST',nome:'Maria Santos',padrao:false}];
+const DROT=c=>c==='empresa'?'Pessoa jurídica':'Pessoa física';
+function demoSeed(){
+  const A=(id,ap,pmd,dono)=>({uuid:'demo-'+id,doc:'PP-9000'+id,serie:'DEMO'+id+'X7K2',apelido:ap,pmd,vence:DD(400+ +id),dono,posso:true,temSisant:false,temReta:false,retaVence:''});
+  const aer=[A('01','DJI MAVIC 4 PRO (1)',1.06,'empresa'),A('02','DJI MAVIC 4 PRO (2)',1.06,'empresa'),A('03','DJI INSPIRE 3',3.995,'empresa'),A('04','DJI AIR 3S',0.724,'empresa'),A('05','DJI MINI 5 PRO',0.249,'empresa'),A('06','DJI AVATA 2',0.377,'empresa'),A('07','IFLIGHT NAZGUL EVOQUE F5 (FPV 5")',0.65,'empresa'),A('08','GEPRC CINELOG25 (FPV)',0.32,'empresa'),A('09','DJI MINI 5 PRO',0.249,'eu'),A('10','DJI AIR 3S',0.724,'eu')];
+  const P=(p,nome,lng,lat,r,st,tipo,alt,ini,fim,conta,quem,pil,projeto,produtor)=>({b:{p,st,tipo,nome,ini,fim,hor:'08:00 às 18:00',alt,ref:'AGL',area:0,dec:[lng,lat],geo:DCIRC(lng,lat,r),pil:[pil],op:'demo',conta,prop:quem==='Lucas Pereira',...(quem!=='Lucas Pereira'?{opn:quem}:{})},m:{projeto,produtor,dono:quem}});
+  const AP='Analise Automática - Aprovado',AM='Análise Manual - Aprovado',AG='Aguardando Análise';
+  const L=[
+    P('DM4K7Q2A1','Parque Ibirapuera',-46.6576,-23.5874,300,AP,'Padrão',60,DD(-5),DD(70),'empresa','Lucas Pereira','LUCP','Projeto Teste 1','Produtora 1'),
+    P('DM8B3R5C2','Largo da Batata',-46.6930,-23.5667,250,AP,'Entorno de Estrutura',45,DD(-2),DD(85),'eu','Lucas Pereira','LUCP','Projeto Teste 2','Produtora 2'),
+    P('DM2F9T6D3','Vila Madalena',-46.6900,-23.5530,250,AP,'Padrão',40,DD(-8),DD(60),'empresa','João Souza','JOSZ','Projeto Teste 1','Produtora 1'),
+    P('DM6H1W8E4','Morumbi',-46.7200,-23.6000,350,AM,'Padrão',80,DD(9),DD(40),'empresa','Lucas Pereira','LUCP','Projeto Teste 3','Produtora 1'),
+    P('DM3J5Y2F5','Moema',-46.6650,-23.6010,250,AM,'Entorno de Estrutura',35,DD(16),DD(50),'empresa','Gabriela Lima','GBLM','Projeto Teste 2','Produtora 2'),
+    P('DM9L4Z7G6','Vila Mariana',-46.6380,-23.5890,250,AG,'Padrão',50,DD(5),DD(5),'empresa','Lucas Pereira','LUCP','Projeto Teste 4','Produtora 3'),
+    P('DM5N8X3H7','Avenida Paulista',-46.6560,-23.5640,200,AG,'Entorno de Estrutura',30,DD(6),DD(7),'empresa','Pedro Alves','PDAL','Projeto Teste 3','Produtora 1'),
+    P('DM1P6V9J8','Parque Villa-Lobos',-46.7220,-23.5470,350,AG,'Padrão',70,DD(4),DD(4),'eu','Lucas Pereira','LUCP','Projeto Teste 2','Produtora 2')];
+  const proj={};L.forEach(x=>proj[x.b.p]=x.m);
+  const fila=L.filter(x=>x.b.prop).map((x,i)=>({id:'demo'+i,criado:new Date(Date.now()-(i+1)*864e5).toISOString(),status:'feito',nome:x.b.nome,lat:x.b.dec[1],lon:x.b.dec[0],data:x.b.ini+'T08:00:00.000Z',fim:x.b.fim,perfil:x.b.tipo,lponto:'abaixo',alturaAcima:'',obs:'',protocolo:x.b.p,nota:'',processado:'',quem:'Lucas Pereira',area:'',clone:'',altura:x.b.alt,pilotos:x.b.pil.join(','),projeto:x.m.projeto,produtor:x.m.produtor,conta:x.b.conta}));
+  const datas={'projeto teste 1':[DD(2),DD(3)],'projeto teste 2':[DD(7)],'projeto teste 3':[DD(10),DD(11),DD(12)],'projeto teste 4':[DD(5)]};
+  return {base:L.map(x=>x.b),proj,fila,aer,datas,favs:['pessoa juridica|projeto teste 1'],pret:[{t:'Gravação em via pública',txt:'Operação de captação de imagens aéreas para produção audiovisual, com equipe de apoio no solo e área isolada durante os voos.'}]};
+}
+let DS=null;function demoSt(){if(DS)return DS;try{DS=JSON.parse(LS.get('vl_demo_st')||'null')}catch(e){}if(!DS){DS=demoSeed();demoSalvar()}return DS}
+function demoSalvar(){LS.set('vl_demo_st',JSON.stringify(DS))}
+function demoProjetos(){const S=demoSt(),g={};
+  S.base.forEach(b=>{const m=S.proj[b.p];if(!m||!m.projeto)return;const rot=DROT(b.conta);g[rot]=g[rot]||{};const k=DKK(m.projeto);
+    const x=g[rot][k]=g[rot][k]||{projeto:m.projeto,produtor:m.produtor||'',pedidos:[],pendentes:[],quems:[],datas:S.datas[k]||[]};x.pedidos.push(b.p);if(!x.quems.includes(DKK(m.dono)))x.quems.push(DKK(m.dono))});
+  const mapa={};Object.entries(S.proj).forEach(([p,m])=>{const b=S.base.find(x=>x.p===p);mapa[p]={...m,rot:DROT(b?b.conta:'empresa')}});
+  return {ok:true,mapa,donos:Object.entries(g).sort((a,b)=>a[0]<b[0]?1:-1).map(([dono,ps])=>({dono,meu:true,projetos:Object.values(ps)})),favs:S.favs}}
+const DNAO={ok:false,erro:'No modo demonstração isso não está disponível.'};
+function demoApi(q,post){const S=demoSt(),a=q.acao,conta=q.conta||CONTA;
+  if(!post){
+    if(/^(geo|gmaps|intro|tutorial|docHomolog)$/.test(a))return null;
+    if(a==='homologacoes')return {__post:j=>({...j,pessoais:[],pendentes:[],analise:[],dono:false})};
+    if(a==='ping')return {ok:true,nome:'Lucas Pereira',dono:false,admin:false,temToken:true,temPJ:true,contas:[{id:'eu',nome:'Pessoa física',tipo:'CPF',aeronaves:S.aer.filter(x=>x.dono==='eu').length,erro:''},{id:'empresa',nome:'Pessoa jurídica',tipo:'CNPJ',aeronaves:S.aer.filter(x=>x.dono==='empresa').length,erro:''}]};
+    if(a==='base')return {ok:true,base:S.base,atualizado:new Date().toISOString()};
+    if(a==='fila')return {ok:true,fila:S.fila.slice().sort((x,y)=>y.criado.localeCompare(x.criado))};
+    if(a==='pilotos')return {ok:true,pilotos:conta==='empresa'?DPIL_PJ:DPIL_PJ.slice(0,1)};
+    if(a==='aeronaves')return {ok:true,aeronaves:S.aer.filter(x=>conta==='empresa'?x.dono==='empresa':x.dono==='eu'),donos:{eu:'Pessoa física',empresa:'Pessoa jurídica'},ocultosPorPermissao:0};
+    if(a==='projetos')return demoProjetos();
+    if(a==='pretextos')return {ok:true,itens:S.pret};
+    if(a==='certificados')return {ok:true,pasta:true,itens:[],temMeu:false};
+    if(a==='risco')return {ok:true};
+    if(a==='permissoes')return {ok:true,meu:'LUCP',meuNome:'Lucas Pereira',permitidos:null,pessoas:DPIL_PJ.slice(1).map(p=>({id:p.cod,nome:p.nome}))};
+    if(a==='pessoas')return {ok:true,pilotos:DPIL_PJ.map(p=>({cod:p.cod,nome:p.nome,perm:null})),pessoas:[]};
+    if(a==='pdf')return {ok:false,erro:'Pedido de exemplo do modo demonstração: não tem PDF.'};
+    return DNAO}
+  if(a==='previa')return null;
+  if(a==='pedir'){let ar=null;try{ar=typeof q.area==='string'&&q.area?JSON.parse(q.area):q.area||null}catch(e){}
+    const lng=+q.lon,lat=+q.lat,ini=q.data||DD(0),fim=q.fim||(()=>{const d=new Date(ini+'T12:00:00');d.setDate(d.getDate()+89);return d.toISOString().slice(0,10)})(),alt=+q.altura||60;
+    const geo=ar&&ar.t==='c'?DCIRC(ar.c[0],ar.c[1],ar.r):ar&&ar.t==='p'?[[ar.pts.concat([ar.pts[0]])]]:DCIRC(lng,lat,100);
+    const p='DM'+Math.random().toString(36).slice(2,9).toUpperCase(),apr=q.lponto!=='acima';
+    S.base.unshift({p,st:apr?'Analise Automática - Aprovado':'Aguardando Análise',tipo:q.perfil,nome:q.nome||'Pedido de exemplo',ini,fim,hor:'08:00 às 18:00',alt,ref:'AGL',area:0,dec:[lng,lat],geo,pil:(q.pilotos&&q.pilotos.length?q.pilotos:['LUCP']),op:'demo',conta:CONTA,prop:true});
+    if(q.projeto)S.proj[p]={projeto:q.projeto,produtor:q.produtor||'',dono:'Lucas Pereira'};
+    S.fila.unshift({id:'demo'+Date.now(),criado:new Date().toISOString(),status:'feito',nome:q.nome||'Pedido de exemplo',lat,lon:lng,data:ini+'T08:00:00.000Z',fim,perfil:q.perfil,lponto:q.lponto,alturaAcima:'',obs:q.obs||'',protocolo:p,nota:'',processado:new Date().toISOString(),quem:'Lucas Pereira',area:ar?JSON.stringify(ar):'',clone:'',altura:alt,pilotos:(q.pilotos||[]).join(','),projeto:q.projeto||'',produtor:q.produtor||'',conta:CONTA});
+    demoSalvar();return {__delay:1800,ok:true,via:'api',area:!!ar,resultados:[{perfil:q.perfil,protocolo:p,status:apr?'approved':'pending',ini,fim,alt,justificado:!apr}]}}
+  if(a==='sincronizar'||a==='salvarRisco'||a==='enviarCertificado'||a==='apagarHomolog')return {ok:true};
+  if(a==='projetoDatas'){S.datas[DKK(q.projeto)]=q.datas||[];demoSalvar();return {ok:true,datas:q.datas}}
+  if(a==='marcarProjeto'){S.proj[q.p]={projeto:q.projeto,produtor:q.produtor||'',dono:'Lucas Pereira'};demoSalvar();return demoProjetos()}
+  if(a==='favProjeto'){const k=DKK(q.dono)+'|'+DKK(q.projeto);S.favs=S.favs.filter(x=>x!==k);if(q.on)S.favs.push(k);demoSalvar();return {ok:true,favs:S.favs}}
+  if(a==='salvarPretextos'){S.pret=q.itens||[];demoSalvar();return {ok:true,itens:S.pret}}
+  if(a==='nomearAer'){const x=S.aer.find(y=>y.doc===q.pp);if(x)x.apelido=q.nome;demoSalvar();return {ok:true}}
+  if(a==='enviarDoc'){const x=S.aer.find(y=>y.doc===q.pp);if(x){if(q.tipo==='reta'){x.temReta=true;x.retaVence=q.vence||''}else x.temSisant=true}demoSalvar();return {ok:true}}
+  if(a==='enviarHomolog')return {ok:true,msg:'Recebido (exemplo do modo demonstração).'};
+  if(a==='permissoes')return demoApi({acao:'permissoes'},false);
+  if(a==='gerarRisco')return {ok:false,erro:'No modo demonstração o PDF da análise não é gerado.'};
+  return DNAO}
+async function demoResp(q,post){const d=demoApi(q,post);if(!d)return null;if(d.__post)return d;if(d.__delay)await new Promise(r=>setTimeout(r,d.__delay));
+  const j=JSON.parse(JSON.stringify(d));delete j.__delay;if(!j.ok)throw new Error(j.erro||'erro');return j}
 async function apiGet(params){
+  let DPOST=null;if(DEMO){const d=await demoResp({conta:CONTA,...params},false);if(d&&d.__post)DPOST=d.__post;else if(d)return d}
   const u=new URL(API);Object.entries({conta:CONTA,...params,codigo:COD,v:'2',...(LS.get('vl_comum')==='1'?{comum:'1'}:{})}).forEach(([k,v])=>u.searchParams.set(k,v));
-  const r=await fetch(u,{redirect:'follow'});const j=await r.json();if(!j.ok){if(j.erro==='SEM_TOKEN')mostrarToken('');throw new Error(j.erro==='SEM_TOKEN'?'ligue sua conta do SARPAS':j.erro||'erro')}return j;
+  const r=await fetch(u,{redirect:'follow'});const j=await r.json();if(!j.ok){if(j.erro==='SEM_TOKEN')mostrarToken('');throw new Error(j.erro==='SEM_TOKEN'?'ligue sua conta do SARPAS':j.erro||'erro')}return DPOST?DPOST(j):j;
 }
 async function apiPost(body){
+  if(DEMO){const d=await demoResp({conta:CONTA,...body},true);if(d)return d}
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({conta:CONTA,...body,codigo:COD,v:'2',...(LS.get('vl_comum')==='1'?{comum:'1'}:{})}),redirect:'follow'});
   const j=await r.json();if(!j.ok){if(j.erro==='SEM_TOKEN')mostrarToken('');throw new Error(j.erro==='SEM_TOKEN'?'ligue sua conta do SARPAS':j.erro||'erro')}return j;
 }
@@ -431,7 +509,7 @@ const ll=g=>g.map(poly=>poly.map(r=>r.map(q=>[q[1],q[0]])));
 let FILTRO=new Set();try{FILTRO=new Set(JSON.parse(LS.get('vl_filtro')||'[]'))}catch(e){}
 const tipoPed=b=>pend(b)?'pend':b.ini>hoje?'fut':'vig';const ocultoF=b=>FILTRO.has(tipoPed(b))||FILTRO.has(b.prop===false?'terc':'prop');
 function marcarFiltro(){document.querySelectorAll('.lf').forEach(x=>{const off=FILTRO.has(x.dataset.f);x.classList.toggle('off',off);x.setAttribute('aria-pressed',off?'false':'true')})}
-function desenhar(){if(DEMO)BASE=[];
+function desenhar(){
   camada.clearLayers();
   const ordem=b=>pend(b)?0:b.ini>hoje?2:1;
   BASE.filter(b=>(ok(b)||pend(b))&&b.fim>=hoje&&b.geo&&b.geo.length&&(b===hit||!ocultoF(b))).sort((a,b)=>ordem(a)-ordem(b)).forEach(b=>{
@@ -745,7 +823,7 @@ function desenharRisco(){const R=RK,F=R.F,O=F.oper||{},P=F.proj||{},op=F.op||{},
   const eqSel=new Map((F.equipe||[]).map(e=>[e.nome,e]));if(!eqSel.size){const m=R.pil.find(p=>p.meu);if(m)eqSel.set(m.nome,{nome:m.nome,funcao:'Piloto em comando'})}
   const aerSel=new Set((ae.lista||[]).map(a=>a.doc));
   const OBS=['prédios','árvores','postes e torres','cabos e fios','arquibancadas e estruturas','água (rio, lago, mar)'];
-  let h=`<p class="small" style="margin:0 0 10px">Preencha o que não está aqui. O app junta com os pedidos do projeto e gera a análise no modelo da que fizemos para a F1, de acordo com o RBAC nº 100 (ANAC) e a ICA 100-40 (DECEA).${R.pdf?' Última gerada em '+new Date(R.pdf.quando).toLocaleDateString('pt-BR')+'.':''}</p>`;
+  let h=`<p class="small" style="margin:0 0 10px">Preencha o que não está aqui. O app junta com os pedidos do projeto e gera a análise de acordo com o RBAC nº 100 (ANAC) e a ICA 100-40 (DECEA).${R.pdf?' Última gerada em '+new Date(R.pdf.quando).toLocaleDateString('pt-BR')+'.':''}</p>`;
   h+=`<fieldset><legend>Operador</legend>${t('rk_on','Nome / razão social',O.nome,'Ex.: nome da sua empresa ou o seu nome')}<div class="g2">${t('rk_od','CNPJ ou CPF',O.doc)}${t('rk_or','Responsável pela operação',O.resp||EU.nome)}</div>${t('rk_oe','Endereço',O.end)}<p class="small" style="margin:6px 0 0">Fica salvo neste celular para os próximos projetos.</p></fieldset>`;
   h+=`<fieldset><legend>Projeto</legend><div class="g2">${t('rk_pc','Contratante / cliente final',P.contratante)}${t('rk_ph','Horários',P.horarios,'Ex.: 8h às 17h')}</div>${t('rk_pf','Finalidade',P.finalidade)}${t('rk_pl','Local',P.local,'Ex.: Autódromo de Interlagos, São Paulo/SP')}${t('rk_pd','Pontos de decolagem',op.decolagens,'Ex.: estacionamento A e topo do prédio B')}
     <p class="small" style="margin:8px 0 0">Datas: ${(P.datas||[]).length?P.datas.map(br).join(', '):'nenhuma (adicione as datas de voo no projeto)'} · Pedidos: ${(P.pedidos||[]).map(p=>esc(p.p)+(p.alt?' ('+p.alt+' m)':'')).join(', ')||'nenhum'}</p></fieldset>`;
@@ -822,7 +900,7 @@ function desenharTutl(){$('tutlbody').innerHTML=TUTLISTA.map(([q,t,d,ok])=>`<but
 {const tb=document.querySelector('.mnui[data-tutl]');if(tb)tb.onclick=()=>{$('mnupg').classList.add('hide');desenharTutl();$('tutlpg').classList.remove('hide')}}
 $('tutlx').onclick=()=>$('tutlpg').classList.add('hide');$('tutlvolta').onclick=()=>{$('tutlpg').classList.add('hide');$('mnupg').classList.remove('hide')};
 if(DEMO)document.body.classList.add('demo');
-{const db=document.querySelector('.mnui[data-demo]');if(db)db.onclick=()=>{if(!confirm('Ligar o modo demonstração? O mapa fica sem pedidos e a localização vai para o Ibirapuera. Para sair, segure o título "Menu" por 2 segundos.'))return;LS.set('vl_demo','1');try{sessionStorage.removeItem('vl_view')}catch(e){};location.reload()};
+{const db=document.querySelector('.mnui[data-demo]');if(db)db.onclick=()=>{if(!confirm('Ligar o modo demonstração? O mapa fica sem pedidos e a localização vai para o Ibirapuera. Para sair, segure o título "Menu" por 2 segundos.'))return;LS.set('vl_demo','1');['vl_demo_st','vl_demo_base','vl_demo_pils','vl_demo_proj'].forEach(k=>{try{localStorage.removeItem('v2'+k)}catch(e){}});try{sessionStorage.removeItem('vl_view')}catch(e){};location.reload()};
  let tm=null;const t=$('mnutit');const ini=()=>{if(!DEMO)return;tm=setTimeout(()=>{if(confirm('Sair do modo demonstração?')){LS.del('vl_demo');location.reload()}},2000)},fim=()=>clearTimeout(tm);
  t.addEventListener('touchstart',ini,{passive:true});t.addEventListener('mousedown',ini);['touchend','touchcancel','mouseup','mouseleave'].forEach(e=>t.addEventListener(e,fim));t.style.webkitUserSelect='none';t.style.userSelect='none'}
 /* com qualquer tela aberta por cima, a página de trás fica travada (no iPhone ela rolava e aparecia embaixo) */
@@ -1236,7 +1314,7 @@ function mostrarPTab(){document.querySelectorAll('#pestabs .tab').forEach(x=>{co
 document.querySelectorAll('#pestabs .tab').forEach(b=>b.onclick=()=>{PTAB=b.dataset.pt;mostrarPTab()});
 async function carregarPerm(){$('pesmsg').textContent='Carregando…';try{PERM=await apiGet({acao:'permissoes'});$('pesmsg').textContent='';desenharPerm()}catch(e){$('pesmsg').textContent='Não consegui carregar: '+e.message}}
 function desenharPerm(){const P=PERM,box=$('permbox');
-  if(!P.meu){box.innerHTML='<p>Seu usuário ainda não está ligado a um piloto do SARPAS. Peça ao Heitor para ligar na tela de pessoas.</p>';return}
+  if(!P.meu){box.innerHTML='<p>Seu usuário ainda não está ligado a um piloto do SARPAS. Peça ao administrador para ligar na tela de pessoas.</p>';return}
   const todos=P.permitidos==null,set=new Set(P.permitidos||[]);
   box.innerHTML=`<div class="pcard"><p class="small" style="margin:0">Seu piloto no SARPAS</p><b>${esc(P.meuNome||P.meu)} (${esc(P.meu)})</b>
     <div class="seg" style="margin-top:10px;grid-template-columns:1fr 1fr"><input type="radio" name="pmodo" id="pm1" value="todos"${todos?' checked':''} class="pchk"><label for="pm1">Todos podem me incluir</label><input type="radio" name="pmodo" id="pm2" value="alguns"${todos?'':' checked'} class="pchk"><label for="pm2">Só quem eu marcar</label></div>
@@ -1449,7 +1527,7 @@ function desenharFilaMapa(f){filaLayer.clearLayers();const lim=new Date(Date.now
     if(!g)return;g.bindTooltip(esc(r.nome||'Pedido')+(prot.length?' · '+esc(prot.join(' · ')):'')+' · enviado pelo app, aguardando o SARPAS listar',{sticky:true});
     g.on('click',e=>{L.DomEvent.stopPropagation(e);const q=[e.latlng.lng,e.latlng.lat];if(DM)addPonto(q);else verificar(q,false)});g.addTo(filaLayer)})}
 async function carregarFila(){
-  try{const j=await apiGet({acao:'fila'});const f=(j.fila||[]).filter(r=>r.status!=='erro').filter(r=>!DEMO||Date.now()-new Date(r.criado||r.data||0).getTime()<3*36e5);
+  try{const j=await apiGet({acao:'fila'});const f=(j.fila||[]).filter(r=>r.status!=='erro');
     $('fmsg').textContent=f.length?'':'Nenhum pedido ainda.';
     {const aguard=f.filter(r=>r.status==='aguardando_aprovacao').length,na=f.filter(r=>/pendente|processando/.test(r.status)).length;
      $('fcount').textContent=f.length?'('+f.length+')':'';
@@ -1520,7 +1598,7 @@ desenharDV();
 // tipo de pedido acompanha o perfil escolhido na prévia
 document.querySelectorAll('[data-pp]').forEach(b=>b.addEventListener('click',()=>{const r=document.querySelector(`input[name=nperfil][value="${b.dataset.pp}"]`);if(r)r.checked=true}));
 function setContas(cs){CONTAS=cs||[];document.body.classList.toggle('dono',!!(EU&&EU.dono));document.body.classList.toggle('comum',!!(EU&&EU.comum));if(EU&&!EU.dono&&!EU.comum)LS.del('vl_comum');{const c=document.getElementById('cmtxt');if(c)c.innerHTML=EU&&EU.comum?'Voltar para minha conta<small>Sair do modo usuário comum</small>':'Ver como usuário comum<small>Testar regiões como um usuário qualquer, sem pedir voo</small>'}if(!CONTAS.some(c=>c.id===CONTA)){CONTA='eu';LS.set('vl_conta',CONTA)}const box=$('ncontabox');
-  const ops=CONTAS.map(c=>`<option value="${esc(c.id)}"${c.id===CONTA?' selected':''}>${esc((c.nome||(c.id==='empresa'?'Empresa':'Minha conta'))+(c.id==='empresa'?' (empresa)':' (pessoal)'))}</option>`).join('');
+  const ops=CONTAS.map(c=>`<option value="${esc(c.id)}"${c.id===CONTA?' selected':''}>${esc((c.nome||(c.id==='empresa'?'Empresa':'Minha conta'))+(DEMO?'':(c.id==='empresa'?' (empresa)':' (pessoal)')))}</option>`).join('');
   if(CONTAS.length>1){box.classList.remove('hide');$('nconta').innerHTML=ops;$('cbsel').innerHTML=ops;$('cbsel').style.display='';$('cbnome').style.display='none'}
   else{box.classList.add('hide');$('cbsel').style.display='none';$('cbnome').style.display='';$('cbnome').textContent=(CONTAS[0]&&CONTAS[0].nome)||''}
   $('cbar').classList.toggle('hide',!CONTAS.length);$('cbpj').classList.toggle('hide',!!(EU&&EU.temPJ))}
