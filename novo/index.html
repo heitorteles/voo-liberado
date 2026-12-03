@@ -210,6 +210,8 @@ body.trava .sheet{touch-action:pan-y}
 .pdfpages.zoom{align-items:flex-start}.pdfpages.zoom canvas{max-width:none;flex:none}
 #pjpg,#riscopg,#pptpg{background:var(--bg);bottom:-160px;padding-bottom:160px}
 #pjpg .pgbox,#riscopg .pgbox,#pptpg .pgbox{height:100vh;height:100dvh;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top);box-shadow:none}
+.pjstar{background:none;border:0;font-size:22px;line-height:1;padding:6px 8px;cursor:pointer;color:var(--mute);flex:none}.pjstar.on{color:#f5b800}
+#pjfavf.on{background:#f5b800;border-color:#f5b800;color:#1b2a33}
 </style>
 </head>
 <body>
@@ -347,7 +349,7 @@ body.trava .sheet{touch-action:pan-y}
 <div class="pg hide" id="projpg" role="dialog" aria-modal="true" aria-labelledby="projtit">
   <div class="pgbox">
     <div class="pghead"><div style="flex:1;min-width:0"><h2 id="projtit">Projetos</h2><p class="small" style="margin:2px 0 0">Pedidos de voo organizados por job. Só no app, não vai para o SARPAS.</p></div><button class="btn p" id="projx" type="button">Fechar</button></div>
-    <div class="pgbody"><input type="search" id="projq" placeholder="Buscar projeto ou produtora" aria-label="Buscar projeto" style="width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px"><p class="small" id="projmsg" aria-live="polite"></p><div id="projlist"></div></div>
+    <div class="pgbody"><input type="search" id="projq" placeholder="Buscar projeto ou produtora" aria-label="Buscar projeto" style="width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px"><div class="lin" style="margin:8px 0 0"><button class="chip" type="button" id="pjfavf" aria-pressed="false">☆ Só favoritos</button><span class="small" style="flex:1">Toque na estrela para fixar no topo os projetos atuais.</span></div><p class="small" id="projmsg" aria-live="polite"></p><div id="projlist"></div></div>
   </div>
 </div>
 <div id="discl" class="hide" role="dialog" aria-modal="true" aria-labelledby="discltit" style="position:fixed;inset:0;z-index:45;background:rgba(4,10,15,.82);display:flex;align-items:center;justify-content:center;padding:16px">
@@ -809,6 +811,7 @@ $('pdfzp').onclick=()=>pdfZoom(PDFZ*1.5);$('pdfzm').onclick=()=>pdfZoom(PDFZ/1.5
   box.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();pdfZoom(z0*dist(e.touches)/d0,mx,my)}},{passive:false});
   box.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0},{passive:true});
   let tap=0;box.addEventListener('dblclick',e=>{const r=box.getBoundingClientRect();pdfZoom(PDFZ>1.01?1:2.5,e.clientX-r.left,e.clientY-r.top)});}
+$('pjfavf').onclick=()=>{PJSOFAV=!PJSOFAV;LS.set('vl_pjsofav',PJSOFAV?'1':'0');desenharProj()};
 /* com qualquer tela aberta por cima, a página de trás fica travada (no iPhone ela rolava e aparecia embaixo) */
 let travaY=null,travaLock=0;
 function travarFundo(on){
@@ -1268,7 +1271,7 @@ async function compartilharCodigo(nome,cod){const t=`${nome}, seu acesso ao Voo 
 /* ---------- projetos (organização interna) ---------- */
 let PROJ={mapa:{},donos:[]};try{const c=JSON.parse(LS.get('vl_proj')||'');if(c&&c.donos)PROJ=c}catch(e){}
 const todosProj=()=>PROJ.donos.flatMap(d=>d.projetos.map(x=>Object.assign({dono:d.dono},x)));
-function guardarProj(j){PROJ={mapa:j.mapa||{},donos:j.donos||[]};LS.set('vl_proj',JSON.stringify(PROJ));preencherListas()}
+function guardarProj(j){PROJ={mapa:j.mapa||{},donos:j.donos||[],favs:j.favs||(PROJ&&PROJ.favs)||[]};LS.set('vl_proj',JSON.stringify(PROJ));preencherListas()}
 function preencherListas(){const t=todosProj();$('dlproj').innerHTML=[...new Set(t.map(x=>x.projeto))].map(x=>`<option value="${esc(x)}">`).join('');
   $('dlprod').innerHTML=[...new Set(t.map(x=>x.produtor).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
 async function carregarProj(){preencherListas();try{guardarProj(await apiGet({acao:'projetos'}));if(!$('projpg').classList.contains('hide'))desenharProj()}catch(e){}}
@@ -1284,6 +1287,7 @@ let PJDONO=null,PJABERTO=null,PJEDIT=null,PJIDX={};
 const WMO={0:['☀️','Céu limpo'],1:['🌤️','Poucas nuvens'],2:['⛅','Parcialmente nublado'],3:['☁️','Nublado'],45:['🌫️','Neblina'],48:['🌫️','Neblina com geada'],51:['🌦️','Garoa fraca'],53:['🌦️','Garoa'],55:['🌦️','Garoa forte'],56:['🌧️','Garoa congelante'],57:['🌧️','Garoa congelante'],61:['🌧️','Chuva fraca'],63:['🌧️','Chuva'],65:['🌧️','Chuva forte'],66:['🌧️','Chuva congelante'],67:['🌧️','Chuva congelante'],71:['❄️','Neve fraca'],73:['❄️','Neve'],75:['❄️','Neve forte'],77:['❄️','Grãos de neve'],80:['🌦️','Pancadas fracas'],81:['🌧️','Pancadas de chuva'],82:['⛈️','Pancadas fortes'],85:['❄️','Pancadas de neve'],86:['❄️','Pancadas de neve'],95:['⛈️','Trovoadas'],96:['⛈️','Trovoadas com granizo'],99:['⛈️','Trovoadas com granizo']};
 const wmo=c=>WMO[c]||['❔','Sem dado'];
 function localProj(x){for(const p of x.pedidos){const b=BASE.find(y=>y.p===p);if(!b)continue;if(b.dec&&b.dec.length===2)return b.dec;if(b.geo&&b.geo.length){const bb=L.polygon(ll(b.geo)).getBounds().getCenter();return[bb.lng,bb.lat]}}return null}
+let PJSOFAV=LS.get('vl_pjsofav')==='1';
 function desenharProj(){const q=semAc($('projq').value.trim()),box=$('projlist');PJIDX={};let n=0;
   $('projmsg').textContent=PROJ.donos.length?'Você vê os seus projetos e os de quem colocou você como piloto em algum pedido.':'Nenhum projeto ainda. Ao pedir um voo, preencha o campo Projeto; ou abra um pedido no mapa e toque em "Adicionar a um projeto".';
   const lin=(x,dn)=>{const peds=x.pedidos.map(p=>BASE.find(b=>b.p===p)||{p}).sort((a,b)=>String(b.fim||'').localeCompare(String(a.fim||'')));const id=dn+'|'+x.projeto,aberto=PJABERTO===id,k='pj'+(n++);PJIDX[k]={dono:dn,x};
@@ -1293,13 +1297,19 @@ function desenharProj(){const q=semAc($('projq').value.trim()),box=$('projlist')
         <div class="row" style="margin-top:8px"><button class="btn p" type="button" data-sv="${k}">Salvar datas</button><button class="btn" type="button" data-cx="${k}">Cancelar</button></div><p class="small" id="${k}_m"></p></div>`
       :`<div style="margin:6px 0">${datas.length?datas.map(d=>`<span class="st c" style="margin:2px">${br(d)}</span>`).join(''):'<span class="small">nenhuma</span>'}
         <div class="row" style="margin-top:6px"><button class="btn" type="button" data-ed="${k}">${datas.length?'Editar datas':'Adicionar datas de voo'}</button>${datas.length?`<button class="btn p" type="button" data-pv="${k}">Previsão do tempo</button>`:''}</div><div id="${k}_pv"></div></div>`;
-    return `<div style="margin:8px 0 0 10px"><button type="button" class="pjped" data-pj="${esc(id)}"><b>${esc(x.projeto)}</b>${x.produtor?' <span class="small">· '+esc(x.produtor)+'</span>':''}<br><span class="small">${x.pedidos.length} pedido(s)${x.pendentes.length?' + '+x.pendentes.length+' na fila':''}${datas.length?' · voo '+datas.map(br).join(', '):''} ›</span></button>
-      ${aberto?`<div class="pjdet" data-t="${esc(x.projeto)}" data-s="${esc((x.produtor?x.produtor+' · ':'')+dn)}"><h3>Datas de voo</h3>`+blocoDatas+((EU.admin||PROJ.donos.some(d=>d.dono===dn&&d.meu))?`<h3>Análise de risco operacional</h3><div class="row" style="margin:4px 0 8px"><button class="btn p" type="button" data-rk="${k}">🛡️ Gerar ou ver a análise de risco</button></div>`:'')+'<h3>Pedidos do projeto</h3>'+peds.map(b=>`<button type="button" class="pjped" style="padding-left:12px" data-ir="${esc(b.p)}"><b>${esc(b.nome||b.p)}</b><br><span class="small">${esc(b.p)}${b.ini?' · '+br(b.ini)+' até '+br(b.fim):''}${b.st?' · '+esc(b.st):''}</span></button>`).join('')+x.pendentes.map(f=>`<div class="pjped" style="cursor:default;padding-left:12px"><b>${esc(f.nome||'Pedido na fila')}</b><br><span class="small">${esc(f.status)}</span></div>`).join('')+'</div>':''}</div>`};
-  box.innerHTML=PROJ.donos.map(d=>{const ps=d.projetos.filter(x=>!q||semAc(x.projeto+' '+x.produtor+' '+d.dono).includes(q));if(q&&!ps.length)return '';
-    const aberto=q||PJDONO===d.dono;
+    const fk=semAc(dn).trim()+'|'+semAc(x.projeto).trim(),fav=(PROJ.favs||[]).includes(fk);
+    return `<div style="margin:8px 0 0 10px;display:flex;align-items:flex-start;gap:2px"><button type="button" class="pjstar${fav?' on':''}" data-fav="${esc(fk)}" aria-label="${fav?'Tirar dos favoritos':'Marcar como favorito'}" aria-pressed="${fav}">${fav?'★':'☆'}</button><div style="flex:1;min-width:0"><button type="button" class="pjped" data-pj="${esc(id)}"><b>${esc(x.projeto)}</b>${x.produtor?' <span class="small">· '+esc(x.produtor)+'</span>':''}<br><span class="small">${x.pedidos.length} pedido(s)${x.pendentes.length?' + '+x.pendentes.length+' na fila':''}${datas.length?' · voo '+datas.map(br).join(', '):''} ›</span></button>
+      ${aberto?`<div class="pjdet" data-t="${esc(x.projeto)}" data-s="${esc((x.produtor?x.produtor+' · ':'')+dn)}"><h3>Datas de voo</h3>`+blocoDatas+((EU.admin||PROJ.donos.some(d=>d.dono===dn&&d.meu))?`<h3>Análise de risco operacional</h3><div class="row" style="margin:4px 0 8px"><button class="btn p" type="button" data-rk="${k}">🛡️ Gerar ou ver a análise de risco</button></div>`:'')+'<h3>Pedidos do projeto</h3>'+peds.map(b=>`<button type="button" class="pjped" style="padding-left:12px" data-ir="${esc(b.p)}"><b>${esc(b.nome||b.p)}</b><br><span class="small">${esc(b.p)}${b.ini?' · '+br(b.ini)+' até '+br(b.fim):''}${b.st?' · '+esc(b.st):''}</span></button>`).join('')+x.pendentes.map(f=>`<div class="pjped" style="cursor:default;padding-left:12px"><b>${esc(f.nome||'Pedido na fila')}</b><br><span class="small">${esc(f.status)}</span></div>`).join('')+'</div>':''}</div></div>`};
+  box.innerHTML=PROJ.donos.map(d=>{const FV=PROJ.favs||[],isF=x=>FV.includes(semAc(d.dono).trim()+'|'+semAc(x.projeto).trim());const ps=d.projetos.filter(x=>(!q||semAc(x.projeto+' '+x.produtor+' '+d.dono).includes(q))&&(!PJSOFAV||isF(x))).sort((a,b)=>(isF(b)-isF(a))||a.projeto.localeCompare(b.projeto));if(PJSOFAV&&!ps.length)return '';if(q&&!ps.length)return '';
+    const aberto=q||PJSOFAV||PJDONO===d.dono;
     return `<div class="pcard"><button type="button" class="pjped" style="border:0;padding:0" data-dn="${esc(d.dono)}"><b>${esc(d.dono)}</b>${d.meu?' <span class="small">(você)</span>':''}<br><span class="small">${d.projetos.length} projeto(s) ${aberto?'▴':'▾'}</span></button>${aberto?ps.map(x=>lin(x,d.dono)).join(''):''}</div>`}).join('');
   {const det=box.querySelector('.pjdet'),pb=$('pjdbody');pb.innerHTML='';if(det){$('pjdtit').textContent=det.dataset.t;$('pjdsub').textContent=det.dataset.s;pb.appendChild(det);$('pjpg').classList.remove('hide')}else $('pjpg').classList.add('hide')}
   const qa=sel=>[...box.querySelectorAll(sel),...$('pjdbody').querySelectorAll(sel)];
+  if(PJSOFAV&&!box.innerHTML.trim())box.innerHTML='<p class="small">Nenhum projeto com estrela ainda. Toque em ☆ ao lado de um projeto.</p>';
+  $('pjfavf').classList.toggle('on',PJSOFAV);$('pjfavf').setAttribute('aria-pressed',PJSOFAV);$('pjfavf').textContent=(PJSOFAV?'★':'☆')+' Só favoritos';
+  box.querySelectorAll('[data-fav]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const k=b.dataset.fav,on=!(PROJ.favs||[]).includes(k);
+    PROJ.favs=on?[k].concat((PROJ.favs||[]).filter(x=>x!==k)):(PROJ.favs||[]).filter(x=>x!==k);LS.set('vl_proj',JSON.stringify(PROJ));desenharProj();
+    try{const p=k.split('|');const r=await apiPost({acao:'favProjeto',dono:p[0],projeto:p.slice(1).join('|'),on});PROJ.favs=r.favs||PROJ.favs;LS.set('vl_proj',JSON.stringify(PROJ))}catch(err){}});
   qa('[data-dn]').forEach(b=>b.onclick=()=>{PJDONO=PJDONO===b.dataset.dn?null:b.dataset.dn;desenharProj()});
   qa('[data-pj]').forEach(b=>b.onclick=()=>{PJABERTO=PJABERTO===b.dataset.pj?null:b.dataset.pj;PJEDIT=null;desenharProj()});
   qa('[data-ir]').forEach(b=>b.onclick=()=>{PJABERTO=null;$('pjpg').classList.add('hide');setProj(false);irParaPedido({protocolo:b.dataset.ir})});
