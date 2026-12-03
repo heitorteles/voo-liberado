@@ -189,6 +189,7 @@ body.semtrans .sheet,body.semtrans #map,body.semtrans .lk,body.semtrans .rf,body
 body.trava .lk,body.trava .rf{position:fixed;top:calc(var(--trtop,0px) + 8px)}body.trava.full .lk,body.trava.full .rf{top:calc(var(--trtop,0px) + 8px + env(safe-area-inset-top))}
 body.mnulado .fab.mnu{right:66px}
 .mnui[data-cm]{display:none!important}body.dono .mnui[data-cm],body.comum .mnui[data-cm]{display:flex!important}body.comum #cmbanner{display:block!important}
+#deslbox.hide{display:none!important}
 </style>
 </head>
 <body>
@@ -269,7 +270,7 @@ body.mnulado .fab.mnu{right:66px}
     </div>
   </section>
   <p class="small" id="info"></p>
-  <p class="small"><a href="#" id="sair">Trocar código / servidor</a> · <a href="#" id="tokout">Desligar minha conta do SARPAS</a></p>
+  <p class="small hide"><a href="#" id="sair">Trocar código / servidor</a> · <a href="#" id="tokout">Desligar minha conta do SARPAS</a></p>
 </section>
 
 <div class="gate hide" id="gate"><div class="card f">
@@ -302,7 +303,13 @@ body.mnulado .fab.mnu{right:66px}
 <div class="intro hide" id="intro"><video id="iv" muted playsinline preload="auto"></video><p>toque duas vezes para pular</p></div>
 
 <button class="fab mnu" id="mnubt" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<div class="pg hide" id="mnupg" role="dialog" aria-modal="true" aria-labelledby="mnutit"><div class="pgbox"><div class="pghead"><div style="flex:1;min-width:0"><h2 id="mnutit">Menu</h2></div><button class="btn p" id="mnux" type="button">← Voltar ao mapa</button></div><div class="mnul"><button type="button" class="mnui" data-go="aer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg><span>Equipamentos e documentos<small>Aeronaves, SISANT e seguro RETA</small></span></button><button type="button" class="mnui" data-go="pes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M6.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><circle cx="4.5" cy="9.5" r="2.2"/><path d="M1 19v-1a3.6 3.6 0 0 1 4.6-3.4"/><circle cx="19.5" cy="9.5" r="2.2"/><path d="M23 19v-1a3.6 3.6 0 0 0-4.6-3.4"/></svg><span>Pessoas e acessos<small>Equipes da conta no SARPAS e convites</small></span></button><button type="button" class="mnui" data-cm="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="cmtxt">Ver como usuário comum<small>Testar regiões como um usuário qualquer, sem pedir voo</small></span></button><button type="button" class="mnui" data-go="proj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Projetos<small>Pedidos agrupados por trabalho</small></span></button></div></div></div>
+<div id="deslbox" class="hide" role="dialog" aria-modal="true" aria-labelledby="desltit" style="position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px">
+<div class="pcard" style="max-width:420px;width:100%;padding:18px"><h2 id="desltit" style="margin:0 0 8px">Desligar minha conta do SARPAS</h2>
+<p class="small" style="margin:0 0 12px">O app apaga os seus tokens (pessoa física e empresa) e para de funcionar para você até você ligar de novo. Seus pedidos já feitos continuam no SARPAS.</p>
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:700;cursor:pointer"><input type="checkbox" id="deslchk" style="width:22px;height:22px;flex:none;margin:1px 0 0"> Eu quero realmente desvincular o meu token deste app.</label>
+<p class="small" id="deslmsg" style="color:#e0242b;min-height:1em;margin:8px 0 0"></p>
+<div style="display:flex;gap:10px;margin-top:10px"><button class="btn" type="button" id="deslnao" style="flex:1">Cancelar</button><button class="btn p" type="button" id="deslsim" disabled style="flex:1;background:#e0242b">Desligar</button></div></div></div>
+<div class="pg hide" id="mnupg" role="dialog" aria-modal="true" aria-labelledby="mnutit"><div class="pgbox"><div class="pghead"><div style="flex:1;min-width:0"><h2 id="mnutit">Menu</h2></div><button class="btn p" id="mnux" type="button">← Voltar ao mapa</button></div><div class="mnul"><button type="button" class="mnui" data-go="aer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg><span>Equipamentos e documentos<small>Aeronaves, SISANT e seguro RETA</small></span></button><button type="button" class="mnui" data-go="pes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M6.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><circle cx="4.5" cy="9.5" r="2.2"/><path d="M1 19v-1a3.6 3.6 0 0 1 4.6-3.4"/><circle cx="19.5" cy="9.5" r="2.2"/><path d="M23 19v-1a3.6 3.6 0 0 0-4.6-3.4"/></svg><span>Pessoas e acessos<small>Equipes da conta no SARPAS e convites</small></span></button><button type="button" class="mnui" data-go="proj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Projetos<small>Pedidos agrupados por trabalho</small></span></button><button type="button" class="mnui" data-risco="1" disabled style="opacity:.55;cursor:default"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span>Análise de risco operacional <span class="st c" style="font-size:11px;vertical-align:middle;margin-left:4px">em breve</span><small>Gerada a partir dos dados de cada projeto</small></span></button><button type="button" class="mnui" data-cm="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="cmtxt">Ver como usuário comum<small>Testar regiões como um usuário qualquer, sem pedir voo</small></span></button><button type="button" class="mnui" data-desl="1" style="color:#e0242b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg><span>Desligar minha conta do SARPAS<small style="color:var(--mute)">Apaga seus tokens deste app</small></span></button></div></div></div>
 <div class="pg hide" id="pesmenu" role="dialog" aria-modal="true" aria-labelledby="pmtit"><div class="pgbox"><div class="pghead"><div style="flex:1;min-width:0"><button type="button" class="volta" data-volta="mnupg">‹ Menu</button><h2 id="pmtit">Pessoas e acessos</h2></div><button class="btn p pgmapa" type="button">Voltar ao mapa</button></div><div class="mnul"><button type="button" class="mnui" data-go2="eq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.5a3 3 0 0 1 0 6M21 20v-1a5.5 5.5 0 0 0-4-5.3"/></svg><span>Equipes<small>Pilotos cadastrados na conta do SARPAS de quem você está pedindo</small></span></button><button type="button" class="mnui" data-go2="conv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Convites<small>Convidar pessoas para o app e ver quem já ligou o token</small></span></button></div></div></div>
 <div class="pg hide" id="eqpg" role="dialog" aria-modal="true" aria-labelledby="eqtit"><div class="pgbox"><div class="pghead"><div style="flex:1;min-width:0"><button type="button" class="volta" data-volta="pesmenu">‹ Pessoas e acessos</button><h2 id="eqtit">Equipes</h2><p class="small" id="eqsub" style="margin:2px 0 0"></p></div><button class="btn p pgmapa" type="button">Voltar ao mapa</button></div><div class="pgbody"><p class="small" id="eqmsg" aria-live="polite"></p><div id="eqlista"></div></div></div></div>
 <button class="fab aer" id="aerbt" type="button" aria-label="Equipamentos e documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg></button>
@@ -327,7 +334,7 @@ body.mnulado .fab.mnu{right:66px}
     <div class="tabs" role="tablist"><button class="tab on" role="tab" type="button" data-tab="aer" aria-selected="true">Aeronaves</button><button class="tab" role="tab" type="button" data-tab="hom" aria-selected="false">Homologações Anatel</button><button class="tab" role="tab" type="button" data-tab="anac" aria-selected="false">Certificado ANAC</button></div>
     <div class="pgbody"><p class="small" id="amsg"></p><div id="alist"></div><div id="hlist" class="hide"></div><div id="clist" class="hide"></div></div>
   </div>
-  <input type="file" id="afile" accept="application/pdf,image/jpeg,image/png" hidden>
+  <input type="file" id="afile" accept="application/pdf" hidden><input type="file" id="hfile" accept="application/pdf" hidden>
 </div>
 <div class="pdfv hide" id="pdfv" role="dialog" aria-modal="true">
   <div class="pdfbar"><b id="pdft">Autorização</b><button class="btn hide" id="pdfs" type="button" aria-label="Enviar ou salvar o documento"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg> Enviar</button><button class="btn p" id="pdfx" type="button">Fechar</button></div>
@@ -583,6 +590,78 @@ function setTrava(on){const sh=document.querySelector('.sheet'),lk=$('lk');B.cla
 $('lk').onclick=()=>setTrava(!TRAVA);
 document.querySelector('.sheet').addEventListener('scroll',()=>{if(TRAVA)posBotoes()},{passive:true});
 {const cb=document.querySelector('.mnui[data-cm]');if(cb)cb.onclick=()=>{const on=LS.get('vl_comum')!=='1';if(on)LS.set('vl_comum','1');else LS.del('vl_comum');location.reload()}}
+{const db=document.querySelector('.mnui[data-desl]');if(db)db.onclick=()=>{$('mnupg').classList.add('hide');$('deslchk').checked=false;$('deslsim').disabled=true;$('deslmsg').textContent='';$('deslbox').classList.remove('hide')}}
+$('deslchk').onchange=()=>{$('deslsim').disabled=!$('deslchk').checked};
+$('deslnao').onclick=()=>$('deslbox').classList.add('hide');
+$('deslsim').onclick=async()=>{if(!$('deslchk').checked)return;$('deslsim').disabled=true;$('deslsim').textContent='Desligando…';
+  try{await apiPost({acao:'sairToken'});LS.del('vl_base');LS.del('vl_pils');LS.del('vl_comum');BASE=[];desenhar();$('cbar').classList.add('hide');$('deslbox').classList.add('hide');
+    mostrarToken('Contas desligadas. Para voltar a usar, cole o token de novo.','token')}
+  catch(e){$('deslmsg').textContent='Não consegui: '+e.message;$('deslsim').disabled=false}finally{$('deslsim').textContent='Desligar'}};
+let PDFJS=null;
+async function pdfTexto(f){
+  if(!PDFJS){await new Promise((ok,er)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=ok;sc.onerror=()=>er(new Error('não consegui abrir o leitor de PDF'));document.head.appendChild(sc)});
+    PDFJS=window.pdfjsLib;PDFJS.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+  const doc=await PDFJS.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+  for(let i=1;i<=Math.min(doc.numPages,6);i++){const p=await doc.getPage(i);const c=await p.getTextContent();t+=' '+c.items.map(x=>x.str).join(' ')}
+  return {txt:t,pags:doc.numPages}}
+const NORM=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'');
+/* devolve '' se o arquivo tem a cara do documento; senão, a mensagem de erro */
+async function conferirPdf(f,tipo,o){o=o||{};
+  if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name))return 'Envie o documento em PDF (o arquivo original, não foto nem print).';
+  const max=tipo==='anatel'?600*1024:1536*1024;if(f.size>max)return 'Arquivo grande demais (máx. '+(tipo==='anatel'?'600 KB':'1,5 MB')+'). Envie o PDF original, sem escanear.';
+  let r;try{r=await pdfTexto(f)}catch(e){return 'Não consegui ler esse PDF. Envie o arquivo original do documento.'}
+  const N=NORM(r.txt),D=N.replace(/[^0-9]/g,'');
+  if(N.length<150)return 'Esse PDF não tem texto (parece foto ou digitalização). Envie o PDF original, baixado do site oficial.';
+  if(r.pags>(tipo==='anatel'?4:6))return 'Documento com páginas demais. Envie só o certificado.';
+  const tem=k=>N.includes(NORM(k));
+  if(tipo==='anatel'){if(!(tem('Certificado de Homologação')&&(tem('Telecomunicações')||tem('ANATEL'))))return 'Esse arquivo não parece um certificado de homologação da Anatel.';
+    const n=String(o.numero||'').replace(/\D/g,'');if(n&&!D.includes(n))return 'O número '+o.numero+' não aparece no certificado. Confira o número.'}
+  if(tipo==='sisant'){if(!(tem('Aeronave Não Tripulada')&&(tem('Aviação Civil')||tem('SISANT'))))return 'Esse arquivo não parece a certidão do SISANT (ANAC).';
+    const n=String(o.pp||'').replace(/\D/g,'');if(n&&!D.includes(n))return 'O número '+o.pp+' não aparece nessa certidão. Confira se é o documento desta aeronave.'}
+  if(tipo==='reta'){if(!(tem('RETA')&&tem('Apólice')&&(tem('Seguradora')||tem('SUSEP'))))return 'Esse arquivo não parece uma apólice de seguro RETA.'}
+  if(tipo==='anac'){if(!(tem('Aviação Civil')||tem('ANAC')))return 'Esse arquivo não parece um certificado da ANAC.'}
+  return ''}
+let HTAB='ger',HUP=null;
+async function carregarHom(){if(HOM)desenharHom();else $('amsg').textContent='Carregando homologações…';
+  try{HOM=await apiGet({acao:'homologacoes'});desenharHom()}catch(e){$('amsg').textContent='Não consegui carregar: '+e.message}}
+function formHom(dest,tit,txt,bt){return `<div class="pcard"><b>${tit}</b><p class="small" style="margin:4px 0 0">${txt}</p>
+  <div class="lin"><input type="text" id="hnome" maxlength="60" placeholder="Equipamento (ex.: Radiomaster Boxer)"></div><div class="lin"><input type="text" id="hnum" maxlength="14" inputmode="numeric" placeholder="Nº do certificado (ex.: 12345-23-12345)"></div>
+  <div class="arow"><button class="btn p" type="button" id="hup" data-dest="${dest}">${bt}</button></div><p class="small" id="hmsg" aria-live="polite"></p></div>`}
+function cardHom(h,extra){return `<div class="aerc"><div class="thumb" aria-hidden="true" style="font-weight:800;font-size:13px;color:var(--ink)">ANATEL</div><div class="info"><b>${esc(h.titulo)}</b>${extra&&extra.top?'<br><span class="small">'+extra.top+'</span>':''}<br><span class="small">${h.numero?'Certificado nº '+esc(h.numero):''}</span><div class="arow"><button class="btn" type="button" data-hid="${esc(h.id)}" data-ht="${esc(h.titulo)}">Ver certificado</button>${extra&&extra.bts||''}</div></div></div>`}
+function desenharHom(){if(typeof TAB!=='undefined'&&TAB!=='hom')return;
+  const H=HOM||{},ger=H.itens||[],pes=H.pessoais||[],an=H.analise||[],lim=H.lim||6,pend=H.pendentes||[];
+  if(HTAB==='an'&&!H.dono)HTAB='ger';
+  $('amsg').textContent='';$('acount').textContent='';
+  $('aresumo').textContent=HTAB==='ger'?'Certificados de homologação Anatel que valem para todos os equipamentos do modelo.':HTAB==='pes'?'Suas homologações pessoais: só você vê.':'Envios esperando a sua decisão.';
+  const ch=(k,t)=>`<button class="chip${HTAB===k?' on':''}" type="button" data-ht2="${k}" style="${HTAB===k?'background:var(--mag);color:#fff':''}">${t}</button>`;
+  let h=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px">${ch('ger','Gerais ('+ger.length+')')}${ch('pes','Pessoais ('+pes.length+'/'+lim+')')}${H.dono?ch('an','Em análise ('+an.length+')'):''}</div>`;
+  const pendTxt=pend.length?`<p class="small" style="margin:0 0 10px">⏳ Esperando análise: ${pend.map(p=>esc(p.titulo)+(p.tipo==='geral'?' (geral)':' (pessoal)')).join(', ')}.</p>`:'';
+  if(HTAB==='ger'){h+=pendTxt+(ger.length?ger.map(x=>cardHom(x)).join(''):'<p class="small">Nenhum certificado geral ainda.</p>')+
+      formHom('geral','Sugerir uma homologação para todos','Vai para análise do administrador antes de aparecer aqui. Só o PDF original da Anatel, até 600 KB.','Escolher PDF e enviar para análise')}
+  else if(HTAB==='pes'){const cheio=pes.length>=lim;
+    h+=pendTxt+(pes.length?pes.map(x=>cardHom(x,{bts:`<button class="btn" type="button" data-hdel="${esc(x.id)}" data-ht="${esc(x.titulo)}">Apagar</button>`})).join(''):'<p class="small">Você ainda não tem homologações pessoais. Ex.: o rádio que você homologou na Anatel.</p>')+
+      (cheio?formHom('extra','Pedir mais um espaço','Você já usou os '+lim+' espaços. Envie o documento extra: ele vai para análise do administrador e, se aprovado, entra nas suas pessoais.','Escolher PDF e pedir mais um espaço')
+        :formHom('pessoal','Adicionar homologação pessoal','Só você vê. Até '+lim+' documentos. Só o PDF original da Anatel, até 600 KB; o número do certificado tem que aparecer no documento.','Escolher PDF e adicionar'))}
+  else{h+=an.length?an.map(x=>cardHom(x,{top:(x.tipo==='geral'?'Homologação geral':'Homologação pessoal')+' enviada por '+esc(x.por||'?'),
+      bts:`<button class="btn p" type="button" data-hap="${esc(x.id)}">Aprovar</button><button class="btn" type="button" data-hrj="${esc(x.id)}">Rejeitar</button>`})).join(''):'<p class="small">Nada esperando análise.</p>'}
+  $('hlist').innerHTML=h;
+  $('hlist').querySelectorAll('[data-ht2]').forEach(b=>b.onclick=()=>{HTAB=b.dataset.ht2;desenharHom()});
+  $('hlist').querySelectorAll('[data-hid]').forEach(b=>b.onclick=()=>verDoc('Anatel · '+b.dataset.ht,{acao:'docHomolog',id:b.dataset.hid}));
+  $('hlist').querySelectorAll('[data-hdel]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar a homologação pessoal '+b.dataset.ht+'?'))return;b.disabled=true;try{await apiPost({acao:'apagarHomolog',id:b.dataset.hdel});HOM=null;carregarHom()}catch(e){b.disabled=false;alert(e.message)}});
+  const dec=async(b,ap)=>{b.disabled=true;try{await apiPost({acao:'decidirHomolog',id:b.dataset.hap||b.dataset.hrj,aprovar:ap?'1':''});HOM=null;carregarHom()}catch(e){b.disabled=false;alert(e.message)}};
+  $('hlist').querySelectorAll('[data-hap]').forEach(b=>b.onclick=()=>dec(b,true));
+  $('hlist').querySelectorAll('[data-hrj]').forEach(b=>b.onclick=()=>{if(confirm('Rejeitar? O arquivo é apagado e não entra.'))dec(b,false)});
+  const hb=$('hup');if(hb)hb.onclick=()=>{const t=$('hnome').value.trim(),n=$('hnum').value.trim();
+    if(!t){$('hmsg').textContent='Escreva o nome do equipamento.';$('hnome').focus();return}
+    if(!/^\d{5}-?\d{2}-?\d{5}$/.test(n.replace(/\s/g,''))){$('hmsg').textContent='Escreva o número do certificado no formato 12345-23-12345.';$('hnum').focus();return}
+    const d=n.replace(/\D/g,'');HUP={dest:hb.dataset.dest,titulo:t,numero:d.slice(0,5)+'-'+d.slice(5,7)+'-'+d.slice(7),btn:hb};$('hfile').value='';$('hfile').click()}}
+$('hfile').addEventListener('change',async()=>{const f=$('hfile').files[0],up=HUP;if(!f||!up)return;const m=$('hmsg'),bt=up.btn,tx=bt.textContent;
+  bt.disabled=true;bt.textContent='Conferindo o documento…';if(m)m.textContent='';
+  try{const er=await conferirPdf(f,'anatel',{numero:up.numero});if(er)throw new Error(er);
+    bt.textContent='Enviando…';const b64=await new Promise((ok,er2)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>er2(r.error);r.readAsDataURL(f)});
+    const r=await apiPost({acao:'enviarHomolog',destino:up.dest,mime:'application/pdf',b64,titulo:up.titulo,numero:up.numero});HOM=null;await carregarHom();
+    $('amsg').textContent=r.analise?'Enviado para análise do administrador: '+up.titulo+'.':'Homologação de '+up.titulo+' adicionada.'}
+  catch(e){bt.disabled=false;bt.textContent=tx;const mm=$('hmsg');if(mm)mm.textContent='Erro: '+e.message.replace(/^LIMITE:\s*/,'')}});
 /* com qualquer tela aberta por cima, a página de trás fica travada (no iPhone ela rolava e aparecia embaixo) */
 let travaY=null,travaLock=0;
 function travarFundo(on){
@@ -965,11 +1044,11 @@ function desenharAnac(){if(TAB!=='anac')return;
   $('clist').querySelectorAll('[data-cid]').forEach(b=>b.onclick=()=>verDoc('Certificado ANAC '+b.dataset.cn,{acao:'docCertificado',id:b.dataset.cid}));
   $('clist').querySelectorAll('[data-cup]').forEach(b=>b.onclick=()=>{AERUP={anac:true,btn:b};$('afile').value='';$('afile').click()});
 }
-async function carregarHom(){
+async function carregarHomVelho(){
   if(HOM)desenharHom();else $('amsg').textContent='Carregando homologações…';
   try{HOM=await apiGet({acao:'homologacoes'});desenharHom()}catch(e){$('amsg').textContent='Não consegui carregar: '+e.message}
 }
-function desenharHom(){
+function desenharHomVelho(){
   const it=HOM.itens||[];$('amsg').textContent=it.length?'':'Nenhum certificado na pasta ANATEL ainda.';
   $('acount').textContent='';$('aresumo').textContent=it.length+' certificado(s) de homologação Anatel — valem para todos os equipamentos do modelo.';
   $('hlist').innerHTML=`<div class="pcard"><b>Enviar homologação</b><p class="small" style="margin:4px 0 0">Qualquer pessoa do app pode enviar. PDF, JPG ou PNG, até 12 MB.</p>
@@ -1151,8 +1230,7 @@ function desenharAer(){
 }
 $('afile').addEventListener('change',async()=>{
   const f=$('afile').files[0],up=AERUP;if(!f||!up)return;
-  if(!/^(application\/pdf|image\/jpeg|image\/png)$/.test(f.type)){alert('Envie PDF, JPG ou PNG.');return}
-  if(f.size>12*1024*1024){alert('Arquivo maior que 12 MB.');return}
+  {const tipo=up.anac?'anac':up.tipo==='reta'?'reta':up.tipo==='sisant'?'sisant':'';if(tipo){const er=await conferirPdf(f,tipo,{pp:up.pp});if(er){alert(er);return}}}
   if(up.hom){up.btn.disabled=true;up.btn.textContent='Enviando…';
     try{const b64=await new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>er(r.error);r.readAsDataURL(f)});
       await apiPost({acao:'enviarHomolog',mime:f.type,b64,titulo:up.titulo,numero:up.numero});HOM=null;await carregarHom();$('amsg').textContent='Homologação de '+up.titulo+' enviada.'}
