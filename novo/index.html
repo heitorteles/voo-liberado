@@ -463,7 +463,8 @@ function demoApi(q,post){const S=demoSt(),a=q.acao,conta=q.conta||CONTA;
     if(a==='projetos')return demoProjetos();
     if(a==='pretextos')return {ok:true,itens:S.pret};
     if(a==='certificados')return {ok:true,pasta:true,itens:[],temMeu:false};
-    if(a==='risco')return {ok:true};
+    if(a==='risco'){const k=DKK(q.projeto);const f=(S.riscoForm||{})[k]||(k==='projeto teste 1'&&DKK(q.dono)==='pessoa juridica'?JSON.parse(JSON.stringify(DRISCO_FORM)):null);return f?{ok:true,form:f,pdf:S.riscoPdf&&S.riscoPdf[k]?{id:'demo-risco|'+k,quando:S.riscoPdf[k].quando}:null}:{ok:true}}
+    if(a==='docRisco'){const k=String(q.id||'').split('|')[1]||'';const r=(S.riscoPdf||{})[k];return r?{ok:true,b64:r.b64,mime:'application/pdf',nome:'Analise-de-risco-demonstracao.pdf'}:{ok:false,erro:'Análise não encontrada.'}}
     if(a==='permissoes')return {ok:true,meu:'LUCP',meuNome:'Lucas Pereira',permitidos:null,pessoas:DPIL_PJ.slice(1).map(p=>({id:p.cod,nome:p.nome}))};
     if(a==='pessoas')return {ok:true,pilotos:DPIL_PJ.map(p=>({cod:p.cod,nome:p.nome,perm:null})),pessoas:[]};
     if(a==='pdf'){const b=S.base.find(x=>x.p===q.p);if(!b)return {ok:false,erro:'Pedido não encontrado.'};return {__delay:900,ok:true,b64:demoPdf(b),mime:'application/pdf',nome:'Autorizacao-demonstracao-'+b.p+'.pdf'}}
@@ -477,8 +478,8 @@ function demoApi(q,post){const S=demoSt(),a=q.acao,conta=q.conta||CONTA;
     if(q.projeto)S.proj[p]={projeto:q.projeto,produtor:q.produtor||'',dono:'Lucas Pereira'};
     S.fila.unshift({id:'demo'+Date.now(),criado:new Date().toISOString(),status:'feito',nome:q.nome||'Pedido de exemplo',lat,lon:lng,data:ini+'T08:00:00.000Z',fim,perfil:q.perfil,lponto:q.lponto,alturaAcima:'',obs:q.obs||'',protocolo:p,nota:'',processado:new Date().toISOString(),quem:'Lucas Pereira',area:ar?JSON.stringify(ar):'',clone:'',altura:alt,pilotos:(q.pilotos||[]).join(','),projeto:q.projeto||'',produtor:q.produtor||'',conta:CONTA});
     demoSalvar();return {__delay:1800,ok:true,via:'api',area:!!ar,resultados:[{perfil:q.perfil,protocolo:p,status:apr?'approved':'pending',ini,fim,alt,justificado:!apr}]}}
-  if(a==='sincronizar'||a==='salvarRisco'||a==='enviarCertificado'||a==='apagarHomolog')return {ok:true};
-  if(a==='projetoDatas'){S.datas[DKK(q.projeto)]=q.datas||[];demoSalvar();return {ok:true,datas:q.datas}}
+  if(a==='sincronizar'||a==='enviarCertificado'||a==='apagarHomolog')return {ok:true};
+  if(a==='projetoDatas'){S.datas[DKK(q.projeto)]=q.datas||[];demoSalvar();return demoProjetos()}
   if(a==='marcarProjeto'){S.proj[q.p]={projeto:q.projeto,produtor:q.produtor||'',dono:'Lucas Pereira'};demoSalvar();return demoProjetos()}
   if(a==='favProjeto'){const k=DKK(q.dono)+'|'+DKK(q.projeto);S.favs=S.favs.filter(x=>x!==k);if(q.on)S.favs.push(k);demoSalvar();return {ok:true,favs:S.favs}}
   if(a==='salvarPretextos'){S.pret=q.itens||[];demoSalvar();return {ok:true,itens:S.pret}}
@@ -486,11 +487,13 @@ function demoApi(q,post){const S=demoSt(),a=q.acao,conta=q.conta||CONTA;
   if(a==='enviarDoc'){const x=S.aer.find(y=>y.doc===q.pp);if(x){if(q.tipo==='reta'){x.temReta=true;x.retaVence=q.vence||''}else x.temSisant=true}demoSalvar();return {ok:true}}
   if(a==='enviarHomolog')return {ok:true,msg:'Recebido (exemplo do modo demonstração).'};
   if(a==='permissoes')return demoApi({acao:'permissoes'},false);
-  if(a==='gerarRisco')return {ok:false,erro:'No modo demonstração o PDF da análise não é gerado.'};
+  if(a==='gerarRisco'||a==='salvarRisco'){const k=DKK(q.projeto);S.riscoForm=S.riscoForm||{};S.riscoForm[k]=q.form;if(a==='salvarRisco'){demoSalvar();return {ok:true}}
+    S.riscoPdf=S.riscoPdf||{};S.riscoPdf[k]={b64:demoRiscoPdf(q.form),quando:new Date().toISOString()};demoSalvar();
+    return {__delay:2500,ok:true,id:'demo-risco|'+k,riscos:DRISCOS.map(r=>({perigo:r[0],ini:r[1],res:r[2],resC:r[3]}))}}
   return DNAO}
 
 function demoPdf(b){
-  const W=595,H=842,L1=s=>String(s).normalize('NFC').replace(/[^\x20-\xff]/g,'?'),T=s=>'('+L1(s).replace(/[\\()]/g,m=>'\\'+m)+')';
+  const W=595,H=842,L1=s=>String(s).normalize('NFC').replace(/\u2013/g,'\x96').replace(/\u2014/g,'\x97').replace(/\u2022/g,'\x95').replace(/\u2026/g,'\x85').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[^\x20-\xff]/g,'?'),T=s=>'('+L1(s).replace(/[\\()]/g,m=>'\\'+m)+')';
   const gms=(v,pos,neg)=>{const a=Math.abs(v),g=Math.floor(a),m=Math.floor((a-g)*60),s=((a-g)*60-m)*60;return g+'°'+String(m).padStart(2,'0')+"'"+s.toFixed(2).padStart(5,'0')+'" '+(v<0?neg:pos)};
   const nomes=(b.pil||[]).map(c=>(DPIL_PJ.find(p=>p.cod===c)||{nome:c}).nome+' ('+c+')').join(', ');
   const c=[];const tx=(x,y,s,f,z,col)=>c.push(`BT ${col||'0.1 0.1 0.12'} rg /${f||'F1'} ${z||10} Tf ${x} ${y} Td ${T(s)} Tj ET`);
@@ -518,6 +521,45 @@ function demoPdf(b){
     `<< /Title ${T('Autorização de demonstração '+b.p)} /Producer (Voo Liberado demo) >>`];
   let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
   const xr=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R /Info 7 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  return btoa(out)}
+
+const DRISCO_FORM={oper:{nome:'Exemplo Filmes Aéreos Ltda. (fictícia)',doc:'00.000.000/0001-00',resp:'Lucas Pereira',end:'Av. Exemplo, 1000 – São Paulo/SP'},
+  proj:{contratante:'Produtora 1',horarios:'8h às 17h',finalidade:'Captação de imagens aéreas para produção audiovisual',local:'Parque Ibirapuera e Vila Madalena, São Paulo/SP'},
+  equipe:[{nome:'Lucas Pereira',cod:'LUCP',funcao:'Piloto em comando',exp:'800 h',doc:'CPF 000.000.000-00',equipe:'DJI'},{nome:'João Souza',cod:'JOSZ',funcao:'Piloto',exp:'450 h',doc:'CPF 000.000.000-01',equipe:'FPV'},{nome:'Gabriela Lima',cod:'GBLM',funcao:'Observador',exp:'200 h',doc:'CPF 000.000.000-02',equipe:'FPV'}],
+  aer:{lista:[{doc:'PP-900001'},{doc:'PP-900007'}],rth:true,failsafe:true,obsSensor:true,geofence:true,protetor:false,paraquedas:false,agua:false,luz:true},
+  op:{tipo:'ambos',alt:60,dist:30,equipes:1,anuentes:'Equipe técnica e de produção',decolagens:'Gramado ao lado do portão 3',publico:true,sobrePessoas:false,isolada:true,setores:false,janelas:false,noite:false,continua:true},
+  esp:{heli:false,heliponto:true,acordo:false,acordoTxt:'',freq:''},amb:{climaRuim:false,rf:false,gnss:false,obst:['prédios','árvores']},
+  emerg:{demarcada:true,pouso:'os próprios pontos de decolagem',medico:'SAMU 192 / posto médico da produção',contato:'Lucas Pereira – (11) 90000-0000'}};
+const DRISCOS=[['Perda de enlace (rádio/vídeo)','3C','1C','Aceitável'],['Colisão com obstáculos (prédios, árvores)','3B','2C','Aceitável'],['Queda sobre pessoas da produção','2B','1B','Aceitável'],
+  ['Aproximação de aeronave tripulada (heliponto próximo)','3B','2B','Tolerável'],['Vento ou chuva acima do limite','3C','1C','Aceitável'],['Falha de bateria','2C','1C','Aceitável'],
+  ['Público entrando na área de voo','3C','2D','Aceitável'],['Interferência de rádio no local','2C','1C','Aceitável']];
+function demoRiscoPdf(F){
+  const L1=s=>String(s).normalize('NFC').replace(/\u2013/g,'\x96').replace(/\u2014/g,'\x97').replace(/\u2022/g,'\x95').replace(/\u2026/g,'\x85').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[^\x20-\xff]/g,'?'),T=s=>'('+L1(s).replace(/[\\()]/g,m=>'\\'+m)+')';
+  const pages=[];let c=[],y=0;const nova=()=>{c=[];pages.push(c);c.push('q 0.93 0.86 0.9 rg BT /F2 58 Tf 0.7071 0.7071 -0.7071 0.7071 75 150 Tm '+T('DEMONSTRAÇÃO')+' Tj ET Q');
+    c.push('0.84 0.07 0.49 rg 0 800 595 42 re f');c.push('BT 1 1 1 rg /F2 13 Tf 40 820 Td '+T('DOCUMENTO DE DEMONSTRAÇÃO · dados fictícios · sem valor legal')+' Tj ET');y=770};
+  const tx=(x,s,f,z,col)=>{c.push(`BT ${col||'0.1 0.1 0.12'} rg /${f||'F1'} ${z||10} Tf ${x} ${y} Td ${T(s)} Tj ET`)};
+  const lin=(s,f,z,col,dx)=>{if(y<60)nova();tx(40+(dx||0),s,f,z,col);y-=(z||10)+3.5};
+  const par=(s,z)=>{const w=Math.floor(95*10/(z||10));let l='';String(s).split(' ').forEach(p=>{if((l+' '+p).length>w){lin(l.trim(),'F1',z);l=p}else l+=' '+p});if(l.trim())lin(l.trim(),'F1',z)};
+  const sec=s=>{y-=6;lin(s,'F2',12,'0.84 0.07 0.49')};
+  nova();lin('Análise de risco operacional (exemplo)','F2',18);lin(F.proj.nome+' · '+(F.proj.contratante||''),'F1',11,'0.35 0.35 0.4');y-=4;
+  par('De acordo com o RBAC nº 100 (ANAC) e a ICA 100-40 (DECEA). Documento gerado no modo demonstração do Voo Liberado.',9);
+  sec('1. Operador');lin('Nome: '+F.oper.nome);lin('CNPJ/CPF: '+F.oper.doc+'   ·   Responsável: '+F.oper.resp);lin('Endereço: '+F.oper.end);
+  sec('2. Operação');lin('Local: '+F.proj.local);lin('Datas: '+((F.proj.datas||[]).map(br).join(', ')||'—')+'   ·   Horários: '+F.proj.horarios);lin('Finalidade: '+F.proj.finalidade);
+  lin('Pedidos SARPAS: '+((F.proj.pedidos||[]).map(p=>p.p+' ('+p.alt+' m)').join(', ')||'—'));lin('Tipo de voo: '+({vlos:'VLOS',fpv:'FPV com observador',ambos:'VLOS e FPV'}[F.op.tipo]||F.op.tipo)+'   ·   Altura máxima: '+F.op.alt+' m   ·   Distância de terceiros: '+F.op.dist+' m');
+  sec('3. Equipe');F.equipe.forEach(e=>lin('• '+e.nome+' ('+e.cod+') – '+e.funcao+', '+e.exp+', equipe '+e.equipe));
+  sec('4. Aeronaves');F.aer.lista.forEach(a=>lin('• '+(a.apelido||a.doc)+' – '+a.doc+(a.serie?' – série '+a.serie:'')));
+  lin('Recursos: RTH, failsafe por perda de link, sensores de obstáculo, geofence, luzes anticolisão.','F1',9.5,'0.35 0.35 0.4');
+  sec('5. Matriz de risco');y-=2;c.push(`0.95 0.95 0.96 rg 36 ${y-6} 523 18 re f`);tx(44,'Perigo','F2',9.5);tx(370,'Inicial','F2',9.5);tx(440,'Residual','F2',9.5);y-=20;
+  DRISCOS.forEach(r=>{if(y<70)nova();tx(44,r[0],'F1',9.5);tx(370,r[1],'F1',9.5);tx(440,r[2]+' '+r[3],'F2',9.5,r[3]==='Tolerável'?'0.85 0.55 0.1':'0.12 0.6 0.35');y-=17});
+  sec('6. Mitigações principais');['Área de decolagem e pouso demarcada e isolada.','Briefing com a equipe antes de cada voo; observador dedicado ao FPV.','Escuta e coordenação com o heliponto próximo; pouso imediato se houver aproximação de aeronave tripulada.','Checagem de vento e chuva antes de cada voo; suspensão acima dos limites do fabricante.','Baterias controladas por ciclo; pouso com no mínimo 25%.'].forEach(s=>par('• '+s,9.5));
+  sec('7. Emergência');lin('Pouso de emergência: '+F.emerg.pouso);lin('Atendimento médico: '+F.emerg.medico);lin('Contato: '+F.emerg.contato);
+  y-=10;par('Conclusão (exemplo): com as mitigações acima, os riscos residuais ficam aceitáveis ou toleráveis, e a operação pode ser realizada.',10);
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[];
+  objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  pages.forEach(pc=>{const st=pc.join('\n');objs.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);const ci=objs.length;objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${ci} 0 R >>`);kids.push(objs.length+' 0 R')});
+  objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+  const xr=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
   return btoa(out)}
 async function demoResp(q,post){const d=demoApi(q,post);if(!d)return null;if(d.__post)return d;if(d.__delay)await new Promise(r=>setTimeout(r,d.__delay));
   const j=JSON.parse(JSON.stringify(d));delete j.__delay;if(!j.ok)throw new Error(j.erro||'erro');return j}
@@ -1458,7 +1500,7 @@ function desenharProj(){const q=semAc($('projq').value.trim()),box=$('projlist')
   qa('[data-rm]').forEach(r=>r.onclick=()=>{const[kk,d]=r.dataset.rm.split('|');PJIDX[kk].ed=PJIDX[kk].ed.filter(x=>x!==d);chipsEd(kk)});
   qa('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add,v=$(k+'_nd').value;if(!v)return;if(!PJIDX[k].ed.includes(v))PJIDX[k].ed.push(v);PJIDX[k].ed.sort();chipsEd(k);$(k+'_nd').value=''});
   qa('[data-sv]').forEach(b=>b.onclick=async()=>{const k=b.dataset.sv,o=PJIDX[k];b.disabled=true;$(k+'_m').textContent='Salvando…';
-    try{guardarProj(await apiPost({acao:'projetoDatas',dono:o.dono,projeto:o.x.projeto,datas:o.ed}));PJEDIT=null;desenharProj()}catch(e){$(k+'_m').textContent='Erro: '+e.message;b.disabled=false}});
+    try{let jj=await apiPost({acao:'projetoDatas',dono:o.dono,projeto:o.x.projeto,datas:o.ed});if(!jj||!Array.isArray(jj.donos))jj=await apiGet({acao:'projetos'});guardarProj(jj);PJEDIT=null;desenharProj()}catch(e){$(k+'_m').textContent='Erro: '+e.message;b.disabled=false}});
   qa('[data-pv]').forEach(b=>b.onclick=()=>previsao(b.dataset.pv))}
 async function previsao(k){const o=PJIDX[k],el=$(k+'_pv'),c=localProj(o.x);
   if(!c){el.innerHTML='<p class="small">Não achei a área dos pedidos deste projeto no mapa para buscar a previsão.</p>';return}
