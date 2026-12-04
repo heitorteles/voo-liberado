@@ -935,6 +935,10 @@ if(DEMO)document.body.classList.add('demo');
 {const db=document.querySelector('.mnui[data-demo]');if(db)db.onclick=()=>{if(!confirm('Ligar o modo demonstração? O mapa fica sem pedidos e a localização vai para o Ibirapuera. Para sair, segure o título "Menu" por 2 segundos.'))return;LS.set('vl_demo','1');['vl_demo_st','vl_demo_base','vl_demo_pils','vl_demo_proj'].forEach(k=>{try{localStorage.removeItem('v2'+k)}catch(e){}});try{sessionStorage.removeItem('vl_view')}catch(e){};location.reload()};
  let tm=null;const t=$('mnutit');const ini=()=>{if(!DEMO)return;tm=setTimeout(()=>{if(confirm('Sair do modo demonstração?')){LS.del('vl_demo');location.reload()}},2000)},fim=()=>clearTimeout(tm);
  t.addEventListener('touchstart',ini,{passive:true});t.addEventListener('mousedown',ini);['touchend','touchcancel','mouseup','mouseleave'].forEach(e=>t.addEventListener(e,fim));t.style.webkitUserSelect='none';t.style.userSelect='none'}
+{const st=$('pvst');st.style.cursor='pointer';st.title='Toque para consultar de novo';st.setAttribute('role','button');st.tabIndex=0;
+ const refaz=()=>{if(/consultando/.test(st.textContent))return;pvUlt='';previaSarpas.tent=0;clearTimeout(pvT);const a=DM?areaAtual():null;if(!a)return;const alt=Math.max(1,Math.min(120,Math.round(+$('pvalt').value||120)));
+   st.className='st c';st.textContent='consultando…';$('pvmsg').textContent='Consultando de novo…';previaSarpas(a,alt,JSON.stringify([a,PVPERFIL,alt]))};
+ st.addEventListener('click',refaz);st.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();refaz()}})}
 /* com qualquer tela aberta por cima, a página de trás fica travada (no iPhone ela rolava e aparecia embaixo) */
 let travaY=null,travaLock=0;
 function travarFundo(on){
@@ -1180,8 +1184,9 @@ function agendarPrevia(){
   pvT=setTimeout(()=>previaSarpas(a,alt,chave),1300)}
 async function previaSarpas(a,alt,chave){
   const seq=++pvSeq;
-  try{const r=await apiPost({acao:'previa',area:a,perfil:PVPERFIL,altura:alt});if(seq!==pvSeq)return;pvUlt=chave;mostrarPrevia(r)}
-  catch(e){if(seq!==pvSeq)return;pvLayer.clearLayers();$('pvst').className='st c';$('pvst').textContent='indisponível';$('pvmsg').textContent='Não consegui a prévia agora: '+e.message}}
+  try{const r=await apiPost({acao:'previa',area:a,perfil:PVPERFIL,altura:alt});if(seq!==pvSeq)return;previaSarpas.tent=0;pvUlt=chave;mostrarPrevia(r)}
+  catch(e){if(seq!==pvSeq)return;if(!previaSarpas.tent){previaSarpas.tent=1;$('pvmsg').textContent='O SARPAS demorou; tentando de novo…';setTimeout(()=>{if(seq===pvSeq)previaSarpas(a,alt,chave)},2500);return}
+    previaSarpas.tent=0;pvLayer.clearLayers();$('pvst').className='st c';$('pvst').textContent='indisponível ↻';$('pvmsg').textContent='Não consegui a prévia agora ('+e.message+'). Toque em "indisponível" para consultar de novo.'}}
 function mostrarPrevia(r){
   pvLayer.clearLayers();const cat=String(r.categoria||'');
   $('pvst').className='st'+(/aprov|aceit/i.test(cat)?'':/negad/i.test(cat)?' n':' w');
