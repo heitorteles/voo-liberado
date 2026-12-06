@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d1c24">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d1c24"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Voo Liberado">
 <title>Voo Liberado mudou de endereço</title>
 <style>body{margin:0;background:#0d1c24;color:#fff;font:17px/1.45 system-ui,-apple-system,sans-serif;padding:calc(24px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom))}
 .box{max-width:460px;margin:0 auto}h1{font-size:26px;margin:0 0 8px}p{margin:8px 0;color:#cfd8e0}
@@ -9,7 +9,8 @@
 .cod b{display:block;font-size:24px;letter-spacing:1px;margin:6px 0 10px;color:#fff;word-break:break-all}
 button,a.bt{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:14px;padding:15px;font:600 17px system-ui,-apple-system,sans-serif;text-decoration:none;cursor:pointer}
 .p{background:#d6127e;color:#fff;margin:18px 0}.s{background:#22343f;color:#fff}ol{padding-left:22px;color:#cfd8e0}li{margin:8px 0}
-.url{color:#ff5fae;word-break:break-all}</style></head><body><div class="box">
+.url{color:#ff5fae;word-break:break-all}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0d1c24}</style></head><body><div class="box">
 <h1>O Voo Liberado mudou de endereço</h1>
 <p>O app agora fica em <span class="url">voo-liberado.heitor-f0a.workers.dev</span>. Este ícone antigo vai deixar de funcionar, então salve o novo uma vez.</p>
 <div class="cod" id="codbox" style="display:none"><small>Seu código de acesso (anote ou copie, você vai precisar dele no app novo):</small><b id="cod"></b><button class="s" id="cp" type="button">Copiar código</button></div>
@@ -21,6 +22,11 @@ button,a.bt{display:block;width:100%;box-sizing:border-box;text-align:center;bor
 (function(){var N='https://voo-liberado.heitor-f0a.workers.dev/',c='';
 try{c=localStorage.getItem('vl_cod')||localStorage.getItem('v2vl_cod')||''}catch(e){}
 var ok=/^[A-Za-z0-9-]{6,40}$/.test(c),nv=/\/novo(\/|$)/.test(location.pathname);
+var app=(window.navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+if(app){var pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(pr);
+var cs=getComputedStyle(pr),st=Math.round(parseFloat(cs.paddingTop)||0),sb=Math.round(parseFloat(cs.paddingBottom)||0);pr.remove();
+var f=document.createElement('iframe');f.id='app';f.src=N+(nv?'novo/':'')+'#sat='+st+'&sab='+sb+(ok?'&vlcod='+c:'');
+f.setAttribute('allow','geolocation; clipboard-read; clipboard-write; fullscreen; autoplay');document.body.innerHTML='';document.body.style.padding='0';document.body.style.overflow='hidden';document.body.appendChild(f);return}
 document.getElementById('ir').href=N+(nv?'novo/':'')+(ok?'#vlcod='+c:'');
 if(ok){document.getElementById('cod').textContent=c;document.getElementById('codbox').style.display='block';
 document.getElementById('cp').onclick=function(){var b=this;function done(){b.textContent='Copiado ✔'}
