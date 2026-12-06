@@ -1,11 +1,21 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d1c24">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Voo Liberado">
 <title>Voo Liberado</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1c24;color:#fff;font:16px system-ui,-apple-system,sans-serif;text-align:center;padding:24px}a{color:#ff5fae}</style>
+<style>html,body{margin:0;height:100%;background:#0d1c24;color:#fff;font:16px system-ui,-apple-system,sans-serif;overflow:hidden}
+#app{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);width:100%;height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;display:block}
+#msg{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}a{color:#ff5fae}</style>
+</head><body>
+<div id="msg"><div><h2>O Voo Liberado mudou de endereço</h2><p>Abrindo o endereço novo…</p><p><a href="https://voo-liberado.heitor-f0a.workers.dev/">voo-liberado.heitor-f0a.workers.dev</a></p></div></div>
 <script>
 (function(){var N='https://voo-liberado.heitor-f0a.workers.dev/',c='';
 try{c=localStorage.getItem('vl_cod')||localStorage.getItem('v2vl_cod')||''}catch(e){}
-var nv=/\/novo(\/|$)/.test(location.pathname);
-location.replace(N+(nv?'novo/':'')+(/^[A-Za-z0-9-]{6,40}$/.test(c)?'#vlcod='+c:''));})();
-</script></head>
-<body><div><h2>O Voo Liberado mudou de endereço</h2><p>Abrindo o endereço novo…</p><p><a href="https://voo-liberado.heitor-f0a.workers.dev/">voo-liberado.heitor-f0a.workers.dev</a></p><p style="opacity:.7;font-size:14px">Salve o endereço novo nos favoritos ou na tela de início.</p></div></body></html>
+var nv=/\/novo(\/|$)/.test(location.pathname),u=N+(nv?'novo/':'')+(/^[A-Za-z0-9-]{6,40}$/.test(c)?'#vlcod='+c:'');
+var app=(window.navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+if(!app){location.replace(u);return}
+var f=document.createElement('iframe');f.id='app';f.src=u;f.setAttribute('allow','geolocation; clipboard-read; clipboard-write; fullscreen; autoplay');f.setAttribute('allowfullscreen','');
+document.getElementById('msg').style.display='none';document.body.appendChild(f);})();
+</script></body></html>
